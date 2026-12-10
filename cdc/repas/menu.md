@@ -14,7 +14,9 @@
 ## Qui voit, qui agit
 <!-- Plouc, staff, ou seulement la personne concernée. -->
 - **Chaque plouc** voit tous les menus, en propose, et s'inscrit à ceux qu'il veut manger. Les membres du staff font de même, en tant que ploucs.
-- **Seul l'auteur** modifie ou supprime son menu. **Le staff n'y touche pas.**
+- **L'auteur** modifie ou supprime son menu.
+- **Le staff** peut aussi modifier ou supprimer le menu de n'importe qui, avec les mêmes règles que l'auteur (voir Actions). Le menu garde son auteur.
+  - Hors périmètre : le staff ne change pas l'auteur d'un menu, n'inscrit ni ne désinscrit personne à sa place, et ne propose pas de menu au nom d'un autre.
 - **Un membre muet** peut proposer un menu et s'inscrire : le mode muet ne touche que le forum et les messages.
 - **Une inscription tardive pas encore acceptée** n'a pas de dates : elle voit les menus, mais ne propose rien et ne s'inscrit à rien.
 
@@ -26,6 +28,8 @@
    - Une pastille ⚠ si le plat ne convient pas à quelqu'un qui mange ce repas.
    - **Les menus passés** restent dans la liste, grisés, sans case à cocher.
 3. **Le détail d'un menu**, en touchant sa ligne : l'auteur, le plat, les régimes auxquels il convient, le matos et les ingrédients, la liste des inscrits, et ceux à qui il ne convient pas.
+   - Les boutons **Modifier** et **Supprimer** s'affichent pour l'auteur, et pour le staff sur tous les menus.
+   - Si un staff a modifié le menu en dernier, une mention discrète : « modifié par Paul ».
 4. **La bulle « + »** en bas à droite, pour proposer un menu.
 
 ```
@@ -80,6 +84,11 @@ Proposer un menu
 - **J'en mange** (décocher) : je ne suis plus inscrit à ce menu. Si je ne suis plus inscrit à aucun menu de ce repas, le repas est **décoché dans Mes repas**.
 - **Modifier** (l'auteur) : tous les champs, y compris le repas visé. Les inscrits sont prévenus. S'il change de repas, les inscriptions sont retirées, et les inscrits sont prévenus.
 - **Supprimer** (l'auteur), avec une confirmation : les inscrits sont prévenus. Leurs repas restent tels quels dans Mes repas.
+- **Modifier ou supprimer le menu d'un autre** (le staff) : exactement comme l'auteur, mêmes champs, mêmes refus (le repas visé doit être géré par la communauté, et **l'auteur** doit y être présent), mêmes effets sur les inscriptions. En plus :
+  - l'auteur est prévenu (voir Notifications) ;
+  - une ligne est ajoutée au journal du staff ;
+  - le menu garde son auteur (rôle Chef, messages d'inscriptions) ; il note qui l'a modifié en dernier.
+  - Un staff qui modifie son propre menu est simplement l'auteur : rien de plus.
 
 ## Données
 <!-- Ce qui est enregistré, et d'où viennent les données lues ailleurs. -->
@@ -91,7 +100,8 @@ Proposer un menu
 - les régimes auxquels il convient ;
 - le matos et les ingrédients (textes) ;
 - les inscrits ;
-- la date de création et de dernière modification.
+- la date de création et de dernière modification ;
+- le staff qui l'a modifié en dernier, si ce n'est pas l'auteur (effacé quand l'auteur le modifie à son tour).
 
 **Ce qui est lu ailleurs** :
 - les présences, dans [Présence](../gite/presence.md) ;
@@ -122,7 +132,8 @@ Proposer un menu
 Dans la catégorie Repas (voir [Notifications](../compte/notifications.md)) :
 - **Tous les ploucs qui viennent**, quand un menu est proposé : « Paul propose un pâté aux patates le 28/12 au soir ».
 - **L'auteur**, quand on s'inscrit ou se désinscrit, en un message groupé qui remplace le précédent : « Pâté aux patates : 12 inscrits (+3) ».
-- **Les inscrits**, quand le menu est modifié ou supprimé.
+- **Les inscrits**, quand le menu est modifié ou supprimé (par l'auteur ou par le staff).
+- **L'auteur**, quand un staff modifie ou supprime son menu : « Paul (staff) a modifié ton menu Tartiflette » ou « … a supprimé … ».
 - **Les inscrits**, quand l'auteur n'est plus présent à ce repas (voir Cas limites).
 
 ## Cas limites
@@ -140,10 +151,34 @@ Et aussi :
 - **Le staff retire un créneau des repas gérés** alors que des menus le visent : les menus restent, marqués « Ce repas n'est plus géré par la communauté ».
 - **L'auteur ne coche aucun régime** dans « Il convient à » : accepté. Le plat est alors signalé à tous ceux qui ont un régime.
 - **Personne ne mange ce repas** : « 0/0 ».
+- **Un plouc qui n'est pas staff** et qui envoie quand même une modification du menu d'un autre : refusé par le serveur.
+- **Le staff déplace un menu** vers un repas où l'auteur n'est pas présent : refusé, comme pour l'auteur.
+- **L'auteur est désactivé** : le staff peut toujours modifier ou supprimer son menu.
+
+## Critères d'acceptation
+
+Ceux de la modification par le staff (2026-12-10) :
+
+- [x] Un staff voit Modifier et Supprimer sur le détail de tous les menus ; un plouc seulement sur les siens.
+- [x] Un staff modifie tous les champs du menu d'un autre ; l'auteur reste le même (rôle Chef compris).
+- [x] Un plouc non staff qui appelle la modification ou la suppression du menu d'un autre est refusé par le serveur.
+- [x] Les refus de l'auteur valent pour le staff : plat vide, repas non géré, repas où l'auteur n'est pas présent.
+- [x] Changement de repas par le staff : inscriptions retirées et inscrits prévenus, comme pour l'auteur.
+- [x] Modification ou suppression par le staff : les inscrits sont prévenus, et l'auteur reçoit « X (staff) a modifié / supprimé ton menu … ».
+- [x] Chaque modification ou suppression par le staff ajoute une ligne au journal du staff.
+- [x] Le détail affiche « modifié par X » après une modification par le staff ; la mention disparaît quand l'auteur modifie à son tour.
+- [x] Un staff qui modifie son propre menu : pas de message à lui-même, pas de journal, pas de mention.
+- [x] Les menus existants (sans le nouveau champ) se lisent toujours.
 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 -
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-10 : le staff peut modifier et supprimer le menu de n'importe qui (auparavant : « le staff n'y touche pas »). L'auteur est prévenu, le journal du staff le note, le détail affiche « modifié par ».
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Suivi des dépenses](../staff/suivi-depenses.md)
