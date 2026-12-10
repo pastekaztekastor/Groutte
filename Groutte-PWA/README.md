@@ -82,7 +82,16 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 
 ## 3. Déployer (O2Switch, cPanel, Passenger)
 
-Comme dans `socle/README.md` (section 9). En FTP, dans le dossier de l'appli, envoie :
+Comme dans `socle/README.md` (section 9). Sur le serveur, tout le projet est dans `~/la-groutte/` :
+
+| Dossier | Domaine |
+| --- | --- |
+| `la-groutte/prod/app` (le code et `data/`) | la-groutte.champemont.fr |
+| `la-groutte/test/app` | test.la-groutte.champemont.fr |
+
+Les dossiers `web/` à côté sont les racines web des domaines : seulement le `.htaccess` de Passenger, on n'y met rien.
+
+En FTP, dans le dossier `app/` de l'environnement visé, envoie :
 - **`passenger_wsgi.py`, `socle/` (sans `socle/exemple/` ni `socle/.git`), `serveur/`, `reglages/` et `static/`**, c'est tout ;
 - jamais `secrets/` : les clés des LLM se posent depuis Staff > Réglages LLM, sur le serveur ;
 - jamais `outils/` ni `lancer.py` ;
