@@ -38,12 +38,15 @@ Object.assign(extensions.staff.phrases, {
   "compta-repas": l => `a réglé un repas géré (${l.detail})`,
   "compta-cloture": () => "a clôturé les comptes",
   "gite-literie": l => `a réglé la literie du gîte (${l.detail})`,
+  "depense-supprimee": l => `a supprimé une dépense validée de ${l.qui} (${l.detail})`,
   "suivi-effacer": l => `a effacé une dette de ${l.qui} (${l.detail})`,
   "suivi-dette": l => `a créé une dette manuelle de ${l.qui} (${l.detail})`,
   "llm-cle": l => `a posé une clé ${l.detail}`,
   "llm-test": l => `a testé la clé ${l.detail}`,
   "llm-actif": l => `a choisi ${l.detail} pour lire les tickets`,
   "llm-retirer": l => `a retiré la clé ${l.detail}`,
+  "menu-modifie": l => `a modifié le menu de ${l.qui} (${l.detail})`,
+  "menu-supprime": l => `a supprimé le menu de ${l.qui} (${l.detail})`,
 });
 
 /* Désactiver : si le solde n'est pas nul, on retape ce solde. Toutes les dettes du compte sont alors effacées, dans les
@@ -74,7 +77,7 @@ Object.assign(extensions.annonces, {
     ["Filtrer par info manquante", [["presence", "Présence non renseignée"], ["lit", "Pas de lit, alors qu'il en restait"], ["literie", "Literie non renseignée"],
       ["fiche", "Fiche incomplète"], ["alcool", "Alcool non coché (pour le SAM)"]]],
   ],
-  pages: [["#pings", "Pings reçus"], ["#presence", "Présence"], ["#lits", "Lits"], ["#repas", "Mes repas"], ["#menu", "Menu"],
+  pages: [["#pings", "Pings reçus"], ["#presence", "Présence"], ["#lits", "Lits"], ["#repas", "Mes repas"], ["#menu", "Menu"], ["#tournois", "Tournois"], ["#direct", "Tournois en direct"],
     ["#comptes", "Remboursement"], ["#creances", "Créances gîte et salle"], ["#depenses", "Dépenses"], ["#faq", "FAQ"],
     ["#fiche", "Ma fiche"], ["#rembourser", "Moyen de paiement"], ["#notifications", "Notifications"], ["#forum", "Forum"],
     ["#contact", "Contacter le staff"], ["#carnet", "Carnet d'adresses"]],

@@ -35,10 +35,11 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `passenger_wsgi.py` | Le point d'entrée de Passenger (il doit rester à la racine). | envoyé |
 | `lancer.py` | Lancer l'appli en local. | jamais |
 | `serveur/` | Le code Python de Groutte et `llm-essai.png`. | envoyé |
-| `reglages/` | Ce que le webmaster modifie, versionné : `config.json`, `roles.json`, `tournois.json`, `flairs.json`, `reactions.json`, `requirements.txt`. | envoyé |
+| `reglages/` | Ce que le webmaster modifie, versionné : `config.json`, `roles.json`, `tournois.json`, `persos.json`, `flairs.json`, `reactions.json`, `requirements.txt`. | envoyé |
 | `static/` | La page de Groutte, servie par-dessus celle du socle : `projet.css`, `faq.json`, `js/`, `icones/`. | envoyé |
 | `data/` | Les données, créées par l'appli. | au premier déploiement seulement |
 | `secrets/` | Les clés d'API des LLM, créées par l'appli. | jamais |
+| `tests/` | Les tests (unittest, bibliothèque standard). | jamais |
 | `outils/` | Le faux ticket du test LLM (`ticket-essai.svg`). Les captures et les icônes des environnements sont dans `socle/outils/`. | jamais |
 
 | Fichier | Rôle |
@@ -63,6 +64,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/llm.py` | Staff > Réglages LLM et la lecture des tickets : clés dans `secrets/llm.json`, appels à Claude, ChatGPT ou Mistral. |
 | `serveur/taches.py` | Les rappels datés, vérifiés au chargement de l'état au plus toutes les 5 minutes (`data/taches.json`). |
 | `serveur/tournois.py` | Tournois > Inscription : les tournois (`reglages/tournois.json`), les inscriptions et le rôle automatique de chaque tournoi. |
+| `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), résultats par jeu (Multijeux), classements (`data/tournois.json`). |
 | `serveur/euros.py` | Montants en centimes : écriture en euros, lecture d'un montant reçu. |
 | `reglages/config.json` | Titre, préfixe, comptes de départ, régimes, thèmes, catégories de notifications, dates du séjour, heures des repas, Discord de gestion, modèles des LLM. |
 | `static/js/rubriques.js` | **Les écrans de Groutte**, le contenu du panneau, ce qui se relit tout seul. |
@@ -76,16 +78,29 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/faq.js`, `static/faq.json` | Comment ça marche : le texte de la FAQ du budget (modifié par le webmaster). |
 | `static/js/gite-salle.js`, `reglages-compta.js`, `reglages-llm.js` | Staff > Gîte et salle, Réglages compta, Réglages LLM. |
 | `static/js/accueil.js`, `bienvenue.js`, `tournois.js` | L'accueil en widgets, le guide de la première connexion, Tournois > Inscription. |
+| `static/js/direct.js` | Tournois > En direct : les tournois en graphiques, pour tout le monde. |
+| `static/js/competitions.js` | Staff > la saisie d'un tournoi, et les résultats d'un jeu. |
+| `static/icones/persos/` | Les images des persos de Guilty Gear : un fichier `<id>.png` ou `.webp` par perso, avec les identifiants de `reglages/persos.json`. |
+| `tests/` | Les tests de Groutte : `python3 -m unittest discover -s tests` (avec le sous-module `socle/`), sur un projet jetable. Jamais envoyés sur le serveur. |
 | `static/icones/` | Les icônes de Groutte (elles remplacent celles du socle). `test/` et `local/` : `python3 socle/outils/icones_environnements.py` depuis ce dossier. |
 
 ---
 
 ## 3. Déployer (O2Switch, cPanel, Passenger)
 
-Comme dans `socle/README.md` (section 9). En FTP, dans le dossier de l'appli, envoie :
+Comme dans `socle/README.md` (section 9). Sur le serveur, tout le projet est dans `~/la-groutte/` :
+
+| Dossier | Domaine |
+| --- | --- |
+| `la-groutte/prod/app` (le code et `data/`) | la-groutte.champemont.fr |
+| `la-groutte/test/app` | test.la-groutte.champemont.fr |
+
+Les dossiers `web/` à côté sont les racines web des domaines : seulement le `.htaccess` de Passenger, on n'y met rien.
+
+En FTP, dans le dossier `app/` de l'environnement visé, envoie :
 - **`passenger_wsgi.py`, `socle/` (sans `socle/exemple/` ni `socle/.git`), `serveur/`, `reglages/` et `static/`**, c'est tout ;
 - jamais `secrets/` : les clés des LLM se posent depuis Staff > Réglages LLM, sur le serveur ;
-- jamais `outils/` ni `lancer.py` ;
+- jamais `outils/`, `tests/` ni `lancer.py` ;
 - `data/` seulement au premier déploiement. **Ne l'écrase jamais ensuite.**
 
 Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et **Restart** après chaque envoi de fichiers Python (y compris une mise à jour du socle). Le guide pas à pas complet est dans `../Nextsession/DEPLOIEMENT.md`.
@@ -95,6 +110,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 ## 4. Tester
 
 - **Toujours sur une copie** : les essais écrivent dans `data/`. Sans `abonnements.json` dans la copie, aucune notification ne part vers les vrais téléphones.
+- **Les tests** : `python3 -m unittest discover -s Groutte-PWA/tests`, depuis la racine du dépôt. Ils ont besoin du socle (sinon ils sont sautés, avec le message), et travaillent dans un dossier temporaire commun (`tests/projet_jetable.py`, à importer en premier), jamais sur `data/`.
 - Captures : `node socle/outils/captures.mjs /tmp/captures 390 sombre Bob:2345 "#fiche" "#carnet"` (serveur sur le port 9124). Sur une copie de données dont on ne connaît pas les codes : `JETON=<un jeton de data/acces.json>`.
 - Le reste (curl, syntaxe, arrêter un serveur) : `socle/README.md`, section 10, et le skill `verifier-rendu`.
 
@@ -116,6 +132,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 - **Le grand livre** (`Compta.obligations`) : parts des dépenses validées, reports, avoirs (trop-payés), manques (après la clôture) et dettes des retardataires. Un remboursement confirmé (ou une grâce) de A à B compte comme une dette de B envers A.
 - **Les dettes** : `dettes_directes()` (par paire, sans compensation, sauf le tampon des retardataires) ou `dettes_minimum()` (le plus gros débiteur paie le plus gros créancier). `dettes()` donne celles du mode actif.
 - **Les parts d'une dépense sont figées à la validation** (`depenses.valider` les enregistre). Avant, `Compta.parts_depense` donne l'aperçu affiché au staff.
+- **Supprimer une dépense validée** (`depenses.supprimer_validee`, staff, jusqu'à la clôture) la retire du fichier : les soldes suivent seuls. `Compta.effets_suppression` traite ce qui était déjà réglé : les dettes effacées sur sa ligne et les grâces en trop passent à l'état `annule`, les vrais remboursements restent et le payeur doit les rendre. Tests : `tests/`.
 - **Les rappels datés** (paiements du gîte, confirmation d'office d'un remboursement) partent au chargement de l'état, sous le verrou, au plus toutes les 5 minutes (`taches.py`). Chaque envoi est noté pour ne jamais partir deux fois.
 - **La clôture des comptes** (Staff > Réglages compta, en retapant CLÔTURER) : `reglages-compta.json > cloture` est respecté partout (plus de dépense, plus de changement de présence ni de repas, les restes deviennent des manques), et chacun reçoit son plan final de virements.
 - **Piège** : dans une action, `nom` est toujours le compte qui agit. Le nom d'une catégorie s'envoie donc sous `libelle`.
@@ -124,10 +141,11 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 
 ## 7. Le jalon 3
 
-- **Routes lentes** : une action qui appelle un LLM (jusqu'à 30 s) se déclare `@route(..., sans_verrou=True)` (`socle/serveur/routes.py`). `app.py` l'appelle hors du verrou ; elle prend `verrou()` seulement pour écrire. Attention : `verrou()` n'est pas réentrant (deux `flock` du même processus se bloquent), donc jamais de `verrou()` dans une fonction appelée sous le verrou.
+- **Routes lentes** : une action qui appelle un LLM (jusqu'à 50 s) se déclare `@route(..., sans_verrou=True)` (`socle/serveur/routes.py`). `app.py` l'appelle hors du verrou ; elle prend `verrou()` seulement pour écrire. Attention : `verrou()` n'est pas réentrant (deux `flock` du même processus se bloquent), donc jamais de `verrou()` dans une fonction appelée sous le verrou.
 - **Pings reçus** : `notifier()` garde chaque notification dans `data/pings.json` pour chacun de ses destinataires (tous les comptes actifs si `destinataires` vaut `None`), qu'elle parte ou non. `genre` (« annonce », « relance », « autre ») et `de` servent à la fenêtre des non lus à l'ouverture (`fenetrePings`, appelée par `main.js`). `garder=False` pour la notification de test.
 - **Repas gérés** : `reglages-compta.json > repas_historique` date chaque réglage ; un repas suit celui en vigueur à son heure de début (`reglages_compta.regle_repas`). Les repas passés ne bougent donc jamais. `data/repas.json` garde les choix explicites (`pris`), le reste suit le défaut du créneau ; `Compta.repas_pris` fait le calcul, et l'état envoie la liste à la page (`presences[nom].repas`).
 - **Menu et Mes repas** : s'inscrire coche le repas (`repas.poser`), se désinscrire du dernier menu le décoche, décocher le repas désinscrit (`menu.desinscrire_repas`).
+- **Menu modifié par le staff** : `menu.par_le_staff` laisse un staff modifier ou supprimer le menu d'un autre ; le repas visé est vérifié pour l'auteur, qui reste l'auteur. L'auteur est prévenu (sans catégorie, donc toujours reçu), le journal note `menu-modifie` / `menu-supprime`, et `modifie_par` garde le dernier staff passé (effacé quand l'auteur modifie).
 - **Literie** : `lits.bilan(c)` nuit par nuit ; `lits.verifier_manques` tourne après chaque action POST (dans `app.py`) et prévient le staff des nouveaux manques, en un message, une fois par nuit et par objet. Rien tant que les lits ne sont pas déclarés.
 - **Dettes effacées** : une grâce du staff (`par_staff`, `message`, `ligne`) dans `remboursements.json`. `Compta.dettes_directes` l'impute d'abord sur sa ligne (`cle` = « type:ref » de l'obligation), puis le reste des remboursements de la plus ancienne à la plus récente. La désactivation d'un compte efface ses dettes par paire (`suivi.effacer_compte`).
 - **LLM** : `llm.py` parle aux trois API en HTTP (urllib), sans SDK : Anthropic (`/v1/messages`, sortie JSON imposée par `output_config.format`), OpenAI et Mistral (`/chat/completions`, `response_format: json_object`). Les modèles sont dans `config.json > llm_modeles`. La clé ne sort jamais du serveur, ni dans l'état, ni dans le journal, ni dans les erreurs (les messages des fournisseurs ne sont jamais recopiés). Pour tester sans clé, remplacer `llm.appeler` par une fonction qui renvoie un JSON.

@@ -407,6 +407,47 @@ class Compta:
             return None
         return "remboursee" if paye >= du else "partielle" if paye else "a-rembourser"
 
+    @memo
+    def _sommes_par_paire(self):
+        """({(de, a): dû}, {(de, a): remboursé ou gracié}), hors tampon des retardataires."""
+        du, regle = defaultdict(int), defaultdict(int)
+        for o in self.obligations():
+            du[(o["de"], o["a"])] += o["montant"]
+        for t in self.transferts():
+            regle[(t["de"], t["a"])] += t["montant"]
+        return du, regle
+
+    def effets_suppression(self, dep):
+        """Ce que supprimer cette dépense validée ferait à ce qui a déjà été réglé : [{"nom", "graces": [{"id",
+        "montant"}], "a_rendre"}], une entrée par personne touchée.
+
+        Sans la dépense, ce que `nom` a réglé peut dépasser ce qu'il doit encore au payeur : le surplus inverse la dette.
+        - `graces` : ce qu'il faut annuler, car aucun argent n'a circulé. Les dettes effacées par le staff sur cette
+          dépense (« ligne »), en entier ; puis, dans la limite du surplus, les grâces entre ces deux personnes qui ne
+          visent pas une autre ligne, les plus récentes d'abord.
+        - `a_rendre` : le surplus restant, de vrais remboursements : le payeur doit les rendre."""
+        du, regle = self._sommes_par_paire()
+        cle, payeur = f"depense:{dep['id']}", dep["auteur"]
+        effets = []
+        for nom, part in dep["parts"].items():
+            if nom == payeur:
+                continue
+            paire = (nom, payeur)
+            siennes = [t for t in self.transferts() if (t["de"], t["a"]) == paire and t["type"] == "grace"]
+            annulees = [{"id": t["id"], "montant": t["montant"]} for t in siennes if t.get("ligne") == cle]
+            visees = sum(g["montant"] for g in annulees)
+            avant = max(0, regle[paire] - du[paire])
+            surplus = max(0, max(0, regle[paire] - visees - du[paire] + part) - avant)
+            libres = [t for t in siennes if not t.get("ligne")]
+            for t in sorted(libres, key=lambda t: t["le"] or t["quand"], reverse=True):
+                montant = min(t["montant"], surplus)
+                if montant:
+                    annulees.append({"id": t["id"], "montant": montant})
+                    surplus -= montant
+            if annulees or surplus:
+                effets.append({"nom": nom, "graces": annulees, "a_rendre": surplus})
+        return effets
+
     def historique(self, nom):
         """Tout ce qui a fait bouger le solde de `nom`, le plus récent d'abord : montant positif, ça me rapporte.
         Une même dépense (ou les nuits en plus d'un retardataire) ne fait qu'une ligne, avec tous les noms concernés."""

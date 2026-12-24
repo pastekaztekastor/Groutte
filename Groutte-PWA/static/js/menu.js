@@ -1,15 +1,17 @@
-import { app, el, icone, avatar, compte, envoyer, afficher, notifier, jourCourt, pluriel, lienContact } from "./commun.js";
+import { app, el, icone, avatar, compte, estStaff, envoyer, afficher, notifier, jourCourt, pluriel, lienContact } from "./commun.js";
 import { repasPossibles, mangeurs, estGere, commence, presenceDe } from "./sejour.js";
 
 /* #menu : Repas > Menu, ce qu'on cuisine ensemble avec la réserve (le réveillon compris ; un resto n'est pas un menu).
    #menu/nouveau : proposer un menu. #menu/<id> : un menu, ses inscrits, et à qui il ne convient pas.
-   #menu-modifier/<id> : l'auteur le modifie. Menu et Mes repas parlent de la même chose : « J'en mange » coche le repas,
+   #menu-modifier/<id> : l'auteur le modifie (le staff aussi, sur tous les menus). Menu et Mes repas parlent de la même chose : « J'en mange » coche le repas,
    se désinscrire du dernier menu de ce repas le décoche. */
 
 const QUAND = { matin: "matin", midi: "midi", soir: "soir" };
 export const trouverMenu = id => app.etat.menus.find(m => m.id === id);
 const repasDe = m => `${jourCourt(m.date)}, ${QUAND[m.creneau]}`;
 const inscrit = m => m.inscrits.includes(app.moi);
+/* Modifier et supprimer : l'auteur, ou le staff sur tous les menus (le serveur vérifie). */
+const peutModifier = m => m.auteur === app.moi || estStaff();
 
 /* Les mangeurs de ce repas à qui le plat ne convient pas : un de leurs régimes n'est pas coché dans « Il convient à ». */
 function neConvientPas(m) {
@@ -70,7 +72,8 @@ export function vueMenuDetail(id) {
     el("section", { class: "carte entete-depense" },
       el("span", { class: "doux" }, repasDe(m)),
       el("p", { class: "montant-grand" }, m.plat),
-      el("a", { class: "qui", href: lienContact(m.auteur) }, avatar(m.auteur, 24), m.auteur === app.moi ? "Moi" : m.auteur)),
+      el("a", { class: "qui", href: lienContact(m.auteur) }, avatar(m.auteur, 24), m.auteur === app.moi ? "Moi" : m.auteur),
+      m.modifie_par && el("span", { class: "doux petit" }, `modifié par ${m.modifie_par === app.moi ? "moi" : m.modifie_par}`)),
     pasLa && el("p", { class: "alerte-ligne" }, icone("info"), `${m.auteur} n'est plus présent ce jour-là.`),
     !estGere(m.date, m.creneau) && el("p", { class: "alerte-ligne" }, icone("info"), "Ce repas n'est plus géré par la communauté."),
     mange && el("label", { class: "liste-groupee ligne" }, el("span", { class: "ligne-texte" }, "J'en mange",
@@ -86,10 +89,11 @@ export function vueMenuDetail(id) {
     m.inscrits.length ? el("div", { class: "liste-groupee" }, m.inscrits.map(n => el("a", { class: "ligne", href: lienContact(n) },
       avatar(n, 32), el("span", { class: "ligne-texte" }, n, compte(n)?.regimes.length > 0 && el("span", { class: "doux petit" }, compte(n).regimes.join(", "))))))
       : el("p", { class: "doux note" }, "Personne pour l'instant."),
-    m.auteur === app.moi && !passe && el("div", { class: "actions" },
+    peutModifier(m) && !passe && el("div", { class: "actions" },
       el("a", { class: "btn large", href: "#menu-modifier/" + m.id }, "Modifier"),
       el("button", { class: "btn danger large", type: "button", onclick: async () => {
-        if (confirm(`Supprimer ${m.plat} ?${m.inscrits.length ? ` Les ${m.inscrits.length} inscrits seront prévenus.` : ""}`) && await envoyer("menu/supprimer", { id: m.id })) location.replace("#menu");
+        const prevenus = [m.inscrits.length && `les ${m.inscrits.length} inscrits`, m.auteur !== app.moi && m.auteur].filter(Boolean).join(" et ");
+        if (confirm(`Supprimer ${m.plat} ?${prevenus ? ` Seront prévenus : ${prevenus}.` : ""}`) && await envoyer("menu/supprimer", { id: m.id })) location.replace("#menu");
       } }, "Supprimer")),
     el("p", { class: "doux petit note" }, "Les ingrédients s'achètent et se partagent par Dépenses (pour la communauté, Alimentaire), au prorata des repas de chacun, pas des inscrits."),
   ];
@@ -99,8 +103,9 @@ export function vueMenuDetail(id) {
 
 const formulaires = {};   // id ou "nouveau" -> brouillon (la page se redessine toutes les 30 s)
 
-/* Les repas que je peux viser : gérés par la communauté, où je suis présent, pas encore commencés. */
-const repasVisables = () => repasPossibles(app.moi).filter(([j, c]) => estGere(j, c) && !commence(j, c));
+/* Les repas qu'un cuisinier peut viser : gérés par la communauté, où il est présent, pas encore commencés. Quand le
+   staff modifie le menu d'un autre, c'est la présence de l'auteur qui compte. */
+const repasVisables = nom => repasPossibles(nom).filter(([j, c]) => estGere(j, c) && !commence(j, c));
 
 function champ(f, cle, props) {
   const e = el(props.multi ? "textarea" : "input", { value: f[cle], ...props, multi: null });
@@ -111,8 +116,9 @@ function champ(f, cle, props) {
 
 export function vueSaisieMenu(id) {
   const m = id ? trouverMenu(id) : null;
-  if (id && (!m || m.auteur !== app.moi)) return el("p", { class: "doux" }, "Ce menu n'existe plus, ou ce n'est pas le tien.");
-  const visables = repasVisables();
+  if (id && (!m || !peutModifier(m))) return el("p", { class: "doux" }, "Ce menu n'existe plus, ou ce n'est pas le tien.");
+  const visables = repasVisables(m ? m.auteur : app.moi);
+  const pourAutre = m && m.auteur !== app.moi;
   if (!m && !visables.length) {
     return [el("p", { class: "doux note" }, presenceDe(app.moi)
       ? "Aucun repas à venir n'est géré par la communauté pendant ta présence."
@@ -142,6 +148,7 @@ export function vueSaisieMenu(id) {
     el("div", { class: "carte" },
       el("label", { class: "champ" }, "Le plat", champ(f, "plat", { maxlength: 80, placeholder: "Pâté aux patates", required: true })),
       el("label", { class: "champ" }, "Le repas", choixRepas)),
+    pourAutre && el("p", { class: "alerte-ligne" }, icone("info"), `Tu modifies le menu de ${m.auteur}, en tant que staff : il sera prévenu. Seuls les repas où ${m.auteur} est présent sont proposés.`),
     m && f.repas !== m.date + "/" + m.creneau && m.inscrits.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), "Changer de repas retire les inscriptions : les inscrits seront prévenus."),
     concurrents.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"),
       `${concurrents.map(x => `${x.auteur} propose déjà ${x.plat}`).join(", ")} pour ce repas. Plusieurs plats, c'est permis.`),

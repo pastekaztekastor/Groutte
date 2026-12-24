@@ -70,7 +70,7 @@ Notifications
 | Mes comptes | mon solde a changé, un remboursement à confirmer ou confirmé, une grâce, une relance |
 | Gîte | les présences, les lits ; pour le staff, une nouvelle inscription et un manque de matelas ou de duvets |
 | Repas | un nouveau [Menu](../repas/menu.md), et les changements de ceux où je suis inscrit ; pour l'auteur, le nombre d'inscrits |
-| Tournois | le planning et les résultats |
+| Tournois | le tirage au sort des rencontres d'un tournoi où je suis inscrit |
 | Drop box | les nouvelles photos, vidéos et musiques |
 
 **Toujours reçues**, même si la catégorie est coupée :

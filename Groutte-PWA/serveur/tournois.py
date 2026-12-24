@@ -9,11 +9,13 @@ from routes import route
 from stockage import PROFILS, REGLAGES, ecrire_json, lire_json
 
 FICHIER = REGLAGES / "tournois.json"
+FORMATS = ("rondes", "scores")
 
 
 def lire():
-    """[{"id", "nom", "role": {"id", "nom"}, "description", "prerequis": [..], "jeux": [{"nom", "steam"}]}] ; les
-    entrées invalides sont ignorées, comme pour roles.json."""
+    """[{"id", "nom", "role": {"id", "nom"}, "description", "prerequis": [..], "jeux": [{"id", "nom", "steam"}],
+    "format", "manches_gagnantes"}] ; les entrées invalides sont ignorées, comme pour roles.json. « format » : comment
+    le tournoi se joue dans l'appli (competitions.py), vide s'il n'a que son inscription."""
     try:
         brut = json.loads(FICHIER.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
@@ -28,8 +30,10 @@ def lire():
             "id": t["id"], "nom": t["nom"], "role": {"id": role["id"], "nom": role["nom"]},
             "description": t.get("description", "") if isinstance(t.get("description"), str) else "",
             "prerequis": [p for p in t.get("prerequis", []) if isinstance(p, str)],
-            "jeux": [{"nom": j["nom"], "steam": j.get("steam", "") if str(j.get("steam", "")).startswith("https://") else ""}
+            "jeux": [{"id": j["id"] if isinstance(j.get("id"), str) else j["nom"], "nom": j["nom"], "steam": j.get("steam", "") if str(j.get("steam", "")).startswith("https://") else ""}
                      for j in t.get("jeux", []) if isinstance(j, dict) and isinstance(j.get("nom"), str)],
+            "format": t.get("format") if t.get("format") in FORMATS else "",
+            "manches_gagnantes": t["manches_gagnantes"] if type(t.get("manches_gagnantes")) is int and t["manches_gagnantes"] > 0 else 3,
         })
     return tournois
 

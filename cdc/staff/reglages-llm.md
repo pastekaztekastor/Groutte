@@ -81,15 +81,17 @@ Réglages LLM
 
 **Une lecture par ticket, au plus**
 - Chaque dépense a droit à **une seule lecture réussie**. Ensuite, le bouton « Préremplir avec le ticket » est grisé : « Ce ticket a déjà été lu ». Changer la photo ne donne pas une nouvelle lecture.
-- **Un échec du fournisseur** (injoignable, clé refusée) ne compte pas : on peut réessayer.
+- **Un échec ne compte pas**, qu'il vienne du fournisseur (injoignable, clé refusée) ou de la réponse (illisible, coupée) : on peut réessayer.
 
 **Ce qu'on demande au LLM**
 - Le serveur envoie la photo avec une consigne claire : rendre la date, le total, et les lignes du ticket, chacune avec son montant et une catégorie choisie parmi celles de [Réglages compta](reglages-compta.md) (Non géré compris), dans un format JSON fixé.
 - **Si la réponse est lisible mais ne tombe pas juste** (la somme des lignes n'est pas le total) : la dépense est préremplie, et l'écart est affiché à l'auteur.
-- **Si la réponse est illisible** (pas au bon format, catégorie inconnue, pas de montant) : « La lecture a échoué, saisis la dépense à la main ». La lecture compte quand même.
+- **Si la réponse est illisible** (pas au bon format, catégorie inconnue, pas de montant) : « La lecture a échoué : réessaie, ou saisis la dépense à la main ». La lecture ne compte pas.
 - Dans tous les cas, ce n'est qu'un préremplissage : l'auteur vérifie avant d'envoyer.
 
-**Quand une clé ne marche plus** (refusée, crédit épuisé, fournisseur injoignable au moment de lire un ticket) :
+**Un échec passager** (fournisseur trop lent, en panne, trop de demandes, photo refusée) ne coupe rien : le plouc voit la raison et peut réessayer, la clé reste testée, et le staff n'est pas prévenu.
+
+**Quand une clé ne marche plus** (refusée, crédit épuisé, modèle introuvable) :
 1. le plouc voit : « La lecture des tickets n'est pas disponible pour le moment, saisis la dépense à la main ». Sa dépense reste en brouillon ;
 2. **s'il y a un autre fournisseur testé**, l'appli bascule dessus pour les lectures suivantes, et le fournisseur actif change ;
 3. **sinon**, l'option « Préremplir avec le ticket » disparaît de Dépenses, jusqu'à ce qu'un staff repose une clé qui marche ;
@@ -136,8 +138,8 @@ Dans la catégorie Dépenses (voir [Notifications](../compte/notifications.md)) 
 - **Une clé qui échoue au test** n'est pas enregistrée.
 - **Choisir comme actif un fournisseur sans clé testée** : impossible, il est grisé.
 - **Retirer la dernière clé** : accepté, avec une confirmation qui dit que l'option disparaît de Dépenses.
-- **Le fournisseur répond, mais très lentement** : au bout de 30 secondes, la lecture est considérée comme un échec du fournisseur, et ne compte pas.
-- **Un ticket illisible** (photo floue, coupée) : la lecture a lieu et compte. La saisie à la main reste possible.
+- **Le fournisseur répond, mais très lentement** : au bout de 50 secondes, la lecture est considérée comme un échec du fournisseur, et ne compte pas.
+- **Un ticket illisible** (photo floue, coupée) : la lecture ne compte pas, on peut réessayer avec une autre photo. La saisie à la main reste possible.
 - **Deux ploucs lisent un ticket en même temps** : pas de souci, chaque lecture est indépendante.
 
 ## Questions ouvertes

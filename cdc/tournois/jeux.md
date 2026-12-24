@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Messages](../communaute/messages.md) · [Menu](../README.md#les-pages)
+[Précédent : Multijeux](../tournois/multijeux.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Tournois > Jeux

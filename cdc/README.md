@@ -129,11 +129,11 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Gîte       | [Lits](gite/lits.md)                                    | 2        | validé   |
 | Budget     | [Mes comptes](budget/mes-comptes.md)                    | 2        | validé   |
 | Budget     | [Créances gîte et salle](budget/creances.md)            | 2        | validé   |
-| Budget     | [Dépenses](budget/depenses.md)                          | 2        | validé   |
+| Budget     | [Dépenses](budget/depenses.md)                          | 2        | à revoir |
 | Budget     | [Comment ça marche](budget/comment-ca-marche.md)        | 2        | validé   |
 | Staff      | [Gîte et salle](staff/gite-salle.md)                    | 2        | validé   |
 | Staff      | [Réglages compta](staff/reglages-compta.md)             | 2        | validé   |
-| Staff      | [Validation des dépenses](staff/validation-depenses.md) | 2        | validé   |
+| Staff      | [Validation des dépenses](staff/validation-depenses.md) | 2        | à revoir |
 | Communauté | [Contacter le staff](communaute/contact-staff.md)       | 2        | validé   |
 | Repas      | [Mes repas](repas/mes-repas.md)                         | 2        | validé   |
 | Staff      | [Réglages LLM](staff/reglages-llm.md)                   | 3        | validé   |
@@ -142,6 +142,9 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Staff      | [Annonces](staff/annonces.md)                           | 3        | validé   |
 | Communauté | [Pings reçus](communaute/pings.md)                      | 3        | validé   |
 | Communauté | [Messages](communaute/messages.md)                      | 4        |          |
+| Tournois   | [En direct](tournois/en-direct.md)                      | 4        | rédigé   |
+| Tournois   | [Guilty Gear](tournois/guilty-gear.md)                  | 4        | rédigé   |
+| Tournois   | [Multijeux](tournois/multijeux.md)                      | 4        | rédigé   |
 | Tournois   | [Jeux](tournois/jeux.md)                                | 4        |          |
 | Tournois   | [Planning](tournois/planning.md)                        | 4        |          |
 | Tournois   | [Règlements](tournois/reglements.md)                    | 4        |          |

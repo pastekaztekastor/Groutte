@@ -26,6 +26,8 @@ import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
 import { vueAccueil } from "./accueil.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueInscription, resumeInscription } from "./tournois.js";
+import { vueDirect, resumeDirect } from "./direct.js";
+import { vueTournoi, vueJeu, titreTournoi, titreJeu, retourJeu, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
 
 /* Les écrans de l'appli (ecran), ce que montre le panneau (groupesPanneau), ce qui se relit tout seul (A_RAFRAICHIR).
@@ -105,6 +107,10 @@ export function ecran(rubrique, argument) {
     return { titre: "Dépenses", action: ["fa-ajouter", "Nouvelle dépense", nouvelleDepense], vue: vueDepenses };
   }
   if (rubrique === "tournois") return { titre: "Inscription", vue: vueInscription };
+  // La saisie d'un tournoi est au staff ; les autres arrivent sur la page qui le suit.
+  if (rubrique === "tournoi" && argument && estStaff()) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument) };
+  if (rubrique === "direct" || rubrique === "tournoi") return { titre: "En direct", vue: vueDirect };
+  if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), vue: () => vueJeu(argument) };
   if (rubrique === "faq") return { titre: "FAQ", vue: () => vueFaq(argument) };
 
   // Staff
@@ -152,6 +158,7 @@ export function groupesPanneau() {
     ] },
     { titre: "Tournois", classe: "groupe-5", entrees: [
       { lien: "#tournois", icone: "fa-tournois", titre: "Inscription", resume: resumeInscription() },
+      { lien: "#direct", icone: "fa-suivi", titre: "En direct", resume: resumeDirect() },
     ] },
     { titre: "Gîte", classe: "groupe-2", entrees: [
       { lien: "#presence", icone: "fa-presence", titre: "Présence", resume: resumePresence() },
@@ -172,6 +179,7 @@ export function groupesPanneau() {
       estStaff() && { lien: "#validation", icone: "fa-valider", titre: "Validation des dépenses", resume: resumeValidation(), nouveau: aValider },
       estStaff() && { lien: "#suivi", icone: "fa-suivi", titre: "Suivi des dépenses", resume: resumeSuivi() },
       estStaff() && { lien: "#annonces", icone: "fa-annonces", titre: "Annonces", resume: resumeAnnonces() },
+      ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];
 }

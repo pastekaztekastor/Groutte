@@ -4,6 +4,8 @@
   {
    "id": "lebigtournoi-gg",
    "nom": "Tournoi Guilty Gear",
+   "format": "rondes",
+   "manches_gagnantes": 3,
    "role": {"id": "tournoi-guiltygear", "nom": "GuiltyGear"},
    "description": "Le tournoi de jeu de baston de la semaine : Un seul vainceur partira la coupe en main. De la musique de ouf, des persos de fifou et des match intense entre nos autistes. Êtes vous capables de relever le défi?",
    "prerequis": ["Une manette (ou un stick) à toi si tu en as une", "Avoir fait le tutoriel du jeu", "Être là le 29 au soir"],
@@ -24,15 +26,16 @@
   {
    "id": "grouttemaxxing",
    "nom": "Tournoi Multijeux",
+   "format": "scores",
    "role": {"id": "tournoi-multijeux", "nom": "Multijeux"},
    "description": "Une gamme diverse de petits jeux arcade à scores. Jouez quand vous voulez dans l'ordre que vous voulez, Merci de préférence de ne pas toucher au jeu(pour le tournoi), pour faire un tournoi plus équitable. Le grand scoreboard sera contabilisé à la fin et vous pouvez y gagner gros.",
    "prerequis": ["Rien du tout, on s'en occupe"],
    "jeux": [
-    {"nom": "DoDonPachi Resurrection", "steam": "https://store.steampowered.com/app/464450/DoDonPachi_Resurrection/"},
-	{"nom": "Delta", "steam": "https://store.steampowered.com/app/3714420/Delta/"},
-	{"nom": "BASED", "steam": "https://store.steampowered.com/app/4015070/BASED/"},
-	{"nom": "Denshattack", "steam": "https://store.steampowered.com/app/2524850/Denshattack/"},
-	{"nom": "Iron Meat", "steam": "https://store.steampowered.com/app/1157740/Iron_Meat/"}
+    {"id": "dodonpachi", "nom": "DoDonPachi Resurrection", "steam": "https://store.steampowered.com/app/464450/DoDonPachi_Resurrection/"},
+	{"id": "delta", "nom": "Delta", "steam": "https://store.steampowered.com/app/3714420/Delta/"},
+	{"id": "based", "nom": "BASED", "steam": "https://store.steampowered.com/app/4015070/BASED/"},
+	{"id": "denshattack", "nom": "Denshattack", "steam": "https://store.steampowered.com/app/2524850/Denshattack/"},
+	{"id": "iron-meat", "nom": "Iron Meat", "steam": "https://store.steampowered.com/app/1157740/Iron_Meat/"}
    ]
   }
  ]
