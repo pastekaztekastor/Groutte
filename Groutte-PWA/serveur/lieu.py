@@ -11,6 +11,7 @@ de la salle peut se tromper sans internet.
 import os
 from datetime import datetime
 
+import environnement
 import notifications
 from extensions import partie_etat
 from stockage import DOSSIER_DONNEES, lire_json
@@ -23,6 +24,8 @@ if LOCAL:
     # Sans internet, aucune notification ne peut partir, même si l'adresse est celle de la production. Le socle sait vivre
     # sans : il ne les propose plus, n'essaie pas d'en envoyer, et les garde dans Quoi de neuf.
     notifications.DISPONIBLE = False
+    # Même adresse que le site en ligne : ce nom dit à la page de quel serveur vient chaque réponse (socle, en-tête X-Lieu).
+    environnement.poser_lieu("salle")
 
 
 def donnees_du():
