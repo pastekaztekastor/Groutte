@@ -154,6 +154,9 @@ def verifier_envoi(c, dep):
         raise Refus("le montant doit être plus grand que zéro")
     if dep["mode"] == "egales" and not dep["concernes"]:
         raise Refus("ajoute au moins une personne concernée")
+    # Seul concerné : personne ne devrait rien à personne. Un oubli plutôt qu'un choix, on le dit avant l'envoi.
+    if dep["mode"] != "communaute" and set(dep["concernes"] or [l["nom"] for l in dep["lignes"]]) == {dep["auteur"]}:
+        raise Refus("il n'y a que toi : ajoute ceux pour qui tu as payé")
     if dep["mode"] != "egales":
         if not dep["lignes"]:
             raise Refus("ajoute au moins une ligne")
@@ -308,7 +311,7 @@ def prevenir_validation(d, dep):
     for nom in dep["parts"]:
         if nom == dep["auteur"]:
             continue
-        notifier(d.config, "comptes", "Mes comptes", f"Ton solde a changé ({dep['motif']}) : {phrase_solde(soldes.get(nom, 0))}.",
+        notifier(d.config, "comptes", "Argent", f"Ton solde a changé ({dep['motif']}) : {phrase_solde(soldes.get(nom, 0))}.",
                  "#comptes", destinataires={nom})
 
 

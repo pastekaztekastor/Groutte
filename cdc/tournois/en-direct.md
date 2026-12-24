@@ -6,6 +6,8 @@
 
 Demandée par Mathurin le 24/12/2026 : une page avec des graphiques pour suivre les tournois en direct, à côté des pages de saisie du staff. Le choix des graphiques n'était pas précisé : il est à confirmer.
 
+> **En direct et Inscription sont réunis dans Tournois** (`#tournois`, 24/12/2026).
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Suivre les tournois pendant qu'ils se jouent, sur son téléphone ou sur un grand écran dans la salle.
@@ -59,6 +61,16 @@ Demandée par Mathurin le 24/12/2026 : une page avec des graphiques pour suivre 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 - Aucune.
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : `#tournois` montre un tournoi par carte : où il en est, qui est inscrit, « Je m'inscris ». La page d'un tournoi (`#tournois/<id>`) range l'écran ci-dessous en onglets : Matchs, Classement, Graphiques, Rondes, Infos. Avant le tirage, elle montre les infos.
+- 2026-12-24 : demandé par Mathurin : le tableau du tournoi (qui a battu qui, ou les points par jeu) a son onglet « Tableau », ouvert à tout le monde, inscrit ou non : dès le tirage pour Guilty Gear, dès le premier inscrit pour le Multijeux (grille vide). La course aux points passe sous le classement ; l'onglet Graphiques disparaît.
+- 2026-12-24 : Mathurin ne trouvait pas les images des persos : elles n'existent qu'une fois un perso choisi par le staff dans un match. La page le dit tant qu'il n'y en a aucun, avant et après le tirage, et l'onglet Matchs montre aussi les trois derniers résultats.
+- 2026-12-24 : demandé par Mathurin : le tableau tient en entier sur un téléphone, avec les photos sans les noms ; toucher une photo ou une case dit de qui il s'agit. Sur ordinateur, il prend toute la largeur, avec les noms. Même mise en forme pour le Multijeux.
+- 2026-12-24 : un match commencé mais pas terminé porte la mention « en cours ».
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Guilty Gear](../tournois/guilty-gear.md)

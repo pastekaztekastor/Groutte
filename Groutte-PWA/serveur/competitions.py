@@ -8,8 +8,10 @@ Le « format » d'un tournoi (reglages/tournois.json) dit comment il se joue ; s
 
 data/tournois.json : {id du tournoi: {
     "joueurs": [noms, dans l'ordre du tirage], "tirage": date, "valeurs": {nom: n},
+    "preferes": {nom: id du perso proposé d'office à la saisie de ses matchs},
     "matchs": [{"id", "ronde", "a", "b", "manches": ["a" | "b", dans l'ordre], "perso_a", "perso_b",
-                "fini": date de la manche décisive, vide avant}],
+                "fini": date de la manche décisive, vide avant,
+                "sans_ordre": true si seul le score final a été noté : l'ordre des manches n'est alors pas connu}],
     "sens": {id du jeu: "bas" | "haut"}, "resultats": {id du jeu: {nom: {"texte", "millis"}}}, "ajustements": {nom: n}}}
 Les points ne sont jamais enregistrés : ils se recalculent (classement_rondes, classement_scores).
 """
@@ -40,11 +42,12 @@ def lire(ident):
     """(toutes les données, celles de ce tournoi, complétées)."""
     donnees = lire_json(TOURNOIS, {})
     t = donnees.setdefault(ident, {})
-    for cle, vide in (("joueurs", list), ("tirage", str), ("valeurs", dict), ("matchs", list),
+    for cle, vide in (("joueurs", list), ("tirage", str), ("valeurs", dict), ("preferes", dict), ("matchs", list),
                       ("sens", dict), ("resultats", dict), ("ajustements", dict)):
         t.setdefault(cle, vide())
     for m in t["matchs"]:
         m.setdefault("fini", "")   # les tirages d'avant la page En direct ne l'ont pas
+        m.setdefault("sans_ordre", False)
     return donnees, t
 
 
@@ -156,7 +159,7 @@ def vue(config, profils):
             matchs = [dict(m, vainqueur=vainqueur(m, conf["manches_gagnantes"])) for m in t["matchs"]]
             resultat[conf["id"]] = {
                 "tirage": t["tirage"], "joueurs": t["joueurs"], "matchs": matchs,
-                "classement": classement_rondes(t, conf["manches_gagnantes"]),
+                "classement": classement_rondes(t, conf["manches_gagnantes"]), "preferes": t["preferes"],
                 "absents": [n for n in inscrits if n not in t["joueurs"]] if t["tirage"] else [],
             }
         else:
@@ -209,7 +212,7 @@ def tirer(d):
         raise Refus("des matchs sont déjà joués : confirme pour effacer les résultats")
     random.shuffle(noms)
     t.update(joueurs=noms, tirage=maintenant(), matchs=[
-        {"id": nouvel_id(), "ronde": i, "a": a, "b": b, "manches": [], "perso_a": "", "perso_b": "", "fini": ""}
+        {"id": nouvel_id(), "ronde": i, "a": a, "b": b, "manches": [], "perso_a": "", "perso_b": "", "fini": "", "sans_ordre": False}
         for i, ronde in enumerate(rondes(noms), 1) for a, b in ronde])
     ecrire_json(TOURNOIS, donnees)
     notifier(d.config, "tournois", conf["nom"], f"Le tirage au sort est fait : {len(t['matchs'])} matchs. Regarde qui tu affrontes !",
@@ -228,9 +231,25 @@ def regler_valeur(d):
     ecrire_json(TOURNOIS, donnees)
 
 
+@route("/api/tournois/perso-prefere")
+def regler_perso(d):
+    """Le perso proposé d'office pour `qui` ; vide, il n'en a plus. Les matchs déjà saisis ne changent pas."""
+    _, donnees, t = ouvrir(d, "rondes")
+    qui = joueur(d, t["joueurs"])
+    perso = d.corps.get("perso")
+    if not isinstance(perso, str) or perso not in {"", *(p["id"] for p in persos())}:
+        raise Refus("perso inconnu")
+    if perso:
+        t["preferes"][qui] = perso
+    else:
+        t["preferes"].pop(qui, None)
+    ecrire_json(TOURNOIS, donnees)
+
+
 @route("/api/tournois/match")
 def saisir_match(d):
-    """Les manches dans l'ordre (« a » ou « b » : qui la gagne) et les persos. Un match en cours s'enregistre aussi."""
+    """Les manches dans l'ordre (« a » ou « b » : qui la gagne) et les persos. Un match en cours s'enregistre aussi.
+    `sans_ordre` : le score final a été noté d'un coup, la page n'affichera pas d'ordre."""
     conf, donnees, t = ouvrir(d, "rondes")
     m = next((x for x in t["matchs"] if x["id"] == d.corps.get("match")), None)
     if not m:
@@ -246,7 +265,7 @@ def saisir_match(d):
         raise Refus("perso inconnu")
     # Une correction garde l'heure de fin : la course aux points (page En direct) ne change pas d'ordre.
     fini = (m["fini"] or maintenant()) if vainqueur({"manches": manches}, conf["manches_gagnantes"]) else ""
-    m.update(choisis, manches=manches, fini=fini)
+    m.update(choisis, manches=manches, fini=fini, sans_ordre=bool(fini) and d.corps.get("sans_ordre") is True)
     ecrire_json(TOURNOIS, donnees)
 
 
@@ -309,7 +328,7 @@ def renommer(ancien, nouveau):
             for cote in ("a", "b"):
                 if m[cote] == ancien:
                     m[cote] = nouveau
-        for par_nom in (t.get("valeurs", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
+        for par_nom in (t.get("valeurs", {}), t.get("preferes", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
             if ancien in par_nom:
                 par_nom[nouveau] = par_nom.pop(ancien)
     if donnees:

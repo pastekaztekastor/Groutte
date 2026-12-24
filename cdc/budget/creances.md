@@ -5,6 +5,8 @@
 # Budget > Créances gîte et salle
 
 
+> **L'écran est remplacé par [Argent](argent.md)** (24/12/2026). Les calculs, les données, les rappels et les reports ci-dessous restent valables ; pour l'écran, les boutons et les déclarations de paiement, c'est la fiche Argent qui fait foi.
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Ce que je dois pour le gîte et pour la salle : à qui, combien, avant quelle date, avec la méthode de calcul et les données qui donnent ce montant.
@@ -159,6 +161,12 @@ Les notifications de paiement **ne peuvent pas être coupées** dans Réglages >
 <!-- Ce qui n'est pas encore tranché. -->
 - **Le lien avec le prévisionnel et l'acompte.** Le paiement du gîte vaut-il validation de l'inscription ?
   - Piste : une page **Réservation** où l'on paie, par exemple, 80 % du prévisionnel pour réserver sa place, si le staff active cette option.
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : l'écran passe dans Argent. Le calcul devient une page de détail, le suivi de l'hébergeur aussi.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Dépenses](../budget/depenses.md)

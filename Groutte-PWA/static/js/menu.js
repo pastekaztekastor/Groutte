@@ -1,10 +1,9 @@
 import { app, el, icone, avatar, compte, estStaff, envoyer, afficher, notifier, jourCourt, pluriel, lienContact } from "./commun.js";
 import { repasPossibles, mangeurs, estGere, commence, presenceDe } from "./sejour.js";
 
-/* #menu : Repas > Menu, ce qu'on cuisine ensemble avec la réserve (le réveillon compris ; un resto n'est pas un menu).
-   #menu/nouveau : proposer un menu. #menu/<id> : un menu, ses inscrits, et à qui il ne convient pas.
-   #menu-modifier/<id> : l'auteur le modifie (le staff aussi, sur tous les menus). Menu et Mes repas parlent de la même chose : « J'en mange » coche le repas,
-   se désinscrire du dernier menu de ce repas le décoche. */
+/* Les plats qu'on cuisine ensemble avec la réserve (le réveillon compris ; un resto n'est pas un menu). La liste est dans
+   Repas (repas.js), un repas par ligne. #menu/nouveau : « Je cuisine ». #menu/<id> : un plat, ceux qui en mangent, et à
+   qui il ne convient pas. #menu-modifier/<id> : l'auteur le modifie (le staff aussi, sur tous les menus). */
 
 const QUAND = { matin: "matin", midi: "midi", soir: "soir" };
 export const trouverMenu = id => app.etat.menus.find(m => m.id === id);
@@ -20,10 +19,13 @@ function neConvientPas(m) {
     .filter(x => x.regimes.length);
 }
 
+/* Mes régimes que ce plat n'annonce pas. */
+export const meConvientPas = m => (compte(app.moi)?.regimes || []).filter(r => !m.convient.includes(r));
+
 const phraseConvient = liste => liste.map(x => `${x.nom} (${x.regimes.join(", ")})`).join(", ");
 
-/* La case « J'en mange » : seulement si je suis présent à ce repas, qu'il est géré et pas encore commencé. */
-function caseManger(m) {
+/* La case « J'en mange », quand il y a plusieurs plats à choisir : seulement si je suis présent à ce repas, qu'il est géré et pas encore commencé. */
+export function caseManger(m) {
   const possible = repasPossibles(app.moi).some(([j, c]) => j === m.date && c === m.creneau) && estGere(m.date, m.creneau) && !commence(m.date, m.creneau);
   if (!possible) return null;
   const coche = el("input", { type: "checkbox", class: "case-cocher", checked: inscrit(m), "aria-label": `J'en mange : ${m.plat}` });
@@ -32,41 +34,16 @@ function caseManger(m) {
   return coche;
 }
 
-function ligneMenu(m) {
-  const passe = commence(m.date, m.creneau);
-  const alerte = !passe && neConvientPas(m).length > 0;
-  return el("div", { class: "ligne ligne-menu" + (passe ? " passe" : "") },
-    el("a", { class: "qui-lien", href: "#menu/" + m.id },
-      el("span", { class: "ligne-texte" },
-        el("span", { class: "doux petit" }, repasDe(m)),
-        el("strong", {}, m.plat),
-        el("span", { class: "doux petit" }, m.auteur === app.moi ? "Moi" : m.auteur, alerte && el("span", { class: "alerte-texte" }, " · ne convient pas à tous"))),
-      el("span", { class: "ligne-valeur" }, `${m.inscrits.length}/${mangeurs(m.date, m.creneau).length}`)),
-    passe ? null : caseManger(m));
-}
-
-export function vueMenu() {
-  const menus = app.etat.menus;
-  const avenir = menus.filter(m => !commence(m.date, m.creneau));
-  const passes = menus.filter(m => commence(m.date, m.creneau));
-  return [
-    el("p", { class: "doux petit note" }, "Les repas cuisinés ensemble avec la réserve, réveillon compris. Un resto ? Décoche simplement le repas dans ",
-      el("a", { href: "#repas" }, "Mes repas"), ". « 9/14 » : 9 inscrits sur 14 qui mangent ce repas."),
-    menus.length === 0 && el("p", { class: "doux note" }, "Personne n'a encore proposé de menu. Tu cuisines quelque chose ? Touche +."),
-    avenir.length > 0 && el("div", { class: "liste-groupee" }, avenir.map(ligneMenu)),
-    passes.length > 0 && [el("h2", {}, "Passés"), el("div", { class: "liste-groupee liste-elements" }, passes.map(ligneMenu))],
-  ];
-}
-
 /* --- Un menu ------------------------------------------------------------------------------------------------- */
 
 export function vueMenuDetail(id) {
   const m = trouverMenu(id);
-  if (!m) return [el("p", { class: "doux" }, "Ce menu n'existe plus."), el("a", { class: "btn large", href: "#menu" }, "Voir le Menu")];
+  if (!m) return [el("p", { class: "doux" }, "Ce menu n'existe plus."), el("a", { class: "btn large", href: "#repas" }, "Voir les repas")];
   const passe = commence(m.date, m.creneau);
   const pasLa = !repasPossibles(m.auteur).some(([j, c]) => j === m.date && c === m.creneau);
   const contre = neConvientPas(m);
-  const mange = caseManger(m);
+  const seul = app.etat.menus.filter(x => x.date === m.date && x.creneau === m.creneau).length === 1;
+  const mange = seul ? null : caseManger(m);
   const allergies = mangeurs(m.date, m.creneau).map(compte).filter(c => c?.allergies);
   return [
     el("section", { class: "carte entete-depense" },
@@ -76,8 +53,7 @@ export function vueMenuDetail(id) {
       m.modifie_par && el("span", { class: "doux petit" }, `modifié par ${m.modifie_par === app.moi ? "moi" : m.modifie_par}`)),
     pasLa && el("p", { class: "alerte-ligne" }, icone("info"), `${m.auteur} n'est plus présent ce jour-là.`),
     !estGere(m.date, m.creneau) && el("p", { class: "alerte-ligne" }, icone("info"), "Ce repas n'est plus géré par la communauté."),
-    mange && el("label", { class: "liste-groupee ligne" }, el("span", { class: "ligne-texte" }, "J'en mange",
-      el("span", { class: "doux petit" }, "Coche aussi le repas dans Mes repas")), mange),
+    mange && el("div", { class: "liste-groupee" }, el("label", { class: "ligne" }, el("span", { class: "ligne-texte" }, "J'en mange"), mange)),
     el("h2", {}, "Il convient à"),
     el("div", { class: "carte" }, el("p", {}, m.convient.length ? m.convient.join(", ") : "Aucun régime coché."),
       contre.length > 0 && el("p", { class: "alerte-texte" }, `Ne convient pas à : ${phraseConvient(contre)}`),
@@ -85,17 +61,16 @@ export function vueMenuDetail(id) {
     (m.matos || m.ingredients) && [el("h2", {}, "Organisation"), el("div", { class: "liste-groupee" },
       m.matos && el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, el("span", { class: "doux petit" }, "Matos"), el("span", { class: "texte-libre" }, m.matos))),
       m.ingredients && el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, el("span", { class: "doux petit" }, "Ingrédients"), el("span", { class: "texte-libre" }, m.ingredients))))],
-    el("h2", {}, `Inscrits (${m.inscrits.length} sur ${pluriel(mangeurs(m.date, m.creneau).length, "mangeur")})`),
-    m.inscrits.length ? el("div", { class: "liste-groupee" }, m.inscrits.map(n => el("a", { class: "ligne", href: lienContact(n) },
-      avatar(n, 32), el("span", { class: "ligne-texte" }, n, compte(n)?.regimes.length > 0 && el("span", { class: "doux petit" }, compte(n).regimes.join(", "))))))
+    el("h2", {}, seul ? `À table (${m.inscrits.length})` : `Ils en mangent (${m.inscrits.length} sur ${mangeurs(m.date, m.creneau).length} à table)`),
+    m.inscrits.length ? el("div", { class: "puces-filtre" }, m.inscrits.map(n => el("a", { class: "puce", href: lienContact(n) }, avatar(n, 20), n === app.moi ? "Moi" : n)))
       : el("p", { class: "doux note" }, "Personne pour l'instant."),
     peutModifier(m) && !passe && el("div", { class: "actions" },
       el("a", { class: "btn large", href: "#menu-modifier/" + m.id }, "Modifier"),
       el("button", { class: "btn danger large", type: "button", onclick: async () => {
-        const prevenus = [m.inscrits.length && `les ${m.inscrits.length} inscrits`, m.auteur !== app.moi && m.auteur].filter(Boolean).join(" et ");
-        if (confirm(`Supprimer ${m.plat} ?${prevenus ? ` Seront prévenus : ${prevenus}.` : ""}`) && await envoyer("menu/supprimer", { id: m.id })) location.replace("#menu");
+        const prevenus = [m.inscrits.length && pluriel(m.inscrits.length, "mangeur"), m.auteur !== app.moi && m.auteur].filter(Boolean).join(" et ");
+        if (confirm(`Supprimer ${m.plat} ?${prevenus ? ` Seront prévenus : ${prevenus}.` : ""}`) && await envoyer("menu/supprimer", { id: m.id })) location.replace("#repas");
       } }, "Supprimer")),
-    el("p", { class: "doux petit note" }, "Les ingrédients s'achètent et se partagent par Dépenses (pour la communauté, Alimentaire), au prorata des repas de chacun, pas des inscrits."),
+    el("p", { class: "doux petit note" }, "Tu as fait les courses ? Dis-le dans ", el("a", { href: "#argent" }, "Argent"), " : elles se partagent selon les repas de chacun."),
   ];
 }
 
@@ -114,6 +89,13 @@ function champ(f, cle, props) {
   return e;
 }
 
+/* Le repas d'où l'on vient (« Je cuisine ce repas »), sinon le premier où personne ne cuisine encore. */
+let voulu = "";
+function repasVoulu(visables) {
+  const cles = visables.map(r => r.join("/"));
+  return cles.find(c => c === voulu) || cles.find(c => !app.etat.menus.some(m => `${m.date}/${m.creneau}` === c)) || cles[0];
+}
+
 export function vueSaisieMenu(id) {
   const m = id ? trouverMenu(id) : null;
   if (id && (!m || !peutModifier(m))) return el("p", { class: "doux" }, "Ce menu n'existe plus, ou ce n'est pas le tien.");
@@ -121,12 +103,12 @@ export function vueSaisieMenu(id) {
   const pourAutre = m && m.auteur !== app.moi;
   if (!m && !visables.length) {
     return [el("p", { class: "doux note" }, presenceDe(app.moi)
-      ? "Aucun repas à venir n'est géré par la communauté pendant ta présence."
-      : "Tu n'as pas de dates : saisis-les d'abord dans Présence."), el("a", { class: "btn large", href: "#menu" }, "Retour")];
+      ? "Il n'y a plus de repas du groupe à venir pendant ton séjour."
+      : ["Pour cuisiner, ", el("a", { href: "#sejour/dates" }, "donne d'abord tes dates"), "."])];
   }
   const f = formulaires[id || "nouveau"] ??= m
     ? { plat: m.plat, repas: m.date + "/" + m.creneau, convient: [...m.convient], matos: m.matos, ingredients: m.ingredients }
-    : { plat: "", repas: visables[0].join("/"), convient: [], matos: "", ingredients: "" };
+    : { plat: "", repas: repasVoulu(visables), convient: [], matos: "", ingredients: "" };
   const [date, creneau] = f.repas.split("/");
   const choixRepas = el("select", { "aria-label": "Repas" },
     visables.map(([j, c]) => el("option", { value: j + "/" + c, selected: f.repas === j + "/" + c }, `${jourCourt(j)}, ${QUAND[c]}`)),
@@ -149,7 +131,7 @@ export function vueSaisieMenu(id) {
       el("label", { class: "champ" }, "Le plat", champ(f, "plat", { maxlength: 80, placeholder: "Pâté aux patates", required: true })),
       el("label", { class: "champ" }, "Le repas", choixRepas)),
     pourAutre && el("p", { class: "alerte-ligne" }, icone("info"), `Tu modifies le menu de ${m.auteur}, en tant que staff : il sera prévenu. Seuls les repas où ${m.auteur} est présent sont proposés.`),
-    m && f.repas !== m.date + "/" + m.creneau && m.inscrits.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), "Changer de repas retire les inscriptions : les inscrits seront prévenus."),
+    m && f.repas !== m.date + "/" + m.creneau && m.inscrits.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), "Le plat change de jour : ceux qui en mangeaient seront prévenus."),
     concurrents.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"),
       `${concurrents.map(x => `${x.auteur} propose déjà ${x.plat}`).join(", ")} pour ce repas. Plusieurs plats, c'est permis.`),
     el("h2", {}, "Il convient à"),
@@ -166,15 +148,9 @@ export function vueSaisieMenu(id) {
       el("label", { class: "champ" }, "Le matos dont j'ai besoin (facultatif)", champ(f, "matos", { maxlength: 300, placeholder: "3 plats à tarte", multi: true, rows: 2 })),
       el("label", { class: "champ" }, "Les ingrédients (facultatif)", champ(f, "ingredients", { maxlength: 300, placeholder: "10 kg de patates", multi: true, rows: 2 }))),
     el("div", { class: "actions" }, el("button", { class: "btn principal large", type: "button", onclick: envoyerMenu }, id ? "Enregistrer" : "Proposer")),
-    !id && el("p", { class: "doux petit note" }, "Tous ceux qui viennent seront prévenus. Tu n'es pas inscrit d'office : coche « J'en mange » si tu en manges."),
+    !id && el("p", { class: "doux petit note" }, "Tous ceux qui viennent seront prévenus."),
   ];
 }
 
-export const nouveauMenu = () => { delete formulaires.nouveau; location.hash = "#menu/nouveau"; };
+export const nouveauMenu = repas => { delete formulaires.nouveau; voulu = typeof repas === "string" ? repas : ""; location.hash = "#menu/nouveau"; };
 export const titreMenu = id => trouverMenu(id)?.plat || "Menu";
-
-export function resumeMenu() {
-  const avenir = app.etat.menus.filter(m => !commence(m.date, m.creneau));
-  const miens = avenir.filter(inscrit).length;
-  return avenir.length ? `${pluriel(avenir.length, "plat")} à venir${miens ? `, ${miens} pour moi` : ""}` : "Ce qu'on cuisine ensemble";
-}

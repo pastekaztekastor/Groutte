@@ -46,6 +46,8 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | --- | --- |
 | `serveur/projet.py` | Le point d'entrée : importe les modules de Groutte (le socle l'importe). |
 | `serveur/branchements.py` | **Tout ce que Groutte branche sur le socle** : ce que chaque compte voit en plus (séjour, budget, forum, tournois, LLM), les cartes des comptes (fiche, rôles automatiques), les filtres d'annonce, la protection des hébergeurs et des soldes à la désactivation, les vérifications (literie, rappels datés, inscription tardive), le détail d'un fil du forum. |
+| `static/js/regles-tournois.js` | « Comment ça se joue » : les règles de chaque tournoi, écrites d'après ses réglages. |
+| `serveur/nouveautes.py`, `static/js/nouveautes.js` | Quoi de neuf : « Tout effacer », et une notification lue dès que sa page est vue. |
 | `serveur/donnees.py` | Les chemins des fichiers de données de Groutte, et les flairs et réactions du forum. |
 | `serveur/fiche.py` | Ma fiche (champs de `/api/profil`, régimes, catégories, couchage) et Moyen de paiement (`/api/paiement`, IBAN vérifié...). |
 | `serveur/forum.py` | Communauté > Forum, repris de NextSession : posts, commentaires en arbre, votes, réactions, suivi des fils, modération (`data/forum.json`). |
@@ -57,6 +59,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/gite_salle.py` | Staff > Gîte et salle (`data/gite-salle.json`) : montants, hébergeurs, dates limites, exemptions, ouverture des paiements, lits, plan, inscriptions tardives. |
 | `serveur/compta.py` | **Le calcul de l'argent**, sans rien enregistrer : parts, retardataires, grand livre, soldes, dettes. |
 | `serveur/creances.py` | Budget > Créances : paiements à l'hébergeur, confirmations, reports, rappels datés (`data/creances.json`). |
+| `serveur/argent.py` | Argent : ce que je dois, une ligne par personne, tout compris ; un paiement et sa confirmation d'un coup (champ `lot` de `creances.json` et `remboursements.json`). Ne calcule rien : additionne `compta.py`. |
 | `serveur/depenses.py` | Budget > Dépenses et Staff > Validation (`data/depenses.json`). |
 | `serveur/mes_comptes.py` | Budget > Remboursement : remboursements, grâces, relances, confirmation d'office (`data/remboursements.json`). |
 | `serveur/reglages_compta.py` | Staff > Réglages compta : catégories, mode de remboursement, repas gérés (datés), clôture. |
@@ -71,14 +74,18 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/branchements.js` | **Ce que Groutte règle dans la page commune** : liens vers les fiches, guide de bienvenue, phrases du journal, désactivation avec dettes, filtres d'annonce, Contacter le staff. |
 | `static/projet.css` | Les styles de Groutte, chargés après ceux du socle, sur les mêmes jetons. |
 | `static/js/fiche.js`, `rembourser.js`, `paiement.js`, `qrcode.js` | Ma fiche, Moyen de paiement, montants et QR code de virement SEPA (qrcode-generator 1.4.4, MIT). |
-| `static/js/carnet.js` | Carnet d'adresses : répertoire par lettre, filtres par rôle, fiche contact façon iPhone. |
+| `static/js/carnet.js` | Carnet d'adresses : répertoire, filtres par rôle, fiche contact façon iPhone. |
 | `static/js/forum.js`, `reactions.js` | Le forum de NextSession. |
-| `static/js/sejour.js`, `presence.js`, `lits.js`, `repas.js`, `menu.js` | Le modèle de présence côté page, Présence, Lits, Mes repas, Menu. |
-| `static/js/mes-comptes.js`, `creances.js`, `depenses.js`, `validation.js`, `suivi.js` | Le budget. |
+| `static/js/tableau.js` | Les cartes des tableaux de bord (Accueil, Argent, Mon séjour). |
+| `static/js/mon-sejour.js`, `sejour.js`, `presence.js`, `lits.js` | Mon séjour : le tableau de bord, le modèle de présence côté page, les dates et le groupe, les lits. |
+| `static/js/repas.js`, `menu.js` | Repas : la liste et un repas ; un plat et « Je cuisine ». |
+| `static/js/argent.js`, `creances.js`, `depenses.js` | Argent : le tableau de bord et ses pages, le calcul et le suivi de l'hébergeur, mes dépenses. |
+| `static/js/validation.js`, `suivi.js` | Le budget côté staff. |
 | `static/js/faq.js`, `static/faq.json` | Comment ça marche : le texte de la FAQ du budget (modifié par le webmaster). |
 | `static/js/gite-salle.js`, `reglages-compta.js`, `reglages-llm.js` | Staff > Gîte et salle, Réglages compta, Réglages LLM. |
-| `static/js/accueil.js`, `bienvenue.js`, `tournois.js` | L'accueil en widgets, le guide de la première connexion, Tournois > Inscription. |
-| `static/js/direct.js` | Tournois > En direct : les tournois en graphiques, pour tout le monde. |
+| `static/js/accueil.js`, `aide.js`, `bienvenue.js` | L'accueil en widgets, Réglages et aide, le guide de la première connexion. |
+| `static/js/tournois.js` | Tournois : la liste et la page d'un tournoi. |
+| `static/js/direct.js` | Les onglets d'un tournoi en cours : matchs, classement, graphiques, rondes. |
 | `static/js/competitions.js` | Staff > la saisie d'un tournoi, et les résultats d'un jeu. |
 | `static/icones/persos/` | Les images des persos de Guilty Gear : un fichier `<id>.png` ou `.webp` par perso, avec les identifiants de `reglages/persos.json`. |
 | `tests/` | Les tests de Groutte : `python3 -m unittest discover -s tests` (avec le sous-module `socle/`), sur un projet jetable. Jamais envoyés sur le serveur. |
@@ -120,6 +127,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 
 - **`nom` dans une action** est toujours le compte qui agit : le nom d'une catégorie s'envoie donc sous `libelle`, une autre personne sous `qui`.
 - **Un champ ajouté aux comptes** (`inscription_acceptee`) se lit avec `.get()` : les comptes du socle ne l'ont pas tous.
+- **Une adresse supprimée** (`#comptes`, `#lits`...) reste dans `ANCIENNES` (`rubriques.js`) : des notifications déjà reçues y mènent.
 - Les autres pièges sont dans `socle/README.md`, section 11.
 
 ---
@@ -144,6 +152,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 - **Routes lentes** : une action qui appelle un LLM (jusqu'à 50 s) se déclare `@route(..., sans_verrou=True)` (`socle/serveur/routes.py`). `app.py` l'appelle hors du verrou ; elle prend `verrou()` seulement pour écrire. Attention : `verrou()` n'est pas réentrant (deux `flock` du même processus se bloquent), donc jamais de `verrou()` dans une fonction appelée sous le verrou.
 - **Pings reçus** : `notifier()` garde chaque notification dans `data/pings.json` pour chacun de ses destinataires (tous les comptes actifs si `destinataires` vaut `None`), qu'elle parte ou non. `genre` (« annonce », « relance », « autre ») et `de` servent à la fenêtre des non lus à l'ouverture (`fenetrePings`, appelée par `main.js`). `garder=False` pour la notification de test.
 - **Repas gérés** : `reglages-compta.json > repas_historique` date chaque réglage ; un repas suit celui en vigueur à son heure de début (`reglages_compta.regle_repas`). Les repas passés ne bougent donc jamais. `data/repas.json` garde les choix explicites (`pris`), le reste suit le défaut du créneau ; `Compta.repas_pris` fait le calcul, et l'état envoie la liste à la page (`presences[nom].repas`).
+- **Un seul plat à un repas** : tous les mangeurs en mangent (`menu.inscrits_de`), la liste `inscrits` ne sert que s'il y en a plusieurs.
 - **Menu et Mes repas** : s'inscrire coche le repas (`repas.poser`), se désinscrire du dernier menu le décoche, décocher le repas désinscrit (`menu.desinscrire_repas`).
 - **Menu modifié par le staff** : `menu.par_le_staff` laisse un staff modifier ou supprimer le menu d'un autre ; le repas visé est vérifié pour l'auteur, qui reste l'auteur. L'auteur est prévenu (sans catégorie, donc toujours reçu), le journal note `menu-modifie` / `menu-supprime`, et `modifie_par` garde le dernier staff passé (effacé quand l'auteur modifie).
 - **Literie** : `lits.bilan(c)` nuit par nuit ; `lits.verifier_manques` tourne après chaque action POST (dans `app.py`) et prévient le staff des nouveaux manques, en un message, une fois par nuit et par objet. Rien tant que les lits ne sont pas déclarés.

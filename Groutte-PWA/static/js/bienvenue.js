@@ -5,7 +5,7 @@ import { vueRembourser } from "./rembourser.js";
 import { blocsTournois } from "./tournois.js";
 
 /* #bienvenue/<étape> : le guide de la première connexion, une page par sujet. Les champs sont ceux de Ma fiche,
-   Présence et Moyen de paiement : ce que le staff a déjà rempli (pendant l'orga, avant l'appli) est déjà là, il
+   Mon séjour et Moyen de paiement : ce que le staff a déjà rempli (pendant l'orga, avant l'appli) est déjà là, il
    suffit de vérifier. Chaque champ s'enregistre tout seul ; « Passer le guide » ou la dernière page le marquent vu
    (profil « guide_vu »), et il ne revient plus. Tant qu'il n'est pas vu, il remplace toutes les pages (rubriques.js). */
 
@@ -50,7 +50,7 @@ function contenu(etape, m) {
   if (etape === "tournois") return [el("p", { class: "doux" }, "Coche ceux qui te tentent : tu pourras changer d'avis plus tard."), blocsTournois()];
   if (etape === "rembourser") return vueRembourser();
   return [
-    el("p", {}, "C'est tout bon ! Tout ce que tu viens de voir se retrouve dans le menu : Ma fiche, Présence, Tournois, Moyen de paiement."),
+    el("p", {}, "C'est tout bon ! Tout se change plus tard : tes dates et ton lit dans Mon séjour, tes tournois dans Tournois, le reste en touchant ta photo, en haut à droite."),
     el("p", { class: "doux" }, "L'accueil te dira s'il te reste quelque chose à faire."),
   ];
 }

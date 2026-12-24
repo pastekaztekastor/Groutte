@@ -4,6 +4,8 @@
 
 # Repas > Menu
 
+> **La liste des menus est dans Repas** (`#repas`, voir [Mes repas](mes-repas.md), 24/12/2026). Le détail d'un menu et le formulaire (« Je cuisine ») gardent leur page.
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Annoncer à l'avance ce qu'on va cuisiner pour le groupe : « Le premier soir, je fais un pâté aux patates ». Chacun dit s'il en mange, pour que le cuisinier sache combien de parts prévoir.
@@ -179,6 +181,7 @@ Ceux de la modification par le staff (2026-12-10) :
 Les changements de cette fiche après sa première version, datés (documentation vivante).
 
 - 2026-12-10 : le staff peut modifier et supprimer le menu de n'importe qui (auparavant : « le staff n'y touche pas »). L'auteur est prévenu, le journal du staff le note, le détail affiche « modifié par ».
+- 2026-12-24 : **un seul plat à un repas : tous ceux qui y mangent en mangent**, sans case de plus à cocher. Le choix du plat n'apparaît que s'il y en a plusieurs ; il faut alors choisir, personne n'est inscrit d'office. Avant, « 0/14 » voulait dire que personne n'avait coché, alors que 14 personnes mangeaient.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Suivi des dépenses](../staff/suivi-depenses.md)

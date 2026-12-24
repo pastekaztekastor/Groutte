@@ -119,5 +119,5 @@ Toutes les actions de NextSession :
 - Aucune.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Présence](../gite/presence.md)
+[Menu](../README.md#les-pages) · [Suivant : Mon séjour](../gite/mon-sejour.md)
 <!-- /nav -->

@@ -32,10 +32,10 @@ export const repasPossibles = nom => creneauxDe(presenceDe(nom)).filter(([, c]) 
    (mon choix, sinon le défaut du créneau). */
 export const repasPris = nom => presenceDe(nom)?.repas || [];
 
-/* Un repas géré par la communauté (Réglages compta) : il se coche dans Mes repas, et le Menu peut le viser. */
+/* Un repas géré par la communauté (Réglages compta) : il se coche dans Repas, et on peut y proposer un plat. */
 export const estGere = (jour, creneau) => app.etat.sejour.repas_geres.includes(jour + "/" + creneau);
 
-/* Ceux qui mangent sur la réserve à un repas (Mes repas). */
+/* Ceux qui mangent sur la réserve à un repas (Repas). */
 export const mangeurs = (jour, creneau) => venants().filter(n => repasPris(n).some(([x, y]) => x === jour && y === creneau));
 
 /* Ceux qui viennent : un compte actif avec au moins un créneau dans le séjour. */

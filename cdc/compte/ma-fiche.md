@@ -42,7 +42,7 @@ Comme les Réglages de l'iPhone. L'identité et le contact se remplissent sur la
 4. **Alimentation** :
    - les régimes : une case par régime (végétarien, végan, sans gluten, sans lactose, sans porc…) ;
    - les allergies : un texte libre.
-5. **Couchage** : ce que j'apporte pour dormir.
+5. **Couchage** : ce que j'apporte pour dormir. Depuis le 24/12/2026, il se remplit dans [Mon séjour](../gite/mon-sejour.md) (et dans le guide de bienvenue), plus ici.
    - **Matelas** : un nombre, ou « non renseigné ».
    - **Duvets** (ou couettes, couvertures) : un nombre, ou « non renseigné ».
    - Le texte d'aide : « Un matelas gonflable 2 places compte pour 2 matelas si tu es d'accord pour le partager. Ce que tu apportes n'est compté que les nuits où tu es là. »
@@ -65,7 +65,6 @@ Ma fiche
 ├─ Pour le séjour ──────────────────────────┤
 │ Ce que je partage           Alimentaire > │
 │ Alimentation                 Végétarien > │
-│ Couchage                   À renseigner > │
 │ Photos et vidéos               D'accord > │
 │ Mes rôles                       Cuisine > │
 └───────────────────────────────────────────┘

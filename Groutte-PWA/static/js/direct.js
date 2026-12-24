@@ -1,21 +1,21 @@
-import { app, el, avatar, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
-import { tournoisJoues, donneesTournoi, ligneMatch } from "./competitions.js";
+import { app, el, avatar, compte, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
+import { donneesTournoi, ligneMatch } from "./competitions.js";
 
-/* #direct : Tournois > En direct. Les tournois joués dans l'appli, en graphiques, pour tout le monde. Rien ne se saisit ici :
-   le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
+/* #tournois/<id> : un tournoi suivi en direct, en graphiques, pour tout le monde. Une page courte par question : les
+   matchs, le classement, les graphiques, les infos. Rien ne se saisit ici : le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
    Une seule teinte partout (celle du thème) : un nom, un nombre ou une position porte toujours l'information. */
 
 const RELECTURE = 10000;   // ms ; ailleurs, l'appli se relit toutes les 30 s
 let minuteur = null;
 let suivi = "";            // le joueur mis en avant dans la course aux points ("" : moi, sinon le premier)
-const ouverts = {};        // id du tournoi -> toutes les rencontres dépliées (la page se redessine à chaque relecture)
-const defilements = {};    // clé d'un tableau -> sa position de côté, pour la même raison
+const onglets = {};        // id du tournoi -> la page choisie (tout se redessine à chaque relecture)
+const lectures = {};       // id du tournoi -> ce qu'on a touché dans son tableau, pour la même raison
 
 /* Relit l'état tant que cette page est affichée. Chaque redessin réarme le minuteur ; en arrière-plan on s'arrête, et
    le retour sur l'appli relit tout (main.js). */
 function programmerRelecture() {
   clearTimeout(minuteur);
-  minuteur = setTimeout(() => { if (location.hash.startsWith("#direct") && !document.hidden) charger(true); }, RELECTURE);
+  minuteur = setTimeout(() => { if (location.hash.startsWith("#tournois/") && !document.hidden) charger(true); }, RELECTURE);
 }
 
 /* --- Morceaux communs ------------------------------------------------------------------------------------------- */
@@ -44,14 +44,31 @@ function barres(lignes, detail, choisi = null, choisir = null) {
       el("span", { class: "doux petit" }, detail(l))))));
 }
 
-function tableauCroise(cle, entete, lignes) {
-  const zone = el("div", { class: "carte croise" }, el("table", {}, el("thead", {}, entete), el("tbody", {}, lignes)));
-  zone.addEventListener("scroll", () => { defilements[cle] = zone.scrollLeft; }, { passive: true });
-  if (defilements[cle]) requestAnimationFrame(() => { zone.scrollLeft = defilements[cle]; });
-  return zone;
+/* Un joueur en tête de ligne ou de colonne. Sur téléphone, sa photo seule : le nom, caché, reste lu par un lecteur
+   d'écran. Sans photo, deux joueurs de même initiale se distinguent par une deuxième lettre, la première qui diffère. */
+function pion(nom, joueurs) {
+  const image = avatar(nom, 24);
+  const rivaux = joueurs.filter(n => n !== nom && !compte(n)?.avatar && n[0].toUpperCase() === nom[0].toUpperCase());
+  if (!compte(nom)?.avatar && rivaux.length) {
+    const rang = [...nom].findIndex((c, i) => i > 0 && /\S/.test(c) && rivaux.every(n => n[i]?.toLowerCase() !== c.toLowerCase()));
+    image.textContent = nom[0].toUpperCase() + (nom[rang > 0 ? rang : 1] || "").toLowerCase();
+  }
+  return el("button", { type: "button", class: "pion", "data-lecture": nom }, image, el("span", { class: "nom-joueur" }, nom));
 }
 
-/* --- Tous contre tous --------------------------------------------------------------------------------------------- */
+/* Un tableau qui tient en entier dans l'écran : des colonnes égales, et les noms seulement s'il y a la place. Toucher une
+   photo ou une case (« data-lecture ») écrit au-dessus de qui il s'agit. */
+function tableauCroise(cle, entete, lignes, colonnes) {
+  const lecture = el("p", { class: "petit lecture-tableau", "aria-live": "polite" }, lectures[cle] || el("span", { class: "doux" }, "Touche une case ou une photo pour le détail."));
+  const table = el("table", { class: colonnes > 8 ? "serre" : "" }, el("thead", {}, entete), el("tbody", {}, lignes));
+  table.addEventListener("click", ev => {
+    const texte = ev.target.closest("[data-lecture]")?.dataset.lecture;
+    if (texte) lecture.textContent = lectures[cle] = texte;
+  });
+  return el("div", { class: "carte croise" }, lecture, table);
+}
+
+/* --- Les graphiques et les matchs -------------------------------------------------------------------------------- */
 
 const finis = matchs => matchs.filter(m => m.vainqueur).sort((x, y) => x.fini.localeCompare(y.fini) || x.ronde - y.ronde);
 
@@ -117,14 +134,15 @@ function course(classement, matchs, choisi) {
 function croise(t, joueurs, matchs) {
   const score = (moi, autre) => {
     const m = matchs.find(x => (x.a === moi && x.b === autre) || (x.a === autre && x.b === moi));
-    if (!m?.manches.length) return el("td", { "aria-label": "pas joué" }, "\u00b7");
+    if (!m?.manches.length) return el("td", { "aria-label": "pas joué", "data-lecture": `${moi} contre ${autre} : pas encore joué` }, "\u00b7");
     const cote = m.a === moi ? "a" : "b";
-    const pour = m.manches.filter(c => c === cote).length;
-    return el("td", { class: m.vainqueur === cote ? "gagne" : "" }, `${pour}-${m.manches.length - pour}`);
+    const pour = m.manches.filter(c => c === cote).length, contre = m.manches.length - pour;
+    const verbe = !m.vainqueur ? "contre" : m.vainqueur === cote ? "bat" : "perd contre";
+    return el("td", { class: m.vainqueur === cote ? "gagne" : m.vainqueur ? "perdu" : "", "data-lecture": `${moi} ${verbe} ${autre}, ${pour}-${contre}${m.vainqueur ? "" : ", en cours"}` }, `${pour}-${contre}`);
   };
-  return tableauCroise(t.id, el("tr", {}, el("td", {}), joueurs.map(n => el("th", { scope: "col", "aria-label": n }, avatar(n, 24)))),
-    joueurs.map(n => el("tr", {}, el("th", { scope: "row" }, avatar(n, 24), el("span", {}, n)),
-      joueurs.map(autre => autre === n ? el("td", { class: "soi" }) : score(n, autre)))));
+  return tableauCroise(t.id, el("tr", {}, el("td", {}), joueurs.map(n => el("th", { scope: "col" }, pion(n, joueurs)))),
+    joueurs.map(n => el("tr", { class: n === app.moi ? "moi" : "" }, el("th", { scope: "row" }, pion(n, joueurs)),
+      joueurs.map(autre => autre === n ? el("td", { class: "soi" }) : score(n, autre)))), joueurs.length);
 }
 
 /* Les deux prochains matchs dans l'ordre des rondes, entre des joueurs libres : ni en train de jouer, ni déjà annoncés. */
@@ -139,78 +157,108 @@ function aSuivre(matchs, enCours) {
   return prochains.slice(0, 2);
 }
 
-function directRondes(t) {
+/* --- Tous contre tous : les matchs, le tableau, le classement, les rondes ------------------------------------------------- */
+
+function pagesRondes(t) {
   const { tirage, matchs, classement, joueurs } = donneesTournoi(t.id);
-  if (!tirage) return el("p", { class: "doux note" }, `${pluriel(t.inscrits.length, "inscrit")}. Les matchs apparaîtront ici après le tirage au sort.`);
+  if (!tirage) return [];
   const joues = matchs.filter(m => m.vainqueur).length;
-  const enCours = matchs.filter(m => m.manches.length && !m.vainqueur);
-  const prochains = aSuivre(matchs, enCours);
   const choisi = [suivi, app.moi].find(n => joueurs.includes(n)) || classement[0].nom;
   const rondes = [...new Set(matchs.map(m => m.ronde))];
-  const details = el("details", { class: "groupe-filtres separe", open: Boolean(ouverts[t.id]) }, el("summary", {}, "Toutes les rencontres"),
-    rondes.map(r => [el("h3", { class: "titre-ronde" }, `Ronde ${r}`), matchs.filter(m => m.ronde === r).map(m => ligneMatch(m))]));
-  details.addEventListener("toggle", () => { ouverts[t.id] = details.open; });
+  const liste = l => el("div", { class: "liste-groupee" }, l.map(m => ligneMatch(m)));
+  // Sans aucun perso noté, rien ne dit que les images existent : on l'explique.
+  const sansPerso = !matchs.some(m => m.perso_a || m.perso_b) && el("p", { class: "doux petit note" },
+    "L'image du perso de chacun s'affichera à côté de ses manches, dès que le staff l'aura choisi en saisissant le match.");
   return [
-    avancement(joues, matchs.length, "matchs joués"),
-    enCours.length > 0 && [el("h3", { class: "titre-direct" }, "En cours"), el("div", { class: "liste-groupee" }, enCours.map(m => ligneMatch(m)))],
-    prochains.length > 0 && [el("h3", { class: "titre-direct" }, "À suivre"), el("div", { class: "liste-groupee" }, prochains.map(m => ligneMatch(m)))],
-    el("h3", { class: "titre-direct" }, "Classement"),
-    barres(classement, l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`,
-      joues ? choisi : null, joues ? nom => { suivi = nom; afficher(); } : null),
-    joues > 0 && [
-      el("h3", { class: "titre-direct" }, "La course aux points"), course(classement, matchs, choisi),
-      el("p", { class: "doux petit note" }, "Touche un joueur du classement pour suivre sa course. Glisse sur le graphique pour revenir en arrière."),
-      el("h3", { class: "titre-direct" }, "Qui a battu qui"), croise(t, classement.map(l => l.nom), matchs),
-      el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match.")],
-    details,
-  ];
+    ["matchs", "Matchs", () => {
+      const enCours = matchs.filter(m => m.manches.length && !m.vainqueur);
+      const prochains = aSuivre(matchs, enCours);
+      const miens = matchs.filter(m => !m.vainqueur && [m.a, m.b].includes(app.moi) && !enCours.includes(m) && !prochains.includes(m));
+      const derniers = finis(matchs).reverse().slice(0, 3);
+      return [
+        avancement(joues, matchs.length, "matchs joués"), sansPerso,
+        enCours.length > 0 && [el("h2", {}, "En cours"), liste(enCours)],
+        prochains.length > 0 && [el("h2", {}, "À suivre"), liste(prochains)],
+        miens.length > 0 && [el("h2", {}, "Mes prochains matchs"), liste(miens.slice(0, 3))],
+        derniers.length > 0 && [el("h2", {}, "Derniers résultats"), liste(derniers)],
+      ];
+    }],
+    ["tableau", "Tableau", () => [
+      el("h2", {}, "Qui a battu qui"), croise(t, classement.map(l => l.nom), matchs),
+      el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match. Un point au milieu : pas encore joué."),
+    ]],
+    ["classement", "Classement", () => {
+      const joueur = el("select", { "aria-label": "Joueur suivi" }, classement.map(l => el("option", { value: l.nom, selected: l.nom === choisi }, l.nom)));
+      joueur.onchange = () => { suivi = joueur.value; afficher(); };
+      return [
+        barres(classement, l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`),
+        joues > 0 && [el("h2", {}, "La course aux points"),
+          el("div", { class: "liste-groupee" }, el("label", { class: "ligne" }, el("span", { class: "ligne-texte" }, "Suivre"), joueur)),
+          course(classement, matchs, choisi)],
+      ];
+    }],
+    ["tous", "Rondes", () => [sansPerso, ...rondes.flatMap(r => [el("h2", {}, `Ronde ${r}`), liste(matchs.filter(m => m.ronde === r))])]],
+  ].filter(Boolean);
 }
 
-/* --- Scores ------------------------------------------------------------------------------------------------------- */
+/* --- Scores : le classement, puis jeu par jeu ----------------------------------------------------------------------- */
 
-function directScores(t) {
+function pagesScores(t) {
   const { classement, jeux, joueurs } = donneesTournoi(t.id);
-  if (!joueurs.length) return el("p", { class: "doux note" }, "Personne n'est encore inscrit.");
   const faits = t.jeux.reduce((n, j) => n + Object.keys(jeux[j.id].resultats).length, 0);
+  if (!joueurs.length) return [];
   const ajustes = classement.some(l => l.ajustement);
-  const detail = l => {
-    const n = t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length;
-    return `${n} jeu${n > 1 ? "x" : ""} sur ${t.jeux.length}`;
-  };
+  const detail = l => `${pluriel(t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length, "résultat")} sur ${t.jeux.length}`;
   const cellule = (j, nom) => {
     const r = jeux[j.id].resultats[nom];
-    return r ? el("td", { class: "points-" + r.points, title: r.texte }, r.points) : el("td", { "aria-label": "pas joué" }, "\u00b7");
+    return r ? el("td", { class: "points-" + r.points, "data-lecture": `${nom}, ${j.nom} : ${r.texte}, ${pluriel(r.points, "point")}` }, r.points)
+      : el("td", { "aria-label": "pas joué", "data-lecture": `${nom}, ${j.nom} : pas encore joué` }, "\u00b7");
   };
   return [
-    avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"),
-    el("h3", { class: "titre-direct" }, "Classement"), barres(classement, detail),
-    faits > 0 && [
-      el("h3", { class: "titre-direct" }, "Les points jeu par jeu"),
-      tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, j.nom)), ajustes && el("th", { scope: "col", class: "nom-jeu" }, "Bonus")),
-        classement.map(l => el("tr", {}, el("th", { scope: "row" }, avatar(l.nom, 24), el("span", {}, l.nom)), t.jeux.map(j => cellule(j, l.nom)),
-          ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : "")))),
-      el("p", { class: "doux petit note" }, "Un point au milieu : pas encore joué.")],
-    el("h3", { class: "titre-direct" }, "Les résultats de chaque jeu"),
-    el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
-      el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
-  ];
+    faits > 0 && ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
+    ["jeux", "Tableau", () => [
+      tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, el("span", {}, j.nom))), ajustes && el("th", { scope: "col", class: "nom-jeu" }, el("span", {}, "Bonus"))),
+        classement.map(l => el("tr", { class: l.nom === app.moi ? "moi" : "" }, el("th", { scope: "row" }, pion(l.nom, classement.map(x => x.nom))), t.jeux.map(j => cellule(j, l.nom)),
+          ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : ""))), t.jeux.length),
+      el("p", { class: "doux petit note" }, "Un point au milieu : pas encore joué."),
+      el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
+        el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
+    ]],
+  ].filter(Boolean);
 }
 
-/* --- La page ------------------------------------------------------------------------------------------------------ */
+/* --- La page d'un tournoi ------------------------------------------------------------------------------------------- */
 
-export function vueDirect() {
+const pages = t => t.format === "rondes" ? pagesRondes(t) : t.format === "scores" ? pagesScores(t) : [];
+
+/* `infos` : le bloc complet du tournoi (tournois.js). Seul tant que rien n'est joué, puis le dernier onglet. */
+export function vueTournoiDirect(t, infos) {
+  const jouees = pages(t);
+  const saisir = estStaff() && t.format && el("a", { class: "btn large separe", href: "#tournoi/" + t.id }, "Saisir les résultats");
+  if (!jouees.length) {
+    return [infos(t), t.format === "rondes" && el("p", { class: "doux petit note separe" }, "Après le tirage au sort, tu verras ici tous les matchs : les deux joueurs, leurs manches, et l'image du perso de chacun quand le staff l'aura choisi."), saisir];
+  }
   programmerRelecture();
-  const tournois = tournoisJoues();
-  if (!tournois.length) return el("p", { class: "doux" }, "Aucun tournoi à suivre pour l'instant.");
+  const choix = [...jouees, ["infos", "Infos", () => infos(t)]];
+  const actuel = choix.find(([id]) => id === onglets[t.id]) || (avancementTournoi(t) ? choix[0] : choix.at(-1));   // rien de joué : les infos d'abord
   return [
-    el("p", { class: "doux petit note" }, `Mis à jour à ${new Date().toLocaleTimeString("fr-FR")}, puis toutes les 10 secondes.`),
-    tournois.map(t => el("section", { class: "tournoi-direct" }, el("h2", {}, t.nom),
-      t.format === "rondes" ? directRondes(t) : directScores(t),
-      estStaff() && el("a", { class: "btn large separe", href: "#tournoi/" + t.id }, "Saisir les résultats"))),
+    el("div", { class: "segments" + (choix.length > 4 ? " segments-serres" : ""), role: "radiogroup", "aria-label": "Page du tournoi" }, choix.map(([id, libelle]) => el("button", {
+      type: "button", class: id === actuel[0] ? "choisi" : "", role: "radio", "aria-checked": String(id === actuel[0]), onclick: () => { onglets[t.id] = id; afficher(); } }, libelle))),
+    actuel[2](),
+    actuel[0] !== "infos" && el("p", { class: "doux petit note" }, `Mis à jour à ${new Date().toLocaleTimeString("fr-FR")}, puis toutes les 10 secondes.`),
+    saisir,
   ];
 }
 
-export function resumeDirect() {
-  const n = tournoisJoues().filter(t => t.format === "rondes").flatMap(t => donneesTournoi(t.id).matchs).filter(m => m.manches.length && !m.vainqueur).length;
-  return n ? `${pluriel(n, "match")} en cours` : "Classements et graphiques";
+/* Où en est un tournoi, en quelques mots ; vide tant que rien n'est tiré ni joué. */
+export function avancementTournoi(t) {
+  const d = t.format && donneesTournoi(t.id);
+  if (!d) return "";
+  if (t.format === "rondes") {
+    if (!d.tirage) return "";
+    const joues = d.matchs.filter(m => m.vainqueur).length, enCours = d.matchs.filter(m => m.manches.length && !m.vainqueur).length;
+    return enCours ? `${pluriel(enCours, "match")} en cours` : `${pluriel(joues, "match")} sur ${d.matchs.length}${joues ? `, ${d.classement[0].nom} en tête` : ""}`;
+  }
+  const faits = t.jeux.some(j => Object.keys(d.jeux[j.id].resultats).length);
+  return faits && d.classement.length ? `${d.classement[0].nom} en tête` : "";
 }

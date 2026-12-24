@@ -185,7 +185,7 @@ def reserver(d):
     if nuit not in sejour.nuits(d.config):
         raise Refus("cette nuit n'est pas dans le séjour")
     if nuit not in mes_nuits(d):
-        raise Refus("tu n'es pas là cette nuit-là : change d'abord tes dates dans Présence")
+        raise Refus("tu n'es pas là cette nuit-là : change d'abord tes dates dans Mon séjour")
     donnees, gs = lire(), gite_salle.lire()
     if not poser(d, donnees, gs, nuit, lit):
         raise Refus("ce lit vient d'être pris")
@@ -208,7 +208,7 @@ def tout_reserver(d):
     verifier_lit(gs, lit)
     nuits = mes_nuits(d)
     if not nuits:
-        raise Refus("tu n'as pas de nuit au gîte : saisis d'abord tes dates dans Présence")
+        raise Refus("tu n'as pas de nuit au gîte : saisis d'abord tes dates dans Mon séjour")
     pleines = [n for n in nuits if not poser(d, donnees, gs, n, lit)]
     ecrire_json(LITS, donnees)
     return {"lits_pleins": pleines}

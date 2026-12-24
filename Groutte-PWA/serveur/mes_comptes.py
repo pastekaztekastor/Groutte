@@ -1,4 +1,4 @@
-"""Budget > Mes comptes : ce que je dois et à qui, ce qu'on me doit et qui me le doit. On y rembourse, on confirme les
+"""Argent (argent.py) : ce que je dois et à qui, ce qu'on me doit et qui me le doit. On y rembourse, on confirme les
 remboursements reçus, on relance et on fait grâce. Les dettes elles-mêmes sont calculées par compta.py.
 
 data/remboursements.json : {

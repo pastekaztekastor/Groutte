@@ -1,7 +1,7 @@
 import { app, el, icone, avatar, compte, saisie, oublier, envoyer, televerser, reduireImage, notifier, afficher } from "./commun.js";
 
 /* #fiche : Ma fiche, comme les Réglages de l'iPhone. L'identité et le contact d'abord, puis une ligne par partie, qui
-   dit ma réponse actuelle et ouvre une page courte (#fiche/partage, #fiche/couchage...). Chaque champ s'enregistre dès qu'on le
+   dit ma réponse actuelle et ouvre une page courte (#fiche/partage, #fiche/roles...). Chaque champ s'enregistre dès qu'on le
    quitte (pas de bouton « Enregistrer »). Le nom ne se change pas ici : c'est le staff qui le corrige.
    Le thème et le mode sont dans Réglages. */
 
@@ -116,7 +116,7 @@ export const blocCouchage = m => [
   el("h2", {}, "Couchage"),
   couchage(m),
   el("p", { class: "doux petit note" }, "Ce que tu apportes pour dormir. Un matelas gonflable 2 places compte pour 2 matelas si tu es d'accord pour le partager. Ce que tu apportes n'est compté que les nuits où tu es là. ",
-    el("a", { href: "#lits" }, "Voir les Lits")),
+    el("a", { href: "#sejour/lit" }, "Choisir un lit")),
 ];
 
 const blocPhotos = m => [
@@ -146,18 +146,11 @@ function resumePartage(m) {
     .map(c => c.nom), "Rien");
 }
 
-function resumeCouchage(m) {
-  if (m.matelas == null || m.duvets == null) return "À renseigner";
-  const compter = (n, mot) => n > 0 && `${n} ${mot}${n > 1 && !mot.endsWith("s") ? "s" : ""}`;
-  return liste([compter(m.matelas, "matelas"), compter(m.duvets, "duvet")].filter(Boolean), "Rien");
-}
-
 /* Les pages courtes : [adresse, titre, réponse actuelle, contenu]. Les blocs partagés avec le guide commencent par leur
    titre, déjà dans la barre du haut : slice(1). */
 const PARTIES = [
   ["partage", "Ce que je partage", resumePartage, m => blocPartage(m).slice(1)],
   ["alimentation", "Alimentation", m => liste([...m.regimes, m.allergies && "Allergies : " + m.allergies].filter(Boolean), "Rien à signaler"), m => blocAlimentation(m).slice(1)],
-  ["couchage", "Couchage", resumeCouchage, m => blocCouchage(m).slice(1)],
   ["photos", "Photos et vidéos", m => m.photo_ok !== false ? "D'accord" : "Pas d'accord", blocPhotos],
   ["roles", "Mes rôles", m => liste([...mesRoles(m, "libre"), ...mesRoles(m, "staff")].map(r => r.nom), "Aucun"), blocRoles],
 ];
@@ -181,7 +174,7 @@ export function vueFiche(adresse) {
     el("div", { class: "liste-groupee" }, PARTIES.map(([a, titre, resume]) =>
       el("a", { class: "ligne", href: "#fiche/" + a },
         el("span", { class: "ligne-texte" }, titre, el("span", { class: "doux petit" }, resume(m))), icone("chevron-droite")))),
-    el("p", { class: "doux petit note" }, el("a", { href: "#reglages" }, "Thème, mode sombre et code"), " : dans Réglages."),
+    el("p", { class: "doux petit note" }, el("a", { href: "#reglages/apparence" }, "Thème, mode sombre et code"), " : dans Réglages."),
   ];
 }
 

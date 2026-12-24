@@ -5,6 +5,8 @@
 # Repas > Mes repas
 
 
+> **Mes repas et [Menu](menu.md) ne font plus qu'une page, Repas** (`#repas`, 24/12/2026). L'écran décrit ici est remplacé ; les données et les règles restent valables.
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Dire quels repas je prends sur la **réserve communautaire** (les courses du groupe), et voir combien on est à chaque repas.
@@ -86,6 +88,14 @@
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 -
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : une seule liste, un repas par ligne : la date, combien on est à table, le plat et qui cuisine, et ma case.
+  - Seuls les repas gérés par la communauté sont montrés. Ceux qui sont passés ont leur page.
+  - Toucher un repas : j'y mange ou non, mon plat s'il y en a plusieurs, les régimes et allergies à respecter, qui est à table, « Je cuisine ce repas ».
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Réglages LLM](../staff/reglages-llm.md)

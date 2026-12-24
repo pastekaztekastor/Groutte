@@ -26,7 +26,7 @@ function repartitions(clos) {
     const r = app.etat.gite[quoi];
     const choisir = v => {
       if (v === r.repartition) return;
-      if (r.ouverture && !confirm("Les paiements sont ouverts : les parts vont changer, et les écarts se régleront dans Remboursement. Continuer ?")) return;
+      if (r.ouverture && !confirm("Les paiements sont ouverts : les parts vont changer, et les écarts se régleront dans Argent. Continuer ?")) return;
       envoyer("gite/repartition", { quoi, repartition: v });
     };
     return el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, libelle),
@@ -124,7 +124,7 @@ export function vueReglagesCompta() {
         el("span", { class: "ligne-texte" }, c.nom, el("span", { class: "doux petit" }, `${TYPES[c.type]} · ${REGLES[c.regle]} · supprimée`)))))),
     el("h2", {}, "Repas gérés par la communauté"),
     repasGeres(clos),
-    el("p", { class: "doux petit note" }, "Un repas géré se coche dans Mes repas, et le Menu peut le viser. Un repas Non géré ne compte jamais : chacun se débrouille. Un changement ne vaut que pour les repas pas encore commencés."),
+    el("p", { class: "doux petit note" }, "Un repas géré se coche dans Repas, et on peut y proposer un plat. Un repas Non géré ne compte jamais : chacun se débrouille. Un changement ne vaut que pour les repas pas encore commencés."),
     el("h2", {}, "Clôture des comptes"),
     el("div", { class: "liste-groupee" }, el("div", { class: "ligne" }, clos
       ? el("span", { class: "ligne-texte" }, `Comptes clôturés ${ilYa(app.etat.compta.cloture)}.`)

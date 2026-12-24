@@ -110,7 +110,7 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 
 /* --- Présence -------------------------------------------------------------------------------------------- */
 .choix-point { flex-wrap: wrap; }
-.choix-point .ligne-texte { flex: 0 0 64px; }
+.ligne.choix-point > .ligne-texte { flex: 1 0 100%; }   /* au-dessus : à côté, la date choisie était coupée sur un téléphone */
 .choix-point select { flex: 1 1 110px; width: auto; min-width: 0; }
 .resultat-dates { font-size: var(--t-titre); font-weight: 700; margin-bottom: var(--e2); }
 
@@ -142,7 +142,7 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .etat-depense { font-size: var(--t-petit); font-weight: 600; color: var(--texte-doux); }
 .etat-depense.attente { color: var(--c11); }
 .etat-depense.validee { color: var(--vert-texte); }
-.segments-trois button { font-size: var(--t-mini); }
+.segments-trois button, .segments-serres button { font-size: var(--t-mini); }
 .ticket { display: grid; gap: var(--e2); justify-items: start; }
 .apercu-ticket { max-width: 100%; max-height: 240px; border-radius: var(--r-petit); object-fit: contain; }
 .ticket-grand { display: block; width: 100%; padding: 0; border: none; background: none; margin-top: var(--e3); }
@@ -301,7 +301,9 @@ a.widget:active { background: var(--surface-2); }
 .widget.large { grid-column: 1 / -1; }
 .widget-titre { display: flex; align-items: center; gap: var(--e2); margin-bottom: var(--e1); color: var(--texte-doux); font-size: var(--t-petit); font-weight: 600; }
 .widget-titre .icone { width: 16px; height: 16px; color: var(--c9); }
-.widget-chiffre { font-size: var(--t-grand); font-weight: 700; line-height: 1.1; }
+.widget-chiffre { font-size: var(--t-grand); font-weight: 700; line-height: 1.1;overflow-wrap: normal; }   /* le socle coupe partout : le « € » passait seul à la ligne */
+.widget-chiffre.long { font-size: calc(var(--t-grand) * .85); }
+.widget-chiffre.tres-long { font-size: var(--t-titre); }
 .widget-chiffre small { margin-left: var(--e1); font-size: var(--t-second); font-weight: 400; color: var(--texte-doux); }
 .widget-valeur { font-weight: 600; }
 .widget-sous { color: var(--texte-doux); font-size: var(--t-petit); }
@@ -347,13 +349,13 @@ a.widget:active { background: var(--surface-2); }
 .tableau-dettes.court .montant-court { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* --- Tournois > Inscription (tournois.js) ---------------------------------------------------------------------- */
-.groupe-5 { --tuile: #2f5d7c; }
 .tournoi { display: grid; gap: var(--e2); margin-bottom: var(--e3); }
 .tournoi h3 { display: flex; align-items: center; gap: var(--e2); margin: 0; }
-.tournoi h3 .icone { width: 20px; height: 20px; color: #2f5d7c; }
+.tournoi h3 .icone { width: 20px; height: 20px; color: var(--r-tournois); }
 .tournoi.inscrit { box-shadow: inset 0 0 0 2px var(--c9); }
 .tournoi h4 { margin: var(--e2) 0 0; font-size: var(--t-petit); text-transform: uppercase; color: var(--texte-doux); font-weight: 600; }
 .tournoi p, .tournoi ul { margin: 0; }
+.tournoi > .lien-discret { display: flex; align-items: center; justify-content: center; }
 .jeux-tournoi { padding: 0; list-style: none; display: grid; gap: var(--e1); }
 .jeux-tournoi li { display: flex; align-items: center; gap: var(--e2); }
 .jeux-tournoi .icone { width: 18px; height: 18px; color: var(--texte-doux); }
@@ -398,9 +400,24 @@ a.widget:active { background: var(--surface-2); }
   border-radius: var(--r-petit); background: var(--surface-2); color: var(--texte-doux); font-size: var(--t-mini); font-weight: 600; }
 .perso:has(img) { width: 36px; height: 32px; border-radius: 0; background: none; }   /* les images ont déjà leur cadre */
 .perso img { width: 100%; height: 100%; object-fit: contain; }
+.perso-choisi { display: inline-flex; flex: none; width: 36px; height: 32px; }   /* la place reste, même sans perso */
+/* Le nom le plus long de la liste (« Goldlewis Dickinson ») élargirait la fenêtre : la liste prend une part fixe. */
+.ligne.choix-perso { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr); padding-inline: 0; }
+.ligne.choix-perso::before { left: 0; }
+.ligne.choix-perso select { width: 100%; max-width: none; min-width: 0; }
 .saisie-manches { display: grid; gap: var(--e2); margin-bottom: var(--e3); }
 .saisie-manches p { margin: 0; }
 .saisie-manches .discret { justify-self: start; }
+.saisie-manches h3 { margin: var(--e2) 0 0; font-size: var(--t-petit); font-weight: 600; color: var(--texte-doux); }
+.etat-match { padding: var(--e2) var(--e3); border-radius: var(--r-petit); background: var(--surface-2); font-size: var(--t-second); }
+.etat-match.fini { background: var(--vert-fond); color: var(--vert-texte); font-weight: 600; }
+.etat-match.en-cours { background: var(--or-fond); }
+.score-final { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.score-final > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.score-final .scores { display: flex; flex: none; gap: var(--e2); }
+.score-final .btn { min-width: 56px; min-height: var(--cible); font-variant-numeric: tabular-nums; }
+.versus { display: grid; justify-items: center; }
+.versus .en-cours { font-size: var(--t-mini); white-space: nowrap; }
 .deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .deux-boutons .btn { min-width: 0; overflow-wrap: anywhere; }
 .jeu-resume, .resultat-jeu .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -436,15 +453,81 @@ a.widget:active { background: var(--surface-2); }
 .curseur { stroke: var(--texte-doux); stroke-width: 1px; }
 .axe-x { display: flex; justify-content: space-between; margin: var(--e2) 0 0 calc(1.4em + var(--e2)); }
 
-.croise { overflow-x: auto; padding: var(--e3); overflow-wrap: normal; }
-.croise table { border-collapse: separate; border-spacing: 2px; font-size: var(--t-petit); font-variant-numeric: tabular-nums; }
-.croise tbody th { position: sticky; left: 0; background: var(--surface); padding-right: var(--e2); text-align: left; font-weight: 400; white-space: nowrap; }
-.croise tbody th span:last-child { display: inline-block; max-width: 84px; margin-left: var(--e1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
-.croise tbody th .avatar { vertical-align: middle; }
-.croise td { min-width: 32px; height: 32px; border-radius: 4px; text-align: center; color: var(--texte-doux); }
-.croise tbody td { background: var(--surface-2); }
-.croise tbody td.soi { background: none; }
+/* Un tableau en entier dans l'écran : colonnes égales, et sur téléphone les photos sans les noms. */
+.croise { padding: var(--e2); }
+.lecture-tableau { min-height: 1.4em; margin: var(--e1) var(--e2) var(--e2); font-weight: 600; }
+.lecture-tableau .doux { font-weight: 400; }
+.croise table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-size: var(--t-petit); font-variant-numeric: tabular-nums; }
+.croise tr > :first-child { width: 32px; }
+.croise th { padding: 0; font-weight: 400; }
+.croise td { height: 32px; padding: 0; border-radius: 4px; text-align: center; color: var(--texte-doux); }
+.croise tbody td { background: var(--surface-2); cursor: pointer; }
+.croise tbody td.soi { background: none; cursor: default; }
+.croise .serre { font-size: var(--t-mini); letter-spacing: -.03em; }
+.croise .pion { display: flex; align-items: center; justify-content: center; gap: var(--e2); width: 100%; min-height: 32px; padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
+.croise .pion .avatar { max-width: 100%; }
+.croise .nom-joueur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.croise .moi .nom-joueur { font-weight: 700; }
 .croise td:is(.gagne, .points-3) { background: var(--c9); color: var(--sur-c); font-weight: 600; }
 .croise td.points-2 { background: var(--c5); color: var(--texte); }
 .croise td.points-1 { background: var(--c3); color: var(--texte); }
-.croise .nom-jeu { padding: 0 var(--e1) var(--e1); font-weight: 400; color: var(--texte-doux); vertical-align: bottom; }
+.croise .nom-jeu { padding-bottom: var(--e1); color: var(--texte-doux); vertical-align: bottom; }
+@media (max-width: 999px) {   /* tablette comprise : le menu y prend déjà 320 px */
+  .croise .nom-joueur { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .croise .nom-jeu span { display: inline-block; max-height: 120px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; line-height: 1.2; }
+}
+@media (min-width: 1000px) {
+  .croise { padding: var(--e4); }
+  .lecture-tableau { margin: 0 0 var(--e3); }
+  .croise table, .croise .serre { border-spacing: 4px; font-size: var(--t-second); letter-spacing: normal; }
+  .croise tr > :first-child { width: 150px; }
+  .croise td { height: 44px; border-radius: var(--r-petit); }
+  .croise tbody .pion { justify-content: flex-start; }
+  .croise thead .pion { flex-direction: column; gap: var(--e1); padding-bottom: var(--e1); font-size: var(--t-petit); color: var(--texte-doux); }
+  .croise thead .nom-joueur { max-width: 100%; }
+}
+
+/* Quoi de neuf : « Tout effacer » au-dessus de la liste. */
+.tout-effacer { margin-bottom: var(--e3); }
+
+/* Une ligne avec un bouton, un badge ou un montant à droite : le texte passe à la ligne, au lieu de pousser le bouton hors du cadre. */
+.ligne:has(> :is(.btn, .badge)) > .ligne-texte, .rangee-dette > .ligne-texte { flex: 1 1 auto; min-width: 0; }
+.ligne > .badge { flex: none; }
+
+/* --- Une couleur par rubrique, assombrie pour le staff -------------------------------------------------------------
+   Sur l'icône du menu, l'icône des blocs qui y mènent, et un trait en haut de la page. Les boutons gardent le thème que
+   chacun a choisi. L'icône et le nom restent toujours à côté : la couleur n'est jamais le seul repère.
+   Des couleurs franches et saturées, à la demande de Mathurin, sur des icônes sans fond : argent violet, séjour vert,
+   repas orange, tournois bleu, forum jaune, ploucs rose. Une page du staff prend la couleur de la rubrique dont elle
+   s'occupe, en plus sombre ; sans rubrique (Annonces), elle est rouge. Réglées à part en clair et en sombre pour que
+   l'icône se voie sur son fond : le jaune surtout est foncé en clair. Jamais pour du texte. */
+:root {
+  --r-accueil: #21201c; --r-argent: #7a00ff; --r-sejour: #009a3d; --r-repas: #ee6300; --r-tournois: #0066ff;
+  --r-forum: #cc9600; --r-ploucs: #f000a8; --r-reglages: #82827c; --r-staff: #e8000d;
+  --r-argent-staff: #45008f; --r-sejour-staff: #005a24; --r-tournois-staff: #003588; --r-ploucs-staff: #8a0060;
+}
+:root.sombre {
+  --r-accueil: #ffffff; --r-argent: #a052ff; --r-sejour: #00e05a; --r-repas: #ff8c00; --r-tournois: #1a94ff;
+  --r-forum: #ffe500; --r-ploucs: #ff35c8; --r-reglages: #8f8d86; --r-staff: #ff2b2b;
+  --r-argent-staff: #7434c9; --r-sejour-staff: #0b8f40; --r-tournois-staff: #1763bd; --r-ploucs-staff: #b3178a;
+}
+[data-famille=argent], .entree[href="#argent"], .widget:is([href^="#argent"], [href^="#depenses"], [href^="#payer"]) { --tuile: var(--r-argent); }
+[data-famille=sejour], .entree[href="#sejour"], .widget[href^="#sejour"] { --tuile: var(--r-sejour); }
+[data-famille=repas], .entree[href="#repas"], .widget:is([href^="#repas"], [href^="#menu"]) { --tuile: var(--r-repas); }
+[data-famille=tournois], .entree[href="#tournois"], .widget[href^="#tournois"] { --tuile: var(--r-tournois); }
+[data-famille=ploucs], .entree[href="#carnet"] { --tuile: var(--r-ploucs); }
+[data-famille=reglages], .entree[href="#reglages"] { --tuile: var(--r-reglages); }
+[data-famille=staff], .groupe-admin, .widget-staff { --tuile: var(--r-staff); }
+[data-famille=argent-staff], .entree:is([href="#reglages-compta"], [href="#reglages-llm"], [href="#validation"], [href="#suivi"]) { --tuile: var(--r-argent-staff); }
+[data-famille=sejour-staff], .entree[href="#gite-salle"] { --tuile: var(--r-sejour-staff); }
+[data-famille=tournois-staff], .entree[href^="#tournoi/"] { --tuile: var(--r-tournois-staff); }
+[data-famille=ploucs-staff], .entree[href="#staff"] { --tuile: var(--r-ploucs-staff); }
+.entree[href="#forum"] { --tuile: var(--r-forum); }
+.entree[href="#"] { --tuile: var(--r-accueil); }
+:root.sombre .tuile { color: var(--tuile, var(--g10)); }   /* déjà réglée pour le sombre : le socle l'éclaircirait encore */
+.widget-titre .icone { color: var(--tuile, var(--c9)); }
+[data-famille]:not([data-famille=""]) .barre-nav { border-bottom: 3px solid var(--tuile); }
+[data-famille]:not([data-famille=""]) .grand-titre { padding-left: var(--e3); border-left: 5px solid var(--tuile); }
+@media (min-width: 700px) {
+  .panneau-lateral .ligne.entree.actif { box-shadow: inset 4px 0 0 var(--tuile); }
+}

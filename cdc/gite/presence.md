@@ -1,9 +1,11 @@
 <!-- nav -->
-[Précédent : Forum](../communaute/forum.md) · [Menu](../README.md#les-pages)
+[Précédent : Mon séjour](../gite/mon-sejour.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Gîte > Présence
 
+
+> **L'écran est réparti dans [Mon séjour](mon-sejour.md)** (24/12/2026) : « Mes dates » et « Qui est là ». Les données et les règles ci-dessous restent valables.
 
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
@@ -113,6 +115,14 @@ L'enregistrement est refusé si :
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 -
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : l'écran passe dans Mon séjour.
+  - Une date choisie sans créneau suffit : on arrive le soir et on repart le midi par défaut. Avant, rien n'était enregistré, sans message.
+  - Tant que rien n'est enregistré (une seule des deux dates, ou un départ avant l'arrivée), la page le dit.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Lits](../gite/lits.md)

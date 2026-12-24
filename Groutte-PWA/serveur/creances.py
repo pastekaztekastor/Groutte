@@ -89,7 +89,7 @@ def confirmer(d):
 
 @route("/api/creances/reporter")
 def accepter_report(d):
-    """Après la date limite : l'hébergeur (ou un staff) accepte que le reste à payer passe dans Mes comptes."""
+    """Après la date limite : l'hébergeur (ou un staff) accepte que le reste à payer devienne une dette (Argent)."""
     quoi = quoi_valide(d)
     c = compta.Compta(d.config)
     qui = d.corps.get("qui")
@@ -110,7 +110,7 @@ def accepter_report(d):
     import staff   # import ici : staff importe gite_salle, qui importe compta, qui importe ce module
     staff.noter(d, "creances-report", qui, f"{LIEU[quoi][3:]} : {euros(reste)}")
     notifier(d.config, None, "Report accepté",
-             f"{d.nom} accepte de reporter ta part {LIEU[quoi]} : {euros(reste)} passent dans Mes comptes, à régler quand tu peux.",
+             f"{d.nom} accepte de reporter ta part {LIEU[quoi]} : {euros(reste)} restent dans Argent, à régler quand tu peux.",
              "#comptes", destinataires={qui}, sauf=d.nom)
 
 
@@ -153,7 +153,7 @@ def rappeler(config):
             rappels[cle] = jour
             change = True
             notifier(config, None, "Rappel", f"Il te reste {euros(reste)} à payer pour {LIEU[quoi][3:]}, avant le "
-                     f"{limite[8:10]}/{limite[5:7]}.", "#creances", destinataires={nom})
+                     f"{limite[8:10]}/{limite[5:7]}.", "#argent", destinataires={nom})
     if change:
         ecrire_json(CREANCES, donnees)
 

@@ -61,15 +61,18 @@ def poser(nom, jour, creneau, pris):
 
 @route("/api/repas")
 def cocher(d):
-    """`pris` : true, je mange sur la réserve à ce repas ; false, je n'y mange pas (et je me désinscris de ses menus)."""
+    """`pris` : true, je mange sur la réserve à ce repas ; false, je n'y mange pas (et je me désinscris de ses menus).
+    Un seul plat à ce repas : manger, c'est en manger (menu.py)."""
     jour, creneau, pris = d.corps.get("date"), d.corps.get("creneau"), d.corps.get("pris")
     if not isinstance(pris, bool):
         raise Refus("pris : oui ou non ?")
     verifier(compta.Compta(d.config), d.nom, jour, creneau)
-    poser(d.nom, jour, creneau, pris)
-    if not pris:
-        import menu   # import ici : menu importe ce module
+    import menu   # import ici : menu importe ce module
+    if pris:
+        menu.inscrire_repas(d.config, d.nom, jour, creneau)
+    else:
         menu.desinscrire_repas(d.config, d.nom, jour, creneau)
+    poser(d.nom, jour, creneau, pris)
 
 
 @cd.renommage

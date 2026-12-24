@@ -2,8 +2,8 @@ import { el, notifier } from "./commun.js";
 import qrcode from "./qrcode.js";
 
 /* Montants et moyens de paiement, repris de NextSession (budget.js). Montants en centimes, affichés en euros.
-   moyensPaiement() fabrique la page « Payer » : utilisée par l'aperçu de Me rembourser, puis par Mes comptes et
-   Créances (jalon 2). */
+   moyensPaiement() fabrique la page « Payer » : utilisée par l'aperçu de Moyen de paiement et par
+   Argent. */
 
 const formatEuros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 export const euros = c => formatEuros.format(c / 100);
@@ -62,7 +62,7 @@ function ligneCopie(libelle, valeur, affiche = valeur) {
     el("button", { class: "discret", type: "button", onclick: () => copier(valeur) }, "Copier"));
 }
 
-/* Les moyens de paiement de `nom` (son `paiement`, tiré de Me rembourser) pour `montant` (centimes, ou null).
+/* Les moyens de paiement de `nom` (son `paiement`, tiré de Moyen de paiement) pour `montant` (centimes, ou null).
    Seulement ceux qu'il a renseignés, son moyen préféré en premier. */
 export function moyensPaiement(nom, p, montant, libelle) {
   const somme = montant ? euros(montant) : "le montant";

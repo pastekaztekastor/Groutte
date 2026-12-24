@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Comptes](../staff/comptes.md) · [Menu](../README.md#les-pages)
+[Précédent : Accueil et menu](../compte/accueil.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Compte > Inscription et connexion

@@ -4,6 +4,7 @@ Chaque module se branche lui-même en décorant ses fonctions (@route, @compteur
 socle (état, cartes, annonces, protections, vérifications) est réuni dans branchements.py. Un module qui n'est pas
 importé ici n'existe pas pour le serveur.
 """
+import argent  # noqa: F401  (routes /api/argent/...)
 import branchements  # noqa: F401  (état, cartes, filtres d'annonce, protections, vérifications, GET /api/forum)
 import competitions  # noqa: F401  (routes /api/tournois/tirage, valeur, match, sens, resultat, ajuster)
 import creances  # noqa: F401  (routes /api/creances/...)
@@ -15,6 +16,7 @@ import lits  # noqa: F401  (routes /api/lits/...)
 import llm  # noqa: F401  (routes /api/llm/..., /api/depenses/lire)
 import menu  # noqa: F401  (routes /api/menu/...)
 import mes_comptes  # noqa: F401  (routes /api/comptes/...)
+import nouveautes  # noqa: F401  (route /api/pings/effacer)
 import presence  # noqa: F401  (routes /api/presence...)
 import reglages_compta  # noqa: F401  (routes /api/compta/...)
 import repas  # noqa: F401  (route /api/repas)

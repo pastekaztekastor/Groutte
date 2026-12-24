@@ -261,9 +261,9 @@ def ouvrir_paiements(d):
     paiement = lire_json(PROFILS, {}).get(x["hebergeur"], {}).get("paiement", {})
     from fiche import moyens_renseignes   # import ici : fiche importe (de loin) ce module
     if not moyens_renseignes(paiement):
-        notifier(d.config, None, "Me rembourser", "Ajoute un moyen de paiement pour qu'on puisse te payer.", "#rembourser",
+        notifier(d.config, None, "Moyen de paiement", "Ajoute un moyen de paiement pour qu'on puisse te payer.", "#rembourser",
                  destinataires={x["hebergeur"]})
-        raise Refus(f"{x['hebergeur']} n'a aucun moyen de paiement dans Me rembourser : il vient d'être prévenu")
+        raise Refus(f"{x['hebergeur']} n'a aucun moyen de paiement renseigné : il vient d'être prévenu")
     c = compta.Compta(d.config)
     x["instantane"] = {nom: c.nuits(nom) for nom in c.venants()}
     x["ouverture"] = maintenant()

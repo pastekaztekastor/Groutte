@@ -1,7 +1,7 @@
 import { app, el, icone, avatar, compte, saisie, sansAccent, afficher, brouillons } from "./commun.js";
 import { copier } from "./paiement.js";
 
-/* #carnet : le carnet d'adresses, repris des Personnages de NextSession (répertoire par lettre) et de sa fiche
+/* #carnet : Les ploucs, le carnet d'adresses, repris des Personnages de NextSession (répertoire) et de sa fiche
    contact façon Contacts de l'iPhone. #carnet/<nom> : la fiche d'une personne. */
 
 const numero = valeur => valeur.replace(/[^\d+]/g, "");
@@ -24,12 +24,6 @@ function ligne(c) {
     icone("chevron-droite"));
 }
 
-/* Contacts utiles : les hébergeurs, la personne qui a les clés, puis le staff. Chacun une fois. */
-function contactsUtiles() {
-  const rang = c => c.roles.includes("hebergeur") ? 0 : c.roles.includes("cles") ? 1 : c.staff ? 2 : 9;
-  return actifs().filter(c => rang(c) < 9).sort((a, b) => rang(a) - rang(b) || a.nom.localeCompare(b.nom, "fr"));
-}
-
 export function vueCarnet() {
   const rolesPresents = app.etat.roles.filter(r => actifs().some(c => c.roles.includes(r.id)));
   filtres = new Set([...filtres].filter(id => rolesPresents.some(r => r.id === id)));
@@ -43,7 +37,9 @@ export function vueCarnet() {
     type: "button", class: "puce" + (filtres.has(r.id) ? " actif" : ""), "aria-pressed": String(filtres.has(r.id)),
     onclick: () => { filtres.has(r.id) ? filtres.delete(r.id) : filtres.add(r.id); afficher(); },
   }, r.nom)));
-  return [el("div", { class: "recherche-carnet" }, recherche), puces, liste];
+  return [
+    el("a", { class: "btn large", href: "#contact" }, icone("fa-contact"), "Contacter le staff"),
+    el("div", { class: "recherche-carnet separe" }, recherche), puces, liste];
 }
 
 function remplir(liste) {
@@ -51,17 +47,9 @@ function remplir(liste) {
   const trouves = actifs().filter(c =>
     (!texte || [c.nom, c.prenom, c.pseudo].some(v => sansAccent(v).includes(texte)))
     && [...filtres].every(id => c.roles.includes(id)));
-  const groupes = new Map();
-  for (const c of trouves) {
-    const lettre = sansAccent(c.nom).charAt(0).toUpperCase();
-    if (!groupes.has(lettre)) groupes.set(lettre, []);
-    groupes.get(lettre).push(c);
-  }
-  const utiles = !texte && !filtres.size ? contactsUtiles() : [];
   liste.replaceChildren(...[
-    utiles.length > 0 && [el("h2", {}, "Contacts utiles"), el("div", { class: "liste-groupee" }, utiles.map(ligne))],
     trouves.length
-      ? [...groupes].map(([lettre, l]) => [el("h2", {}, lettre), el("div", { class: "liste-groupee" }, l.map(ligne))])
+      ? el("div", { class: "liste-groupee" }, trouves.map(ligne))
       : el("section", { class: "carte" }, el("p", { class: "doux" }, "Personne ne correspond."),
         el("button", { class: "btn large", type: "button", onclick: () => { filtres.clear(); delete brouillons["carnet.recherche"]; afficher(); } }, "Retirer les filtres")),
   ].flat(3).filter(Boolean));
@@ -116,5 +104,5 @@ export function vueContact(nom) {
   ];
 }
 
-export const titreContact = nom => compte(nom)?.nom || "Carnet";
+export const titreContact = nom => compte(nom)?.nom || "Les ploucs";
 export const resumeCarnet = () => `${actifs().length} personnes`;
