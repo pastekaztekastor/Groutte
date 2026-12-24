@@ -8,12 +8,12 @@ D'après les demandes de Pestolax (Discord, 10/12/2026). Ce qui est marqué **(c
 
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
-- Saisir le résultat de chaque joueur à chaque jeu, et tenir le classement général tout seul.
+- Saisir le résultat de chaque joueur à chaque jeu, et tenir le classement général tout seul. C'est la page du staff ; les ploucs suivent le tournoi dans [En direct](en-direct.md).
 
 ## Qui voit, qui agit
 <!-- Plouc, staff, ou seulement la personne concernée. -->
-- **Chaque plouc** voit le classement et les résultats de chaque jeu.
-- **Le staff** saisit les résultats, choisit ce qui gagne à chaque jeu, et ajoute ou retire des points **(choix)**.
+- **Chaque plouc** voit les résultats de chaque jeu, depuis [En direct](en-direct.md).
+- **Le staff** saisit les résultats, choisit ce qui gagne à chaque jeu, et ajoute ou retire des points. La page est dans le groupe Staff du menu.
 
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->

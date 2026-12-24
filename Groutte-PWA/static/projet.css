@@ -369,3 +369,47 @@ a.widget:active { background: var(--surface-2); }
 .deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .deux-boutons .btn { min-width: 0; overflow-wrap: anywhere; }
 .jeu-resume, .resultat-jeu .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+
+/* --- Tournois > En direct (direct.js) : une seule teinte (--c11, lisible avec tous les thèmes), les autres en gris -------- */
+.tournoi-direct + .tournoi-direct { margin-top: var(--e8); }
+.tournoi-direct > h2 { margin: var(--e4) 0 var(--e3); padding: 0; font-size: var(--t-titre); font-weight: 600; text-transform: none; letter-spacing: normal; color: var(--texte); }
+.titre-direct, .titre-ronde { margin: var(--e6) var(--e4) var(--e2); font-size: var(--t-second); font-weight: 600; }
+.titre-ronde { margin-top: var(--e4); color: var(--texte-doux); }
+.avancement p { margin: 0; }
+.chiffre-direct { font-size: var(--t-grand); font-weight: 600; }
+.avancement .barre-progres span { background: var(--c11); }
+.barre-joueur .ligne-texte { flex: 1 1 auto; min-width: 0; gap: var(--e1); }
+.barre-joueur .rang { flex: none; min-width: 1.2em; text-align: center; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.barre-joueur.choisi { background: var(--c3); }
+.barre-titre { display: flex; justify-content: space-between; gap: var(--e2); }
+.barre-titre > span { min-width: 0; overflow-wrap: anywhere; }
+.barre-titre strong { flex: none; font-weight: 600; }
+.barre-points { height: 8px; }
+.barre-points span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--g8); }
+.barre-joueur.choisi .barre-points span, div.barre-joueur .barre-points span { background: var(--c11); }
+
+.course .lecture { margin: 0 0 var(--e3); }
+.course-corps { display: grid; grid-template-columns: auto 1fr; gap: var(--e2); }
+.axe-y { position: relative; min-width: 1.4em; font-size: var(--t-petit); color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.axe-y span { position: absolute; right: 0; transform: translateY(-50%); }
+.trace-zone { height: 200px; touch-action: pan-y; cursor: crosshair; }
+.trace-zone svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.trace-zone :is(line, path) { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.grille { stroke: var(--separateur); stroke-width: 1px; }
+.trace { stroke: var(--g8); stroke-width: 1.5px; }
+.trace.choisi { stroke: var(--c11); stroke-width: 3px; }
+.curseur { stroke: var(--texte-doux); stroke-width: 1px; }
+.axe-x { display: flex; justify-content: space-between; margin: var(--e2) 0 0 calc(1.4em + var(--e2)); }
+
+.croise { overflow-x: auto; padding: var(--e3); overflow-wrap: normal; }
+.croise table { border-collapse: separate; border-spacing: 2px; font-size: var(--t-petit); font-variant-numeric: tabular-nums; }
+.croise tbody th { position: sticky; left: 0; background: var(--surface); padding-right: var(--e2); text-align: left; font-weight: 400; white-space: nowrap; }
+.croise tbody th span:last-child { display: inline-block; max-width: 84px; margin-left: var(--e1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.croise tbody th .avatar { vertical-align: middle; }
+.croise td { min-width: 32px; height: 32px; border-radius: 4px; text-align: center; color: var(--texte-doux); }
+.croise tbody td { background: var(--surface-2); }
+.croise tbody td.soi { background: none; }
+.croise td:is(.gagne, .points-3) { background: var(--c9); color: var(--sur-c); font-weight: 600; }
+.croise td.points-2 { background: var(--c5); color: var(--texte); }
+.croise td.points-1 { background: var(--c3); color: var(--texte); }
+.croise .nom-jeu { padding: 0 var(--e1) var(--e1); font-weight: 400; color: var(--texte-doux); vertical-align: bottom; }

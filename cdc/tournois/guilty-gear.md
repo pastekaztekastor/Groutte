@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Messages](../communaute/messages.md) · [Menu](../README.md#les-pages)
+[Précédent : En direct](../tournois/en-direct.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Tournois > Guilty Gear
@@ -8,12 +8,12 @@ D'après les demandes de Pestolax (Discord, 10 et 11/12/2026). Ce qui est marqu�
 
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
-- Suivre le tournoi Guilty Gear : qui affronte qui, les résultats, et le classement.
+- La page du staff pour tenir le tournoi Guilty Gear : le tirage, les matchs et le classement. Les ploucs le suivent dans [En direct](en-direct.md).
 
 ## Qui voit, qui agit
 <!-- Plouc, staff, ou seulement la personne concernée. -->
-- **Chaque plouc** voit toute la page.
-- **Le staff** fait le tirage au sort, règle la valeur des joueurs et saisit les matchs **(choix)**.
+- **Le staff seul** ouvre cette page, dans le groupe Staff du menu : il fait le tirage au sort, règle la valeur des joueurs et saisit les matchs.
+- **Un plouc** qui en suit le lien arrive sur [En direct](en-direct.md).
 
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
@@ -41,7 +41,7 @@ D'après les demandes de Pestolax (Discord, 10 et 11/12/2026). Ce qui est marqu�
 
 ## Données
 <!-- Ce qui est enregistré, et d'où viennent les données lues ailleurs. -->
-- `data/tournois.json` : l'ordre du tirage, la valeur des joueurs, et pour chaque match la ronde, les joueurs, les manches dans l'ordre et les persos.
+- `data/tournois.json` : l'ordre du tirage, la valeur des joueurs, et pour chaque match la ronde, les joueurs, les manches dans l'ordre, les persos et l'heure de fin.
 - `reglages/tournois.json` : `format` (`rondes`) et `manches_gagnantes` (3).
 - `reglages/persos.json` : les persos. Leurs images sont dans `static/icones/persos/` ; sans image, la page montre le début du nom.
 - Les joueurs sont les inscrits de la page Inscription.

@@ -8,7 +8,8 @@ Le « format » d'un tournoi (reglages/tournois.json) dit comment il se joue ; s
 
 data/tournois.json : {id du tournoi: {
     "joueurs": [noms, dans l'ordre du tirage], "tirage": date, "valeurs": {nom: n},
-    "matchs": [{"id", "ronde", "a", "b", "manches": ["a" | "b", dans l'ordre], "perso_a", "perso_b"}],
+    "matchs": [{"id", "ronde", "a", "b", "manches": ["a" | "b", dans l'ordre], "perso_a", "perso_b",
+                "fini": date de la manche décisive, vide avant}],
     "sens": {id du jeu: "bas" | "haut"}, "resultats": {id du jeu: {nom: {"texte", "millis"}}}, "ajustements": {nom: n}}}
 Les points ne sont jamais enregistrés : ils se recalculent (classement_rondes, classement_scores).
 """
@@ -206,11 +207,11 @@ def tirer(d):
         raise Refus("des matchs sont déjà joués : confirme pour effacer les résultats")
     random.shuffle(noms)
     t.update(joueurs=noms, tirage=maintenant(), matchs=[
-        {"id": nouvel_id(), "ronde": i, "a": a, "b": b, "manches": [], "perso_a": "", "perso_b": ""}
+        {"id": nouvel_id(), "ronde": i, "a": a, "b": b, "manches": [], "perso_a": "", "perso_b": "", "fini": ""}
         for i, ronde in enumerate(rondes(noms), 1) for a, b in ronde])
     ecrire_json(TOURNOIS, donnees)
     notifier(d.config, "tournois", conf["nom"], f"Le tirage au sort est fait : {len(t['matchs'])} matchs. Regarde qui tu affrontes !",
-             "#tournoi/" + conf["id"], destinataires=set(noms), sauf=d.nom)
+             "#direct", destinataires=set(noms), sauf=d.nom)
 
 
 @route("/api/tournois/valeur")
@@ -241,7 +242,9 @@ def saisir_match(d):
     choisis = {cle: d.corps.get(cle, "") for cle in ("perso_a", "perso_b")}
     if any(not isinstance(p, str) or p not in connus for p in choisis.values()):
         raise Refus("perso inconnu")
-    m.update(choisis, manches=manches)
+    # Une correction garde l'heure de fin : la course aux points (page En direct) ne change pas d'ordre.
+    fini = (m["fini"] or maintenant()) if vainqueur({"manches": manches}, conf["manches_gagnantes"]) else ""
+    m.update(choisis, manches=manches, fini=fini)
     ecrire_json(TOURNOIS, donnees)
 
 

@@ -105,7 +105,10 @@ class Actions(unittest.TestCase):
         self.agir("match", attendu=400, **{**saisie, "perso_a": "pikachu"}, manches=[])
         self.agir("valeur", tournoi=GG, qui=m["b"], valeur=2)
         self.agir("valeur", attendu=400, tournoi=GG, qui=m["b"], valeur=-1)
+        c = self.agir("match", **saisie, manches=list("aba"))["competitions"][GG]
+        self.assertEqual(c["matchs"][0]["fini"], "")                       # en cours
         c = self.agir("match", **saisie, manches=list("abaa"))["competitions"][GG]
+        self.assertTrue(c["matchs"][0]["fini"])
         self.assertEqual((c["classement"][0]["nom"], c["classement"][0]["points"]), (m["a"], 2))
         self.agir("tirage", attendu=400, tournoi=GG)                      # des résultats seraient perdus
         c = self.agir("tirage", tournoi=GG, effacer=True)["competitions"][GG]
