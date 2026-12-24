@@ -44,6 +44,8 @@ Object.assign(extensions.staff.phrases, {
   "llm-cle": l => `a posé une clé ${l.detail}`,
   "llm-test": l => `a testé la clé ${l.detail}`,
   "llm-actif": l => `a choisi ${l.detail} pour lire les tickets`,
+  "partage-demarre": () => "a démarré le partage avec la salle",
+  "partage-arrete": () => "a arrêté le partage avec la salle",
   "llm-retirer": l => `a retiré la clé ${l.detail}`,
   "menu-modifie": l => `a modifié le menu de ${l.qui} (${l.detail})`,
   "menu-supprime": l => `a supprimé le menu de ${l.qui} (${l.detail})`,

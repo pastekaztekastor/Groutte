@@ -1,0 +1,9 @@
+{
+    "_aide": "Où se modifie chaque type de données pendant le partage avec la salle : « site » ou « local » (la Raspberry de la salle). Un seul des deux à la fois. Changer un mot ici ne touche pas un partage déjà démarré : il garde la répartition du moment où il a démarré.",
+    "comptes": "site",
+    "argent": "site",
+    "sejour": "local",
+    "tournois": "local",
+    "forum": "site",
+    "annonces": "site"
+}

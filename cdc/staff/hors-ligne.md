@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Checklist d'avancement](../staff/checklist.md) · [Menu](../README.md#les-pages)
+[Précédent : Site et salle](../staff/site-et-salle.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Staff > Hors ligne
