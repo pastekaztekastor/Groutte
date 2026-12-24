@@ -1,11 +1,13 @@
 import { app, el, envoyer, ouvrirModale, notifier } from "./commun.js";
 import { detailDepense, ligneDepense, trouverDepense, vueSaisie } from "./depenses.js";
 import { euros, enSaisie, lireEuros } from "./paiement.js";
+import { telephone } from "./panneau.js";
 
 /* #validation : Staff > Validation des dépenses. En attente, puis Validées, dans l'ordre d'envoi. #validation/<id> : le
    détail, avec les parts telles qu'elles seraient figées, et Valider ou Refuser (avec un motif). Un staff ne valide pas
    sa propre dépense, sauf s'il est le seul staff. Les brouillons des autres sont là aussi : un staff peut les compléter
-   et les valider à leur place (un plouc qui n'a laissé que la photo du ticket). Une dépense validée peut être supprimée,
+   et les valider à leur place (un plouc qui n'a laissé que la photo du ticket). Sur ordinateur, Valider et Refuser restent
+   visibles en bas de l'écran, et la dépense suivante s'ouvre d'elle-même : on les traite à la chaîne. Une dépense validée peut être supprimée,
    jusqu'à la clôture, en retapant son montant. */
 
 const envoyeeLe = d => d.historique.filter(h => h.action === "envoyee").pop()?.quand || d.saisie;
@@ -13,10 +15,19 @@ const seulStaff = () => app.etat.comptes.filter(c => c.staff && !c.desactive).le
 
 export const enAttente = () => app.etat.depenses.filter(d => d.etat === "attente");
 
+const parEnvoi = (a, b) => envoyeeLe(a).localeCompare(envoyeeLe(b));
+
+/* Après avoir traité une dépense : la suivante que je peux valider sur ordinateur, sinon la liste. */
+function continuer() {
+  const suivante = !telephone.matches && enAttente().filter(d => d.auteur !== app.moi || seulStaff()).sort(parEnvoi)[0];
+  location.replace("#validation" + (suivante ? "/" + suivante.id : ""));
+  if (suivante) scrollTo(0, 0);
+}
+
 export function vueValidation() {
-  const attente = enAttente().sort((a, b) => envoyeeLe(a).localeCompare(envoyeeLe(b)));
+  const attente = enAttente().sort(parEnvoi);
   const brouillons = app.etat.depenses.filter(d => d.etat === "brouillon" && d.auteur !== app.moi).sort((a, b) => a.saisie.localeCompare(b.saisie));
-  const validees = app.etat.depenses.filter(d => d.etat === "validee").sort((a, b) => envoyeeLe(a).localeCompare(envoyeeLe(b)));
+  const validees = app.etat.depenses.filter(d => d.etat === "validee").sort(parEnvoi);
   return [
     el("h2", {}, `En attente (${attente.length})`),
     attente.length ? el("div", { class: "liste-groupee" }, attente.map(d => ligneDepense(d, "#validation/" + d.id)))
@@ -37,7 +48,7 @@ function refuser(d) {
   async () => {
     if (!motif.value.trim()) { notifier("Indique le motif du refus."); return false; }
     if (!await envoyer("depenses/refuser", { id: d.id, motif: motif.value })) return false;
-    location.replace("#validation");
+    continuer();
     return true;
   });
 }
@@ -71,12 +82,12 @@ export function vueValidationDepense(id) {
   const sienne = d.auteur === app.moi && !seulStaff();
   const actions = d.etat === "validee" ? d.suppression && el("div", { class: "actions" },
     el("button", { class: "btn danger large", type: "button", onclick: () => supprimer(d) }, "Supprimer la dépense"))
-  : el("div", { class: "actions" },
+  : el("div", { class: "actions actions-collees" },
     sienne && el("p", { class: "doux petit" }, "Un autre staff doit la valider."),
     el("button", { class: "btn principal large", type: "button", disabled: sienne || Boolean(d.apercu_erreur), onclick: async () => {
       if (confirm(`Valider « ${d.motif} » (${euros(d.montant)}) ? Elle ne se modifiera plus.`) && await envoyer("depenses/valider", { id })) {
         notifier("Dépense validée.", true);
-        location.replace("#validation");
+        continuer();
       }
     } }, "Valider"),
     el("button", { class: "btn danger large", type: "button", onclick: () => refuser(d) }, "Refuser"));

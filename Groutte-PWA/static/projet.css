@@ -254,6 +254,25 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .tableau-dettes td s { text-decoration-thickness: 1.5px; }
 .lien-montant { padding: 0; border: none; background: none; color: var(--texte); font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; }
 .tableau-dettes .discret { min-height: 32px; }
+.bilan-suivi { justify-content: space-between; margin: var(--e2) 0 var(--e2) var(--e4); color: var(--texte-doux); font-size: var(--t-second); }
+.titre-tri { padding: var(--e1) var(--e2); border: none; border-radius: var(--r-petit); background: none; color: inherit; font: inherit; white-space: nowrap; }
+.titre-tri:hover { background: var(--c3); }
+.titre-tri.choisi { color: var(--c11); }
+/* Ordinateur : les filtres sur une ligne, des lignes serrées, et la page plus large que les autres (c'est un tableau). */
+@media (min-width: 900px) {
+  .filtres-suivi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--e3); align-items: center; }
+  .tableau-dettes td { padding-top: var(--e1); padding-bottom: var(--e1); }
+  .tableau-dettes th { text-align: left; padding-left: 0; }
+  .tableau-dettes th:not(:has(.titre-tri)) { padding-left: var(--e2); }
+  .tableau-dettes .discret { padding-left: 0; padding-right: 0; }
+  main:has(.filtres-suivi) { --largeur-contenu: 880px; }
+}
+
+/* --- Validation des dépenses ---------------------------------------------------------------------------------- */
+/* Ordinateur : Valider et Refuser restent en vue pendant qu'on lit le ticket et les parts. */
+@media (min-width: 900px) {
+  .actions-collees { position: sticky; bottom: 0; z-index: 5; padding: var(--e3) 0; background: var(--fond); }
+}
 
 /* --- Réglages LLM ----------------------------------------------------------------------------------------- */
 .aide-llm ol { margin: var(--e2) 0 0; padding-left: var(--e5); font-size: var(--t-second); }

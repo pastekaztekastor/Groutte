@@ -23,6 +23,7 @@ import { vuePings, resumePings, nonLus } from "./pings.js";
 import { vueAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
+import { telephone } from "./panneau.js";
 import { vueAccueil } from "./accueil.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueInscription, resumeInscription } from "./tournois.js";
@@ -135,12 +136,13 @@ export function ecran(rubrique, argument) {
 const depensesVisibles = () => estStaff() || app.etat.compta.depenses_visibles;
 
 /* Le panneau latéral : des groupes (titre, classe de couleur des icônes dans style.css) d'entrées
-   { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). */
+   { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). Sur ordinateur, le groupe
+   Staff passe juste sous Accueil : c'est là que le staff travaille, et en bas il faut défiler pour l'atteindre. */
 export function groupesPanneau() {
   const forum = nombreNouveautes("forum");
   const aValider = enAttente().filter(d => d.auteur !== app.moi).length;
   const tardifs = app.etat.gite.tardifs?.length || 0;
-  return [
+  const groupes = [
     { classe: "groupe-compte", entrees: [
       { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: "À faire, séjour, argent, nouveautés" },
     ] },
@@ -185,6 +187,8 @@ export function groupesPanneau() {
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];
+  if (!telephone.matches) groupes.splice(1, 0, groupes.pop());
+  return groupes;
 }
 
 /* Relus toutes les 30 s et au retour sur l'appli, en plus de l'état général : les détails chargés à part. */
