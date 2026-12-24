@@ -67,11 +67,11 @@ class Droits(unittest.TestCase):
 
     def test_pendant_le_partage_chaque_cote_refuse_ce_qui_est_a_l_autre(self):
         self.agir("partage/demarrer", nom="Mathurin")
-        salle = [("presence", DATES), ("tournois/inscription", {"tournoi": "lebigtournoi-gg", "inscrit": True}), ("profil", {"matelas": 1})]
-        site = [("profil", {"prenom": "Josh"}), ("paiement", {"especes": True}), ("forum/sujet", {"titre": "Salut", "texte": "Hop"})]
+        salle = [("tournois/inscription", {"tournoi": "lebigtournoi-gg", "inscrit": True})]
+        site = [("presence", DATES), ("profil", {"matelas": 1}), ("profil", {"prenom": "Josh"}), ("paiement", {"especes": True}), ("forum/sujet", {"titre": "Salut", "texte": "Hop"})]
         for chemin, corps in salle:
             self.assertIn("dans la salle", self.agir(chemin, 400, **corps)["erreur"])
-        for chemin, corps in site[:2]:
+        for chemin, corps in site[:-1]:
             self.agir(chemin, **corps)
         with self.en_salle():
             for chemin, corps in salle:
@@ -81,7 +81,7 @@ class Droits(unittest.TestCase):
             self.assertEqual(requete("/api/inscription", {"nom": "Zoe", "code": "1234"})[0], 400)
             self.agir("profil", guide_vu=True)
             self.agir("lu")
-            self.agir("profil", 400, matelas=2, prenom="J")   # un seul champ de l'autre côté suffit
+            self.agir("profil", 400, guide_vu=True, prenom="J")   # un seul champ de l'autre côté suffit
             self.assertEqual(requete("/api/televerser", {}, self.jetons["Josh"], "nom=Josh&type=fichier")[0], 400)
             self.agir("staff/renommer", 400, "Mathurin", qui="Josh", nouveau="Barnabé")
         self.agir("staff/renommer", 400, "Mathurin", qui="Josh", nouveau="Barnabé")
@@ -115,16 +115,16 @@ class Droits(unittest.TestCase):
         self.assertTrue(self.agir("partage/demarrer", nom="Mathurin")["partage_repris"])
         self.assertEqual(r.lire()["id"], ident)
         self.agir("partage/arreter", nom="Mathurin")
-        self.agir("presence", **DATES)
+        self.agir("tournois/inscription", tournoi="lebigtournoi-gg", inscrit=True)
         self.assertFalse(self.agir("partage/demarrer", nom="Mathurin")["partage_repris"])
         self.assertNotEqual(r.lire()["id"], ident)
 
     def test_un_aller_retour_complet(self):
         self.agir("paiement", especes=True)
         self.agir("partage/demarrer", nom="Mathurin")
+        self.agir("presence", **DATES)
         site = lire_base()
         with self.en_salle():
-            self.agir("presence", **DATES)
             self.agir("tournois/inscription", tournoi="lebigtournoi-gg", inscrit=True)
         envoi = r.alleger(lire_base(), "local")
         self.assertNotIn("comptes.json", envoi)

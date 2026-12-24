@@ -162,10 +162,13 @@ def _melanger(fichier, ici, recu, prendre):
     ici, recu = ici or {}, recu or {}
     if fichier != "profils.json":
         return reunir(ici, recu)
-    # Une personne absente de l'autre base (inscrite sur le site depuis la dernière copie) garde ce qu'elle a.
-    noms = [*(recu if domaine in prendre else ici)]
-    return {n: reunir(ici.get(n, {}), recu.get(n, {})) if n in recu and n in ici else dict(recu.get(n) or ici.get(n) or {})
-            for n in noms}
+    # Une personne absente de l'autre base (inscrite sur le site depuis la dernière copie) garde ce qu'elle a. Connue
+    # seulement de l'autre (un compte neuf, sans profil sur le site, qui s'inscrit à un tournoi dans la salle), elle
+    # garde ce que l'autre possède d'elle.
+    base = recu if domaine in prendre else ici
+    profils = {n: base[n] if n in base and n not in (ici if base is recu else recu) else reunir(ici.get(n, {}), recu.get(n, {}))
+               for n in dict.fromkeys([*base, *ici, *recu])}
+    return {n: p for n, p in profils.items() if p or n in base}
 
 
 def noms_cites(base):

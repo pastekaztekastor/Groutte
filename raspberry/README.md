@@ -79,6 +79,15 @@ La Raspberry attend deux minutes qu'une box lui donne une adresse. Personne ne r
 2. Un staff ouvre l'appli le premier : **la page donne à la Raspberry l'heure du téléphone**. Sans internet ni pile, elle n'a pas d'autre moyen de la connaître.
 3. Pour les ploucs : **mode avion, Wi-Fi rallumé**, le Wi-Fi de la salle et son mot de passe, puis l'appli comme d'habitude. Chacun retape son code une fois.
 
+**Ce qui se modifie dans la salle : les tournois, et rien d'autre.** Le reste s'y lit seulement, et se modifie sur le site, avec du réseau.
+
+**Rapporter une base plus récente du dehors**, autant de fois que tu veux :
+
+1. Dehors, avec du réseau et **hors du Wi-Fi de la salle** : sur le site, Staff > Site et salle > Exporter la base.
+2. Dans la salle, sur son Wi-Fi : la même page > Charger une base, **sans cocher « Tout remplacer »**. Tout est mis à jour, sauf les tournois : les scores saisis sur place restent.
+
+> « Tout remplacer » effacerait les scores de la salle. N'arrête pas non plus le partage pendant le séjour.
+
 Pourquoi le mode avion : il reste un peu de 4G, très faible. Un téléphone qui la préfère au Wi-Fi tourne dans le vide, ou tombe sur le vrai site. Dans le doute, l'accueil de l'appli dit « Serveur de la salle » quand tout va bien.
 
 **Après une coupure de courant**, il n'y a rien à faire. L'horloge a pris un retard égal à la panne, jusqu'à ce qu'un staff ouvre l'appli.
