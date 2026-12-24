@@ -27,7 +27,7 @@
 
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
-Une liste groupée, comme les Réglages de l'iPhone. Chaque groupe a son titre :
+Comme les Réglages de l'iPhone. L'identité et le contact se remplissent sur la page même. Les parties suivantes sont chacune **une ligne qui dit ma réponse actuelle** (« 1 matelas, 1 duvet », « À renseigner ») et qui ouvre une page courte :
 
 1. **Identité** :
    - la photo, qu'on touche pour la changer ;
@@ -42,7 +42,7 @@ Une liste groupée, comme les Réglages de l'iPhone. Chaque groupe a son titre :
 4. **Alimentation** :
    - les régimes : une case par régime (végétarien, végan, sans gluten, sans lactose, sans porc…) ;
    - les allergies : un texte libre.
-5. **Couchage** : ce que j'apporte pour dormir.
+5. **Couchage** : ce que j'apporte pour dormir. Depuis le 24/12/2026, il se remplit dans [Mon séjour](../gite/mon-sejour.md) (et dans le guide de bienvenue), plus ici.
    - **Matelas** : un nombre, ou « non renseigné ».
    - **Duvets** (ou couettes, couvertures) : un nombre, ou « non renseigné ».
    - Le texte d'aide : « Un matelas gonflable 2 places compte pour 2 matelas si tu es d'accord pour le partager. Ce que tu apportes n'est compté que les nuits où tu es là. »
@@ -50,7 +50,8 @@ Une liste groupée, comme les Réglages de l'iPhone. Chaque groupe a son titre :
 7. **Tournois** : une case par tournoi auquel je participe. La liste viendra des pages [Tournois](../tournois/jeux.md) (voir Questions ouvertes).
 8. **Mes rôles** :
    - les rôles de type `libre` de `roles.json` (cuisine, ménage, permis, véhicule, fumeur… voir le [README](../README.md#rôles-rolesjson)) : une case à cocher par rôle ;
-   - les rôles `staff` et `automatique` que j'ai : affichés, sans pouvoir les modifier.
+   - les rôles `staff` que j'ai : affichés, sans pouvoir les modifier ;
+   - les rôles `automatique` ne sont pas affichés : on ne peut rien y faire ici.
 
 ```
 Ma fiche
@@ -61,19 +62,11 @@ Ma fiche
 ├─ Contact ─────────────────────────────────┤
 │ Discord                        bob#1234   │
 │ Téléphone                      06…        │
-├─ Ce que je partage ───────────────────────┤
-│ Alimentaire          Tu participes d'office│
-│ Monster                             [x]   │
-│ Alcool                              [ ]   │
-├─ Alimentation ────────────────────────────┤
-│ Végétarien [ ]  Sans gluten [ ]  …        │
-│ Allergies     arachides                   │
-├─ Couchage ────────────────────────────────┤
-│ Matelas                    [1 ▾]          │
-│ Duvets                     [non renseigné▾]│
-├─ Mes rôles ───────────────────────────────┤
-│ Cuisine [x]  Média [ ]                    │
-│ Clés (attribué par le staff)              │
+├─ Pour le séjour ──────────────────────────┤
+│ Ce que je partage           Alimentaire > │
+│ Alimentation                 Végétarien > │
+│ Photos et vidéos               D'accord > │
+│ Mes rôles                       Cuisine > │
 └───────────────────────────────────────────┘
 ```
 

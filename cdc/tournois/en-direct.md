@@ -6,6 +6,8 @@
 
 Demandée par Mathurin le 24/12/2026 : une page avec des graphiques pour suivre les tournois en direct, à côté des pages de saisie du staff. Le choix des graphiques n'était pas précisé : il est à confirmer.
 
+> **En direct et Inscription sont réunis dans Tournois** (`#tournois`, 24/12/2026).
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Suivre les tournois pendant qu'ils se jouent, sur son téléphone ou sur un grand écran dans la salle.
@@ -59,6 +61,12 @@ Demandée par Mathurin le 24/12/2026 : une page avec des graphiques pour suivre 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 - Aucune.
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : `#tournois` montre un tournoi par carte : où il en est, qui est inscrit, « Je m'inscris ». La page d'un tournoi (`#tournois/<id>`) range l'écran ci-dessous en onglets : Matchs, Classement, Graphiques, Rondes, Infos. Avant le tirage, elle montre les infos.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Guilty Gear](../tournois/guilty-gear.md)

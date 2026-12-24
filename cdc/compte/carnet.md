@@ -5,6 +5,8 @@
 # Compte > Carnet d'adresses
 
 
+> **La page s'appelle « Les ploucs »** (24/12/2026).
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Joindre quelqu'un vite, et savoir qui fait quoi : qui a les clés, qui a le permis, qui est l'hébergeur.
@@ -94,6 +96,12 @@ Il n'y a pas d'adresse ni de bouton Itinéraire, contrairement à NextSession : 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 - Aucune.
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : une seule liste alphabétique, sans lettres ni contacts utiles en double ; « Contacter le staff » est en haut. Celui qui a les clés est dans Contacter le staff.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Forum](../communaute/forum.md)

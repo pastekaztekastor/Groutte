@@ -4,6 +4,8 @@
 
 # Communauté > Pings reçus
 
+> **La page s'appelle « Quoi de neuf »** (24/12/2026). On l'ouvre depuis l'[Accueil](../compte/accueil.md).
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Retrouver toutes les notifications qu'on m'a envoyées, même celles que j'ai balayées, ou que je n'ai jamais reçues parce que mes notifications sont coupées.
@@ -76,6 +78,12 @@ Pings reçus
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 -
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : plus d'entrée dans le menu : une carte en haut de l'Accueil donne le nombre de nouvelles.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Messages](../communaute/messages.md)

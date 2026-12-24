@@ -5,6 +5,8 @@
 # Gîte > Lits
 
 
+> **L'écran est réparti dans [Mon séjour](mon-sejour.md)** (24/12/2026) : « Où je dors », puis « Lit par nuit ». Les données et les règles ci-dessous restent valables.
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Réserver un lit, nuit par nuit, pour être sûr d'en avoir un. Ceux qui n'ont pas de lit dorment par terre.
@@ -128,6 +130,12 @@ La réservation est refusée si :
 <!-- Ce qui n'est pas encore tranché. -->
 - **Le plan avec des repères à toucher**, posés par le staff sur l'image : prévu pour plus tard. Au jalon 2, les lettres sont dessinées directement sur l'image.
 
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : l'écran passe dans Mon séjour. On prend d'abord un lit pour tout son séjour ; choisir nuit par nuit devient une page à part. Le bilan de literie n'est plus montré qu'au staff.
+
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Mes comptes](../budget/mes-comptes.md)
+[Menu](../README.md#les-pages) · [Suivant : Argent](../budget/argent.md)
 <!-- /nav -->

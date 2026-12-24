@@ -15,6 +15,8 @@ Le brouillon d'origine, avec toutes les questions et réponses, est dans [archiv
 
 ## Principes
 
+- **On range par question de plouc, pas par logique de calcul.** « Combien je dois, à qui ? » a une seule réponse, dans une seule page : que l'argent parte au gîte, à la salle ou aux courses ne regarde que le calcul et le staff.
+- **Une rubrique s'ouvre sur un tableau de bord**, la vue générale : quelques cartes qui disent où j'en suis, et l'action la plus courante. Chaque carte ouvre une page de détail courte, qui tient sur un écran de téléphone ou presque.
 - **C'est d'abord un outil de préparation.** Il servira avant, pendant et après le séjour, et évoluera.
 - **On s'appelle « les ploucs ».** Dans l'appli comme entre nous, un participant est un **plouc**.
   - **Seuls les ploucs qui viennent comptent dans les parts** : ceux qui ont des dates dans [Présence](gite/presence.md). Un compte sans dates ne paie ni le gîte, ni la salle, ni les repas, qu'il ait touché « Je ne viens pas » ou qu'il n'ait pas encore répondu.
@@ -119,28 +121,31 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Groupe     | Page                                                        | Priorité | Statut   |
 | ---------- | ----------------------------------------------------------- | -------- | -------- |
 | Staff      | [Comptes](staff/comptes.md)                             | 1        | validé   |
+| Compte     | [Accueil et menu](compte/accueil.md)                    | 1        | rédigé   |
 | Compte     | [Inscription et connexion](compte/inscription.md)       | 1        | validé   |
 | Compte     | [Ma fiche](compte/ma-fiche.md)                          | 1        | validé   |
 | Compte     | [Me rembourser](compte/me-rembourser.md)                | 1        | validé   |
 | Compte     | [Notifications](compte/notifications.md)                | 1        | validé   |
-| Compte     | [Carnet d'adresses](compte/carnet.md)                   | 1        | validé   |
+| Compte     | [Carnet d'adresses](compte/carnet.md)                   | 1        | à revoir |
 | Communauté | [Forum](communaute/forum.md)                            | 2        | validé   |
-| Gîte       | [Présence](gite/presence.md)                            | 2        | validé   |
-| Gîte       | [Lits](gite/lits.md)                                    | 2        | validé   |
-| Budget     | [Mes comptes](budget/mes-comptes.md)                    | 2        | validé   |
-| Budget     | [Créances gîte et salle](budget/creances.md)            | 2        | validé   |
+| Gîte       | [Mon séjour](gite/mon-sejour.md)                        | 2        | rédigé   |
+| Gîte       | [Présence](gite/presence.md)                            | 2        | à revoir |
+| Gîte       | [Lits](gite/lits.md)                                    | 2        | à revoir |
+| Budget     | [Argent](budget/argent.md)                              | 2        | rédigé   |
+| Budget     | [Mes comptes](budget/mes-comptes.md)                    | 2        | à revoir |
+| Budget     | [Créances gîte et salle](budget/creances.md)            | 2        | à revoir |
 | Budget     | [Dépenses](budget/depenses.md)                          | 2        | à revoir |
-| Budget     | [Comment ça marche](budget/comment-ca-marche.md)        | 2        | validé   |
+| Budget     | [Comment ça marche](budget/comment-ca-marche.md)        | 2        | à revoir |
 | Staff      | [Gîte et salle](staff/gite-salle.md)                    | 2        | validé   |
 | Staff      | [Réglages compta](staff/reglages-compta.md)             | 2        | validé   |
 | Staff      | [Validation des dépenses](staff/validation-depenses.md) | 2        | à revoir |
 | Communauté | [Contacter le staff](communaute/contact-staff.md)       | 2        | validé   |
-| Repas      | [Mes repas](repas/mes-repas.md)                         | 2        | validé   |
+| Repas      | [Mes repas](repas/mes-repas.md)                         | 2        | à revoir |
 | Staff      | [Réglages LLM](staff/reglages-llm.md)                   | 3        | validé   |
-| Repas      | [Menu](repas/menu.md)                                   | 3        | validé   |
+| Repas      | [Menu](repas/menu.md)                                   | 3        | à revoir |
 | Staff      | [Suivi des dépenses](staff/suivi-depenses.md)           | 3        | validé   |
 | Staff      | [Annonces](staff/annonces.md)                           | 3        | validé   |
-| Communauté | [Pings reçus](communaute/pings.md)                      | 3        | validé   |
+| Communauté | [Pings reçus](communaute/pings.md)                      | 3        | à revoir |
 | Communauté | [Messages](communaute/messages.md)                      | 4        |          |
 | Tournois   | [En direct](tournois/en-direct.md)                      | 4        | rédigé   |
 | Tournois   | [Guilty Gear](tournois/guilty-gear.md)                  | 4        | rédigé   |
@@ -165,7 +170,7 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 - **Statut** :
   - *rédigé* : la fiche est écrite, elle attend d'être relue ;
   - *validé* : relue et acceptée ;
-  - *à revoir* : validée, puis modifiée par un jalon suivant (ici le jalon 3 ; les notes de relecture sont dans `prive/`).
+  - *à revoir* : validée, puis modifiée depuis (le jalon 3, dont les notes de relecture sont dans `prive/`, ou les tableaux de bord du 24/12/2026 : voir l'historique de la fiche).
 
 > **Note pour le code du jalon 3** : les pages *à revoir* sont déjà codées (jalons 1 et 2), mais leur fiche a changé depuis. En codant le jalon 3, il faut aussi reporter ces changements dans le code existant. Pour les retrouver, comparer les fiches avec la branche `main` (`git diff main -- cdc/ README.md`), ou, si tout est déjà fusionné, avec le dernier commit du jalon 2 (`git diff 2a6a07f -- cdc/ README.md`). Une fois reportés, la page repasse en *validé*.
 

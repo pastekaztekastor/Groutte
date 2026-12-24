@@ -1,5 +1,5 @@
 import { app, estStaff, nombreNouveautes, notifier } from "./commun.js";
-import { vueFiche } from "./fiche.js";
+import { vueFiche, titreFiche } from "./fiche.js";
 import { vueRembourser } from "./rembourser.js";
 import { vueNotifications, vueAppli, vueReglages } from "./reglages.js";
 import { vueAide } from "./aide.js";
@@ -34,6 +34,9 @@ import "./branchements.js";   // les réglages de Groutte dans la page commune (
    de bord (tableau.js), et chaque bloc mène à une page courte, #rubrique/<page>. Les distinctions de gestion (gîte, salle,
    dépenses) restent dans le groupe Staff. */
 
+/* Les adresses d'avant ce rangement : des notifications déjà reçues et des liens dans le forum les utilisent encore. */
+const ANCIENNES = { comptes: "argent", creances: "argent", "rembourser-a": "payer", presence: "sejour", lits: "sejour/lit", direct: "tournois" };
+
 /* Ce qu'affiche une adresse « #rubrique/argument ». Renvoie :
    - titre       : le grand titre de la page, ou le titre de la barre du haut pour un écran poussé ;
    - retour      : [lien, libellé] pour un écran poussé (barre avec flèche). « Annuler » : écran d'écriture ;
@@ -43,9 +46,6 @@ import "./branchements.js";   // les réglages de Groutte dans la page commune (
    - lu          : la clé de nouveautés que cet écran marque comme lue ;
    - sansPanneau : ni panneau latéral ni burger (le guide de bienvenue : on n'en sort que par ses boutons) ;
    - vue         : la fonction qui renvoie le contenu (éléments, tableaux d'éléments, ou rien). */
-/* Les adresses d'avant ce rangement : des notifications déjà reçues et des liens dans le forum les utilisent encore. */
-const ANCIENNES = { comptes: "argent", creances: "argent", "rembourser-a": "payer", presence: "sejour", lits: "sejour/lit", direct: "tournois" };
-
 let etapeGuide = "";   // la dernière étape du guide affichée
 
 export function ecran(rubrique, argument) {
@@ -67,7 +67,11 @@ export function ecran(rubrique, argument) {
     history.replaceState(history.state, "", "#" + nouvelle + (r === "payer" && argument ? "/" + encodeURIComponent(argument) : ""));
     return ecran(r, r === "payer" ? argument : a);
   }
-  if (rubrique === "fiche") return { titre: "Ma fiche", vue: vueFiche };
+  if (rubrique === "fiche") {
+    if (argument === "couchage") return ecran("sejour", "affaires");
+    if (titreFiche(argument)) return { titre: titreFiche(argument), retour: ["#fiche", "Ma fiche"], vue: () => vueFiche(argument) };
+    return { titre: "Ma fiche", vue: () => vueFiche() };
+  }
   if (rubrique === "rembourser") return { titre: "Moyen de paiement", retour: ["", "Retour"], vue: vueRembourser };
   if (rubrique === "") return { titre: "Accueil", vue: vueAccueil };
   if (rubrique === "carnet") {

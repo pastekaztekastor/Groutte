@@ -5,6 +5,8 @@
 # Budget > Dépenses
 
 
+> **La saisie a changé** (24/12/2026) : on y arrive par « J'ai payé pour les autres », dans [Argent](argent.md), et « Pour qui ? » remplace les trois modes à l'écran. Voir l'historique en bas ; les données gardent les trois modes.
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - Saisir ce que j'ai payé pour le groupe, et dire entre qui la dépense se partage.
@@ -159,6 +161,15 @@ L'envoi est refusé si :
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 - Aucune.
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : « Pour qui ? » : **Tout le groupe** (mode communauté) ou **Certains** (« Même part pour tous » : parts égales ; « Chacun son montant » : montants exacts).
+  - Pour tout le groupe, on dit ce que **c'était surtout** (une catégorie) et le montant y va en entier ; **Un mélange** ouvre la répartition par catégorie.
+  - Quitter la page garde le brouillon : il n'y a plus de bouton Enregistrer à ne pas oublier.
+  - Une dépense dont l'auteur est le seul concerné est refusée à l'envoi : personne n'y devrait rien à personne. « Non géré », dans un mélange, reste permis.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Comment ça marche](../budget/comment-ca-marche.md)

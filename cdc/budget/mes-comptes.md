@@ -1,9 +1,11 @@
 <!-- nav -->
-[Précédent : Lits](../gite/lits.md) · [Menu](../README.md#les-pages)
+[Précédent : Argent](../budget/argent.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Budget > Mes comptes
 
+
+> **L'écran est remplacé par [Argent](argent.md)** (24/12/2026). Les calculs, les données et les délais ci-dessous restent valables ; pour l'écran, les boutons et les déclarations de paiement, c'est la fiche Argent qui fait foi.
 
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
@@ -164,6 +166,12 @@ Mes comptes
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 - Aucune.
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : l'écran passe dans Argent, avec le gîte et la salle.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Créances gîte et salle](../budget/creances.md)

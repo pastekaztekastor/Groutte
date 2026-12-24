@@ -1,0 +1,44 @@
+<!-- nav -->
+[Précédent : Comptes](../staff/comptes.md) · [Menu](../README.md#les-pages)
+<!-- /nav -->
+
+# Compte > Accueil et menu
+
+Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche elle-même reste à relire.
+
+## But
+- L'Accueil dit ce qui est nouveau, ce qu'il me reste à faire, et où j'en suis dans chaque rubrique.
+- Le menu a **8 entrées** pour un plouc, à la place de 19.
+
+## Qui voit, qui agit
+- Tout le monde. Le staff a en plus une carte Staff sur l'Accueil et son propre groupe dans le menu, qui passe en deuxième sur ordinateur.
+
+## Écran
+**L'Accueil**, de haut en bas : le compte à rebours, **Quoi de neuf** (le nombre de nouvelles), **À faire**, puis une carte par rubrique.
+
+**Le menu** : Accueil, Argent, Mon séjour, Repas, Tournois, Forum, Les ploucs, Réglages et aide. Chaque entrée a une ligne qui dit où j'en suis.
+
+**Réglages et aide** (`#reglages`) : Ma fiche, Comment on me paie, Notifications, Quoi de neuf, Apparence et code, Installer l'appli, Questions fréquentes, Contacter le staff.
+
+## Actions
+- **Toucher une tâche** de À faire : ouvre la page qui la règle. Elle disparaît une fois faite.
+
+## Données
+- Rien n'est enregistré ici.
+
+## Règles et calculs
+- Une adresse qui n'existe plus mène à la page qui la remplace, jamais à une page vide.
+
+## Notifications
+- Aucune. Elles sont listées dans [Quoi de neuf](../communaute/pings.md).
+
+## Cas limites
+- **Rien à faire** : la carte dit « Tout est en ordre ».
+- **Première connexion** : le guide de bienvenue remplace tout le site jusqu'à sa fin.
+
+## Questions ouvertes
+- **Une cloche en haut de chaque page**, à la place de la carte Quoi de neuf : il faut d'abord mettre à jour le socle.
+
+<!-- nav -->
+[Menu](../README.md#les-pages) · [Suivant : Inscription et connexion](../compte/inscription.md)
+<!-- /nav -->

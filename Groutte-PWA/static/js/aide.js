@@ -20,7 +20,7 @@ export function vueAide() {
     el("h2", {}, "L'appli"),
     el("div", { class: "liste-groupee groupe-compte" },
       ligne("#notifications", "fa-cloche", "Notifications", resumeNotifications()),
-      ligne("#pings", "fa-pings", "Notifications reçues", nonLus() ? `${nonLus()} à lire` : "Tout est lu"),
+      ligne("#pings", "fa-pings", "Quoi de neuf", nonLus() ? `${nonLus()} à lire` : "Tout est lu"),
       !estInstallee() && ligne("#appli", "fa-installer", "Installer l'appli", "Icône, plein écran, notifications"),
       ligne("#reglages/apparence", "fa-cadenas", "Apparence et code", "Thème, mode sombre, code")),
     el("h2", {}, "Besoin d'aide ?"),

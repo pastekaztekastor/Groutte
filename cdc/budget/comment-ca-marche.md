@@ -5,6 +5,8 @@
 # Budget > Comment ça marche
 
 
+> **La page s'appelle « Questions fréquentes »** (24/12/2026), dans Réglages et aide.
+
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
 - C'est la FAQ du budget, et elle a un **rôle pédagogique** : un plouc qui la lit sait comment on paie, comment on partage, et comment on se rembourse.
@@ -137,6 +139,12 @@ Le gîte coûte 1 400 € pour 50 nuitées, soit 28 € la nuitée. Bill reste 5
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 -
+
+## Historique
+
+Les changements de cette fiche après sa première version, datés (documentation vivante).
+
+- 2026-12-24 : les réponses parlent d'Argent, de Mon séjour et de Repas, à la place de Créances, Mes comptes, Présence et Mes repas.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Gîte et salle](../staff/gite-salle.md)
