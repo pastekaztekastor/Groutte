@@ -102,6 +102,19 @@ class Actions(unittest.TestCase):
         c = self.agir("tirage", tournoi=GG, effacer=True)["competitions"][GG]
         self.assertFalse(any(x["manches"] for x in c["matchs"]))
 
+    def test_un_tirage_sans_heure_de_fin_se_lit_toujours(self):
+        """Les tirages d'avant la page En direct n'ont pas « fini » dans leurs matchs."""
+        self.agir("tirage", tournoi=GG)
+        fichier = RACINE / "data" / "tournois.json"
+        donnees = json.loads(fichier.read_text(encoding="utf-8"))
+        for m in donnees[GG]["matchs"]:
+            del m["fini"]
+        donnees[GG]["matchs"][0]["manches"] = list("aaa")
+        fichier.write_text(json.dumps(donnees), encoding="utf-8")
+        saisie = {"tournoi": GG, "match": donnees[GG]["matchs"][1]["id"], "perso_a": "", "perso_b": ""}
+        matchs = self.agir("match", **saisie, manches=list("bbb"))["competitions"][GG]["matchs"]
+        self.assertEqual([bool(m["fini"]) for m in matchs], [False, True, False])
+
     def test_multijeux(self):
         jeu = {"tournoi": MULTI, "jeu": "delta"}
         for qui, valeur in (("Josh", "1:30"), ("Elvis", "85,2"), ("Zoe", "2:00")):

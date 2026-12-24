@@ -43,6 +43,8 @@ def lire(ident):
     for cle, vide in (("joueurs", list), ("tirage", str), ("valeurs", dict), ("matchs", list),
                       ("sens", dict), ("resultats", dict), ("ajustements", dict)):
         t.setdefault(cle, vide())
+    for m in t["matchs"]:
+        m.setdefault("fini", "")   # les tirages d'avant la page En direct ne l'ont pas
     return donnees, t
 
 
