@@ -12,7 +12,7 @@ WorkingDirectory=/srv/groutte/app
 RuntimeDirectory=groutte
 RuntimeDirectoryPreserve=yes
 ExecStartPre=/usr/local/sbin/groutte-donnees verifier
-ExecStart=/usr/bin/gunicorn --bind unix:/run/groutte/appli.sock --worker-class gthread --workers 1 --threads 16 --timeout 660 --worker-tmp-dir /dev/shm --log-level warning passenger_wsgi:application
+ExecStart=/usr/bin/gunicorn --bind unix:/run/groutte/appli.sock --worker-class gthread --workers 3 --threads 8 --timeout 660 --worker-tmp-dir /dev/shm --log-level warning passenger_wsgi:application
 Restart=always
 RestartSec=2
 # L'appli ne joint personne : même branchée à internet, aucune vraie notification ne part d'ici.

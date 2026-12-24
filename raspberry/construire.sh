@@ -84,7 +84,7 @@ touch "$racine/etc/cloud/cloud-init.disabled"
 rm -f "$racine/etc/ssh/sshd_config.d/rename_user.conf"      # « aucun utilisateur n'est réglé », affiché à chaque connexion
 dans systemctl mask userconfig.service sshswitch.service apt-daily.timer apt-daily-upgrade.timer man-db.timer \
 	NetworkManager-wait-online.service rpi-eeprom-update.service bluetooth.service
-dans systemctl enable ssh.service nginx.service nftables.service groutte-secrets.service groutte-appli.service \
+dans systemctl enable ssh.service nginx.service nftables.service groutte-secrets.service groutte-adresse.service groutte-appli.service \
 	groutte-sauvegarde.timer groutte-heure.path
 
 echo "== L'appli"
