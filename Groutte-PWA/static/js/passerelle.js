@@ -39,7 +39,7 @@ function demarrer() {
 function arreter() {
   ouvrirModale("Arrêter le partage", [
     el("p", {}, "Le site reprend tous ses droits."),
-    el("p", {}, "As-tu chargé ici la dernière base de la salle ? Ce qui a été saisi là-bas depuis ne sera pas sur le site, et la salle continuera d'accepter des saisies tant qu'elle est allumée."),
+    el("p", {}, "À faire au retour, pas pendant le séjour. As-tu chargé ici la dernière base de la salle ? Ce qui a été saisi là-bas depuis ne sera pas sur le site, et la salle continuera d'accepter des saisies tant qu'elle est allumée."),
   ], "Arrêter", () => envoyer("partage/arreter"));
 }
 

@@ -39,18 +39,19 @@ En haut des autres pages, une mention dit où aller quand la page ne se modifie 
 
 ## Règles et calculs
 
-Choix de Mathurin, le 24/12/2026 :
+Choix de Mathurin, le 24/12/2026 : seuls les tournois se modifient dans la salle.
 
 | Données                          | Se modifient  | Pourquoi                                                                          |
 | -------------------------------- | ------------- | --------------------------------------------------------------------------------- |
 | Tournois, inscriptions comprises | dans la salle | on y joue                                                                         |
-| Dates, lits, repas, menus        | dans la salle | on y vit la journée ; les quatre vont ensemble, changer ses dates modifie le reste |
+| Dates, lits, repas, menus        | sur le site   | l'argent en dépend : tout reste juste au même endroit                              |
 | Argent                           | sur le site   | payer et lire un ticket demandent internet                                        |
 | Comptes, codes, fiches           | sur le site   | un seul endroit pour les codes                                                    |
 | Forum, annonces                  | sur le site   | une annonce sans réseau ne prévient personne                                      |
 
 - Le serveur refuse, pas seulement l'écran. Sans partage démarré, le site garde tous ses droits.
 - **Du site vers la salle**, tout est pris, sauf ce que la salle possède. **De la salle vers le site**, seulement ce que la salle possède.
+- **Pendant le séjour**, Mathurin rapporte du dehors des bases récentes du site, autant de fois qu'il veut. Chaque chargement met tout à jour dans la salle, sauf les tournois : les scores saisis sur place restent. Il ne faut ni arrêter le partage entre deux, ni cocher « Tout remplacer ».
 - Un partage arrêté par erreur reprend tel quel si ce que possède la salle n'a pas bougé sur le site. Sinon, c'est un nouveau partage, et le site refuse les fichiers de l'ancien.
 - Chaque serveur garde pour lui les connexions, les notifications reçues, ce qui est lu et le journal du staff.
 - Les rappels datés et les confirmations d'office des paiements ne tournent que là où l'argent se modifie.
@@ -63,9 +64,9 @@ Celles créées dans la salle y restent, dans Quoi de neuf : elles ne partent pa
 
 - **Renommer un compte** : refusé des deux côtés pendant le partage, un nom est écrit partout.
 - **Un code oublié dans la salle** : il ne peut pas y être remis à zéro.
-- **Une inscription sur le site pendant le partage** : le compte existe dans la salle après la copie suivante. La personne ne peut pas donner ses dates avant.
-- **Un retardataire** ne peut pas changer son arrivée depuis la route.
-- **Les montants du site** suivent les dates et les repas de la salle seulement après une copie.
+- **Une inscription sur le site pendant le partage** : le compte existe dans la salle après la copie suivante. Elle peut alors s'inscrire à un tournoi, et son inscription revient sur le site.
+- **Dans la salle, un repas, une date ou une dépense** ne se saisit pas : il faut du réseau, ou attendre le retour.
+- **Les repas sont figés quand ils commencent** : un repas pas décoché à temps, faute de réseau, reste compté.
 - **La salle avant son premier chargement** n'est pas bridée ; chargée sans partage démarré, elle ne modifie rien.
 - **Après l'arrêt sur le site**, la salle ne le sait pas et accepte encore des saisies : elles seront refusées par le site.
 
@@ -73,15 +74,18 @@ Celles créées dans la salle y restent, dans Quoi de neuf : elles ne partent pa
 
 - [x] Une action de l'autre côté est refusée par le serveur, avec où aller.
 - [x] Un aller-retour garde les tournois de la salle et l'argent du site.
+- [x] Plusieurs bases du site chargées de suite dans la salle ne touchent pas aux scores.
+- [x] Un compte créé sur le site pendant le séjour peut s'inscrire à un tournoi dans la salle.
 - [x] Le fichier de la salle ne contient aucun code.
 
 ## Questions ouvertes
 
-- Y a-t-il du réseau au gîte ? S'il est bon, confier les dates et les repas au site redevient intéressant : un mot à changer dans `reglages/partage.json`.
+- Aucune. Il n'y a de réseau ni dans la salle ni au gîte (Mathurin, 24/12/2026).
 
 ## Historique
 
 - 24/12/2026 : première version.
+- 24/12/2026 : choix de Mathurin, seuls les tournois dans la salle. Les dates, les lits, les repas et les menus restent sur le site.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Exporter et charger la base](../staff/echange-base.md)

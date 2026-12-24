@@ -234,6 +234,47 @@ class Echange(unittest.TestCase):
         with self.sur("salle"):
             self.assertIn("sera remplacé", self.controler(base)["avertissements"][0])
 
+    def test_plusieurs_bases_du_site_pendant_le_sejour(self):
+        """Mathurin rapporte du dehors des bases récentes : tout suit, sauf les tournois, qui se jouent dans la salle."""
+        mock.patch.stopall()
+        with self.sur("site"):
+            self.poser("profils.json", {"Bob": {"prenom": "Bob", "tournois": ["gg"]}})
+            self.poser("tournois.json", {"gg": {"joueurs": ["Bob"], "resultats": {}}})
+            self.poser("partage.json", {"id": "12345678", "actif": True, "proprietaires": echange.repartition.reglage()})
+        self.aller()
+        scores = {"gg": {"joueurs": ["Bob"], "resultats": {"jeu": {"Bob": {"texte": "12", "millis": 12000}}}}}
+        with self.sur("salle"):
+            self.poser("tournois.json", scores)
+        # Dehors : une dépense, un repas, un nouveau compte, qui n'a encore aucun profil sur le site.
+        depenses, repas = {"depenses": []}, {"choix": [{"nom": "Bob", "date": "2026-12-29", "creneau": "midi", "pris": False, "quand": ""}]}
+        with self.sur("site"):
+            self.poser("comptes.json", comptes(Mathurin=True, Bob=False, Zoe=False))
+            self.poser("depenses.json", depenses)
+            self.poser("repas.json", repas)
+            deuxieme = self.exporter()
+        with self.sur("salle"):
+            self.charger(deuxieme)
+            self.assertEqual((lire("tournois.json"), lire("depenses.json"), lire("repas.json")), (scores, depenses, repas))
+            self.assertIn("Zoe", lire("comptes.json"))
+            profils = lire("profils.json")
+            profils["Zoe"] = {"guide_vu": True, "tournois": ["gg"]}   # elle s'inscrit dans la salle
+            self.poser("profils.json", profils)
+        with self.sur("site"):
+            self.poser("profils.json", {"Bob": {"prenom": "Robert", "tournois": ["gg"]}})
+            troisieme = self.exporter()
+        with self.sur("salle"):
+            self.charger(troisieme)
+            self.assertEqual(lire("tournois.json"), scores)
+            self.assertEqual(lire("profils.json"), {"Bob": {"prenom": "Robert", "tournois": ["gg"]},
+                                                    "Zoe": {"guide_vu": True, "tournois": ["gg"]}})
+            retour = self.exporter()
+        with self.sur("site"):
+            self.poser("depenses.json", {"depenses": [], "suite": 1})
+            self.charger(retour)
+            self.assertEqual(lire("tournois.json"), scores)
+            self.assertEqual(lire("profils.json")["Zoe"]["tournois"], ["gg"])
+            self.assertEqual((lire("depenses.json"), lire("repas.json")), ({"depenses": [], "suite": 1}, repas))
+
     # --- Ce qui est refusé ---
 
     def test_mauvais_sens(self):
