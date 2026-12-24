@@ -3,8 +3,9 @@ remboursements reçus, on relance et on fait grâce. Les dettes elles-mêmes son
 
 data/remboursements.json : {
     "remboursements": [{"id", "de", "a", "montant", "quand", "type": "remboursement" | "grace",
-                        "etat": "declare" | "confirme" | "office" | "refuse", "le", "rappel",
+                        "etat": "declare" | "confirme" | "office" | "refuse" | "annule", "le", "rappel",
                         "par_staff", "message", "ligne"}],   (une dette effacée par le staff : Suivi des dépenses)
+                        "annule": centimes retirés d'une grâce quand sa dépense a été supprimée (depenses.py)
     "relances": [{"de", "a", "quand"}]}
 
 Un remboursement est un simple transfert d'argent entre deux personnes : il marche dans les deux modes. Seuls les
@@ -121,6 +122,22 @@ def relancer(d):
     # Gardée dans ses Pings reçus : sans notifications (ou catégorie coupée), il la verra à sa prochaine ouverture.
     notifier(d.config, "comptes", "Petit rappel", f"Petit rappel : tu dois {euros(du)} à {d.nom}.", "#comptes",
              destinataires={qui}, sauf=d.nom, genre="relance", de=d.nom)
+
+
+def annuler_graces(graces):
+    """Sous le verrou, quand une dépense validée est supprimée : ces grâces ([{"id", "montant"}]) sont annulées, en tout
+    ou partie. Elles restent dans le fichier (« annule » garde le montant retiré), mais ne comptent plus."""
+    retraits = {g["id"]: g["montant"] for g in graces}
+    if not retraits:
+        return
+    donnees = lire()
+    for r in donnees["remboursements"]:
+        if r["id"] in retraits:
+            r["montant"] -= retraits[r["id"]]
+            r["annule"] = r.get("annule", 0) + retraits[r["id"]]
+            if not r["montant"]:
+                r["etat"] = "annule"
+    ecrire_json(REMBOURSEMENTS, donnees)
 
 
 def rappeler(config):

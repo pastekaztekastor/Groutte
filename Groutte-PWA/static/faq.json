@@ -222,7 +222,8 @@
           "court": "Une dépense validée ne se modifie plus : le plus simple, c'est de s'arranger entre ploucs.",
           "detail": [
             "Les comptes ne bougent jamais tout seuls après coup : c'est ce qui les rend fiables. Une erreur se corrige par un arrangement, un remboursement ou une grâce.",
-            "En dernier recours, le staff peut effacer ta part d'une dépense, ou créer une dette à la main pour corriger. Tu en es prévenu, et c'est noté dans ton historique de Mes comptes."
+            "En dernier recours, le staff peut effacer ta part d'une dépense, ou créer une dette à la main pour corriger. Tu en es prévenu, et c'est noté dans ton historique de Mes comptes.",
+            "Si toute la dépense est fausse (un essai, un doublon), le staff peut la supprimer jusqu'à la clôture. Elle disparaît des comptes de chacun, et tous ceux qui avaient une part sont prévenus."
           ]
         }
       ]

@@ -86,7 +86,7 @@ Le gîte coûte 1 400 € pour 50 nuitées, soit 28 € la nuitée. Bill reste 5
 16. **J'ai mangé ailleurs : pourquoi je paie ?** C'est [Mes repas](../repas/mes-repas.md) qui compte : par défaut, tu manges sur la réserve aux repas gérés par la communauté (le soir, par exemple). Décoche le repas avant qu'il commence (8 h, 12 h, 19 h). Ensuite, il est figé. *S'inscrire à un plat du [Menu](../repas/menu.md) coche le repas ; mais tu paies les courses au prorata de tes repas, pas des plats choisis.*
 17. **Le ticket se lit tout seul ?** Oui : l'appli lit la photo et préremplit la dépense. C'est à toi de vérifier avant d'envoyer. *Affichée seulement si un LLM est configuré.*
 18. **Pourquoi 3,34 € au lieu de 3,33 € ?** Tout se compte au centime, et le centime en trop va à celui qui a payé. *Exemple : 10 € à 3, c'est 3,33 + 3,33 + 3,34 €.*
-19. **Une erreur a été validée : que faire ?** Une dépense validée ne se modifie plus : le plus simple, c'est de s'arranger entre ploucs. *En dernier recours, le staff peut effacer ta part d'une dépense, ou créer une dette à la main pour corriger. Tu en es prévenu, et c'est noté dans ton historique de Mes comptes.*
+19. **Une erreur a été validée : que faire ?** Une dépense validée ne se modifie plus : le plus simple, c'est de s'arranger entre ploucs. *En dernier recours, le staff peut effacer ta part d'une dépense, ou créer une dette à la main pour corriger. Tu en es prévenu, et c'est noté dans ton historique de Mes comptes. Si toute la dépense est fausse (un essai, un doublon), le staff peut la supprimer jusqu'à la clôture.*
 
 **Après le séjour (et pendant) : on se rembourse**
 

@@ -1,6 +1,6 @@
 """Budget > Dépenses et Staff > Validation des dépenses : ce que j'ai payé pour le groupe, et entre qui ça se partage.
 
-Brouillon --envoyer--> En attente --un staff valide--> Validée (définitif)
+Brouillon --envoyer--> En attente --un staff valide--> Validée --un staff supprime--> (plus rien)
     ^                       |
     +----un staff refuse----+   (avec un motif)
 
@@ -18,12 +18,17 @@ data/depenses.json : {"depenses": [{
 Le gîte et la salle ne passent pas par ici (Créances). Un staff ne valide pas sa propre dépense, sauf s'il est seul.
 Un staff voit aussi les brouillons des autres (Validation) : il peut les compléter et les valider d'un coup, pour un
 plouc qui n'a laissé que la photo du ticket. L'auteur (le payeur) ne change pas.
+
+Une dépense validée ne se modifie plus, mais un staff peut la supprimer (un essai, une erreur) jusqu'à la clôture. Les
+soldes se recalculent seuls ; les dettes effacées et les grâces qu'elle portait sont annulées, les vrais remboursements
+restent (Compta.effets_suppression).
 """
 import re
 
 import comptes_donnees as cd
 import compta
 import medias
+import mes_comptes
 import reglages_compta
 from euros import euros
 from notifications import notifier
@@ -181,7 +186,8 @@ def enregistrer(d):
 
 @route("/api/depenses/supprimer")
 def supprimer(d):
-    """Un brouillon seulement : une dépense envoyée ne se retire pas (seul un refus du staff la remet en brouillon)."""
+    """Son propre brouillon seulement : une dépense envoyée ne se retire pas (seul un refus du staff la remet en
+    brouillon). Une dépense validée : supprimer_validee."""
     donnees = lire()
     dep = trouver(donnees, d.corps.get("id"))
     if dep["auteur"] != d.nom:
@@ -191,6 +197,38 @@ def supprimer(d):
     donnees["depenses"].remove(dep)
     ecrire_json(DEPENSES, donnees)
     medias.supprimer(dep["ticket"])
+
+
+@route("/api/depenses/supprimer-validee")
+def supprimer_validee(d):
+    """Zone dangereuse (staff) : supprimer une dépense validée et sa photo, en retapant son montant (`confirmation`).
+    Refusé après la clôture : chacun a reçu son plan final de virements."""
+    d.exiger_staff()
+    import staff   # import ici : staff importe des modules qui importent compta
+    message = texte(d.corps, "message", 120)
+    c = compta.Compta(d.config)
+    if c.cloture():
+        raise Refus("les comptes sont clôturés : une dépense validée ne se supprime plus")
+    donnees = lire()
+    dep = trouver(donnees, d.corps.get("id"))
+    if dep["etat"] != "validee":
+        raise Refus("cette dépense n'est pas validée")
+    if d.corps.get("confirmation") != dep["montant"]:
+        raise Refus(f"retape le montant exact ({euros(dep['montant'])}) pour confirmer")
+    effets = c.effets_suppression(dep)
+    donnees["depenses"].remove(dep)
+    ecrire_json(DEPENSES, donnees)
+    mes_comptes.annuler_graces([g for e in effets for g in e["graces"]])
+    medias.supprimer(dep["ticket"])
+    details = [f"{dep['motif']} : {euros(dep['montant'])}, ticket du {dep['date']}"]
+    for e in effets:
+        annule = sum(g["montant"] for g in e["graces"])
+        if annule:
+            details.append(f"grâce de {euros(annule)} à {e['nom']} annulée")
+        if e["a_rendre"]:
+            details.append(f"{euros(e['a_rendre'])} déjà remboursés par {e['nom']}")
+    staff.noter(d, "depense-supprimee", dep["auteur"], " · ".join(details + ([message] if message else [])))
+    prevenir_suppression(d, dep, message)
 
 
 def exiger_attente(dep):
@@ -219,11 +257,26 @@ def valider(d):
 
 
 def figer(d, c, dep, detail=""):
-    """Valider : les parts sont calculées et figées. Définitif."""
+    """Valider : les parts sont calculées et figées."""
     d.exiger_staff()
     dep["parts"] = verifier_envoi(c, dep)
     dep.update(etat="validee", valide_le=maintenant(), refus="")
     dep["historique"].append({"quand": maintenant(), "par": d.nom, "action": "validee", "detail": detail})
+
+
+def phrase_solde(solde):
+    return (f"tu dois maintenant {euros(-solde)}" if solde < 0 else f"on te doit maintenant {euros(solde)}" if solde > 0
+            else "tu es quitte")
+
+
+def prevenir_suppression(d, dep, message):
+    """Le payeur et tous ceux qui avaient une part. Toujours reçue, comme les autres actions du staff sur l'argent."""
+    soldes = compta.Compta(d.config).soldes()
+    for nom in sorted({dep["auteur"], *dep["parts"]}):
+        notifier(d.config, None, "Dépense supprimée",
+                 f"{d.nom} (staff) a supprimé la dépense « {dep['motif']} » de {dep['auteur']} ({euros(dep['montant'])})"
+                 f"{' : ' + message if message else ''}. Ton solde : {phrase_solde(soldes.get(nom, 0))}.",
+                 "#comptes", destinataires={nom}, sauf=d.nom)
 
 
 def prevenir_validation(d, dep):
@@ -233,11 +286,8 @@ def prevenir_validation(d, dep):
     for nom in dep["parts"]:
         if nom == dep["auteur"]:
             continue
-        solde = soldes.get(nom, 0)
-        etat = (f"tu dois maintenant {euros(-solde)}" if solde < 0 else f"on te doit maintenant {euros(solde)}" if solde > 0
-                else "tu es quitte")
-        notifier(d.config, "comptes", "Mes comptes", f"Ton solde a changé ({dep['motif']}) : {etat}.", "#comptes",
-                 destinataires={nom})
+        notifier(d.config, "comptes", "Mes comptes", f"Ton solde a changé ({dep['motif']}) : {phrase_solde(soldes.get(nom, 0))}.",
+                 "#comptes", destinataires={nom})
 
 
 @route("/api/depenses/refuser")
@@ -264,7 +314,8 @@ def renommer(ancien, nouveau):
 
 def vue(c, nom, staff):
     """Mes dépenses (tous les états), celles validées qui me concernent, et pour le staff toutes (brouillons compris).
-    Les dépenses en attente portent les parts telles qu'elles seraient figées maintenant (`apercu`)."""
+    Les dépenses en attente portent les parts telles qu'elles seraient figées maintenant (`apercu`). Pour le staff,
+    celles qui peuvent être supprimées portent ce que ça ferait aux grâces et aux remboursements (`suppression`)."""
     resultat = []
     for dep in c.deps["depenses"]:
         moi_auteur = dep["auteur"] == nom
@@ -280,5 +331,7 @@ def vue(c, nom, staff):
         etat = c.etat_remboursement(dep["id"]) if dep["etat"] == "validee" else None
         if etat:
             copie["remboursement"] = etat
+        if dep["etat"] == "validee" and staff and not c.cloture():
+            copie["suppression"] = c.effets_suppression(dep)
         resultat.append(copie)
     return sorted(resultat, key=lambda x: (x["date"], x["saisie"]), reverse=True)

@@ -70,8 +70,9 @@ Dépenses
 - **Saisir à la main** : c'est toujours possible.
 - **Enregistrer** : la dépense reste en **Brouillon**, et on peut la modifier.
 - **Envoyer** : la dépense passe **En attente**, et le staff est prévenu.
-- **Valider (un staff autre que l'auteur)** : la dépense devient **Validée**, et c'est définitif. Elle compte alors dans [Mes comptes](mes-comptes.md) pour le payeur et pour chaque personne concernée.
+- **Valider (un staff autre que l'auteur)** : la dépense devient **Validée**, et ne se modifie plus. Elle compte alors dans [Mes comptes](mes-comptes.md) pour le payeur et pour chaque personne concernée.
 - **Refuser (staff)** : la dépense revient en **Brouillon**, avec un commentaire qui explique pourquoi.
+- **Supprimer une dépense validée (staff)** : elle disparaît des comptes, avec sa photo. Voir [Validation des dépenses](../staff/validation-depenses.md).
 
 ## Données
 <!-- Ce qui est enregistré, et d'où viennent les données lues ailleurs. -->
@@ -120,11 +121,11 @@ Ce que la dépense lit ailleurs :
   - **Les concernés et les parts sont figés au moment de la validation.** On prend les présences et les coches de Ma fiche telles qu'elles sont à cet instant. Les changements faits ensuite ne valent que pour les dépenses validées après. Les comptes ne bougent donc jamais tout seuls après coup.
 - **Un seul mode par dépense.** Un ticket qui mélange des achats perso et des achats communs (des courses avec le sandwich de quelqu'un) se règle par un arrangement entre ploucs, en dehors de l'outil.
 - **Les revenus** (consignes, restes revendus…) ne sont pas gérés.
-- **La vie d'une dépense s'arrête à « Validée ».** Les remboursements se suivent dans Mes comptes, sous forme de soldes. Un état « remboursée » n'aurait pas de sens en mode minimum de virements.
+- **La vie d'une dépense s'arrête à « Validée »**, sauf si le staff la supprime. Les remboursements se suivent dans Mes comptes, sous forme de soldes. Un état « remboursée » n'aurait pas de sens en mode minimum de virements.
   - En mode remboursement direct seulement, la dépense peut afficher « remboursée partiellement » ou « remboursée ».
 
 ```
-Brouillon ──envoyer──> En attente ──staff valide──> Validée
+Brouillon ──envoyer──> En attente ──staff valide──> Validée ──staff supprime──> (plus rien)
     ^                     │
     └──staff refuse───────┘   (avec un commentaire)
 ```
@@ -134,6 +135,7 @@ Brouillon ──envoyer──> En attente ──staff valide──> Validée
 - **Le staff**, quand une dépense est envoyée. La notification ouvre [Validation des dépenses](../staff/validation-depenses.md).
 - **L'auteur**, quand sa dépense est validée ou refusée.
 - **Les personnes concernées**, quand une dépense est validée : « Ton solde a changé : tu dois maintenant X € ». La notification ouvre Mes comptes.
+- **Le payeur et tous ceux qui avaient une part**, quand une dépense validée est supprimée, avec leur nouveau solde. Cette notification est toujours reçue.
 - **L'auteur**, à chaque remboursement reçu, avec le montant restant à recevoir. Cette notification est envoyée par Mes comptes.
 
 ## Cas limites
@@ -148,7 +150,9 @@ L'envoi est refusé si :
 - L'auteur ne peut plus modifier une dépense En attente ou Validée.
 - L'auteur ne peut pas retirer une dépense En attente : seul un refus du staff la remet en brouillon.
 - Un staff ne peut pas valider sa propre dépense, sauf s'il est le seul staff.
-- **Une dépense validée ne se modifie plus.** Si le staff a validé une erreur, elle reste. En dernier recours, le staff peut effacer la part d'une personne depuis [Suivi des dépenses](../staff/suivi-depenses.md) : la dépense reste validée, et c'est le payeur qui absorbe cette part.
+- **Une dépense validée ne se modifie plus.** Si le staff a validé une erreur, il a deux recours :
+  - effacer la part d'une seule personne, depuis [Suivi des dépenses](../staff/suivi-depenses.md) : la dépense reste validée, et c'est le payeur qui absorbe cette part ;
+  - supprimer toute la dépense, depuis [Validation des dépenses](../staff/validation-depenses.md), jusqu'à la clôture des comptes.
 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->

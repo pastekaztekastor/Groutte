@@ -189,7 +189,7 @@ async function sauver(id, f, action) {
   const envoi = action !== "brouillon";
   const montant = lireEuros(f.montant);
   if (montant === null && (envoi || f.montant)) return notifier("Indique un montant valable, par exemple 12,50.");
-  if (action === "valider" && !confirm(`Valider « ${f.motif} » (${euros(montant)}) ? C'est définitif.`)) return;
+  if (action === "valider" && !confirm(`Valider « ${f.motif} » (${euros(montant)}) ? Elle ne se modifiera plus.`)) return;
   let ticket = f.ticket;
   if (f.fichier) {
     notifier("Envoi de la photo...", true);

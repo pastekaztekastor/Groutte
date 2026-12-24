@@ -134,6 +134,7 @@ Mes comptes
   - **24 h plus tard**, toujours sans réponse, le remboursement est **confirmé d'office**.
 - **Une grâce** est enregistrée comme un remboursement confirmé tout de suite, mais sans argent qui circule. La dette disparaît, et c'est celui qui fait grâce qui absorbe le montant.
 - **Une dette effacée par le staff** ([Suivi des dépenses](../staff/suivi-depenses.md)) est enregistrée comme une grâce faite au nom du créancier. **Une dette manuelle** compte comme une dépense validée.
+- **Une dépense validée supprimée par le staff** disparaît de l'historique, avec les grâces et les dettes effacées qui portaient sur elle. Les remboursements confirmés restent : le payeur doit les rendre (voir [Validation des dépenses](../staff/validation-depenses.md)).
 
 ## Notifications
 <!-- Qui reçoit quoi, et quand. -->
