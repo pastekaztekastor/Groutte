@@ -45,11 +45,13 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | Fichier | Rôle |
 | --- | --- |
 | `serveur/projet.py` | Le point d'entrée : importe les modules de Groutte (le socle l'importe). |
+| `serveur/lieu.py` | En ligne ou à la salle (`GROUTTE_LIEU=local` dans l'environnement du serveur) : la date des données chargées, les notifications coupées. Sans la variable, rien ne change. |
 | `serveur/branchements.py` | **Tout ce que Groutte branche sur le socle** : ce que chaque compte voit en plus (séjour, budget, forum, tournois, LLM), les cartes des comptes (fiche, rôles automatiques), les filtres d'annonce, la protection des hébergeurs et des soldes à la désactivation, les vérifications (literie, rappels datés, inscription tardive), le détail d'un fil du forum. |
 | `static/js/regles-tournois.js` | « Comment ça se joue » : les règles de chaque tournoi, écrites d'après ses réglages. |
 | `serveur/nouveautes.py`, `static/js/nouveautes.js` | Quoi de neuf : « Tout effacer », et une notification lue dès que sa page est vue. |
 | `serveur/donnees.py` | Les chemins des fichiers de données de Groutte, et les flairs et réactions du forum. |
 | `serveur/fiche.py` | Ma fiche (champs de `/api/profil`, régimes, catégories, couchage) et Moyen de paiement (`/api/paiement`, IBAN vérifié...). |
+| `serveur/echange.py` | Staff > Site et salle : exporter la base dans un fichier et charger celle de l'autre serveur ; contrôles, sauvegardes, retour en arrière (`data/echange.json`, `data/import.json`, `data/echange/`). Fiche : `cdc/staff/echange-base.md`. |
 | `serveur/forum.py` | Communauté > Forum, repris de NextSession : posts, commentaires en arbre, votes, réactions, suivi des fils, modération (`data/forum.json`). |
 | `serveur/sejour.py` | Les dates du séjour (`config.json > sejour`) et le modèle de présence : créneaux, nuits, repas, heures des repas. |
 | `serveur/presence.py` | Gîte > Présence : arrivée et départ de chacun (`data/presences.json`). Prévient les hébergeurs, les créanciers d'un retardataire, le staff si la capacité est dépassée. |
@@ -66,6 +68,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/suivi.py` | Staff > Suivi des dépenses : toutes les dettes, dette effacée, dette manuelle (`data/dettes-manuelles.json`). |
 | `serveur/llm.py` | Staff > Réglages LLM et la lecture des tickets : clés dans `secrets/llm.json`, appels à Claude, ChatGPT ou Mistral. |
 | `serveur/taches.py` | Les rappels datés, vérifiés au chargement de l'état au plus toutes les 5 minutes (`data/taches.json`). |
+| `serveur/repartition.py`, `static/js/passerelle.js` | Staff > Site et salle : ce qui se modifie sur le site ou sur le serveur local de la salle (`reglages/partage.json`, `data/partage.json`), le refus de l'autre côté, et la réunion de deux bases. Une nouvelle action s'y range dans `ACTIONS`, un nouveau fichier de `data/` dans `FICHIERS_DE`. |
 | `serveur/tournois.py` | Tournois > Inscription : les tournois (`reglages/tournois.json`), les inscriptions et le rôle automatique de chaque tournoi. |
 | `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), résultats par jeu (Multijeux), classements (`data/tournois.json`). |
 | `serveur/euros.py` | Montants en centimes : écriture en euros, lecture d'un montant reçu. |
@@ -83,6 +86,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/validation.js`, `suivi.js` | Le budget côté staff. |
 | `static/js/faq.js`, `static/faq.json` | Comment ça marche : le texte de la FAQ du budget (modifié par le webmaster). |
 | `static/js/gite-salle.js`, `reglages-compta.js`, `reglages-llm.js` | Staff > Gîte et salle, Réglages compta, Réglages LLM. |
+| `static/js/lieu.js` | À la salle : la date des données, et l'explication là où il faut internet. |
 | `static/js/accueil.js`, `aide.js`, `bienvenue.js` | L'accueil en widgets, Réglages et aide, le guide de la première connexion. |
 | `static/js/tournois.js` | Tournois : la liste et la page d'un tournoi. |
 | `static/js/direct.js` | Les onglets d'un tournoi en cours : matchs, classement, graphiques, rondes. |
@@ -125,6 +129,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 
 ## 5. Pièges propres à Groutte
 
+- **Un changement de format des données** que l'ancien code ne sait plus lire : augmenter `FORMAT` dans `echange.py`, sinon le site et la salle s'échangent une base illisible. Un nouveau fichier de `data/` se range dans `repartition.py`.
 - **`nom` dans une action** est toujours le compte qui agit : le nom d'une catégorie s'envoie donc sous `libelle`, une autre personne sous `qui`.
 - **Un champ ajouté aux comptes** (`inscription_acceptee`) se lit avec `.get()` : les comptes du socle ne l'ont pas tous.
 - **Une adresse supprimée** (`#comptes`, `#lits`...) reste dans `ANCIENNES` (`rubriques.js`) : des notifications déjà reçues y mènent.

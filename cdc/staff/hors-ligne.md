@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Checklist d'avancement](../staff/checklist.md) · [Menu](../README.md#les-pages)
+[Précédent : Exporter et charger la base](../staff/echange-base.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Staff > Hors ligne

@@ -1,4 +1,4 @@
-import { app, estStaff, nombreNouveautes, notifier } from "./commun.js";
+import { app, el, estStaff, nombreNouveautes, notifier } from "./commun.js";
 import { vueFiche, titreFiche } from "./fiche.js";
 import { vueRembourser } from "./rembourser.js";
 import { vueNotifications, vueAppli, vueReglages } from "./reglages.js";
@@ -22,7 +22,9 @@ import { vueValidation, vueValidationDepense, titreValidation, resumeValidation,
 import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
+import { mentionPartage, resumePasserelle, vuePasserelle } from "./passerelle.js";
 import { vueAccueil } from "./accueil.js";
+import { aLaSalle, resumeSalle, sansInternet } from "./lieu.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueTournoi, vueRonde, vueJeu, titreTournoi, titreRonde, titreJeu, retourRonde, retourJeu, detailTournoi, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
@@ -66,7 +68,7 @@ const FAMILLES = {
 /* Les pages du staff : la rubrique dont elles s'occupent, en plus sombre. Annonces n'en a pas : la couleur du staff. */
 const FAMILLES_STAFF = {
   "argent-staff": "reglages-compta reglages-llm validation suivi", "sejour-staff": "gite-salle",
-  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces",
+  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces passerelle",
 };
 function famille() {
   const ici = location.hash.slice(1).split("/")[0];   // l'adresse, pas la rubrique dessinée : sur ordinateur, la liste se dessine aussi
@@ -79,12 +81,22 @@ export function ecran(rubrique, argument) {
   const e = choisirEcran(rubrique, argument);
   document.body.dataset.famille = e.sansPanneau ? "" : famille();
   if (!e.sansPanneau) lireCellesDe(adresseActuelle(`${rubrique}/${argument}`), adresseActuelle);
+  const mention = !e.sansPanneau && mentionPartage(famille());
+  if (mention) {
+    const vue = e.vue;
+    e.vue = () => [mention, vue()];
+  }
   const n = nonLus();
   if (n && !e.outil && !e.sansPanneau && rubrique !== "pings") {
     e.outil = ["fa-cloche", `Quoi de neuf : ${n} à lire`, () => { location.hash = "#pings"; }];
   }
   return e;
 }
+
+const vueSansNotifications = () => [
+  sansInternet("Pas de notifications à la salle : il n'y a pas internet. Rien n'est perdu, tout arrive dans Quoi de neuf."),
+  el("a", { class: "btn large", href: "#pings" }, "Quoi de neuf"),
+];
 
 function choisirEcran(rubrique, argument) {
   // Première connexion : le guide remplace tout le site tant qu'il n'est pas fini ou passé (bienvenue.js).
@@ -119,7 +131,7 @@ function choisirEcran(rubrique, argument) {
   if (rubrique === "reglages") {
     return argument === "apparence" ? { titre: "Apparence et code", retour: ["#reglages", "Réglages"], vue: vueReglages } : { titre: "Réglages et aide", vue: vueAide };
   }
-  if (rubrique === "notifications") return { titre: "Notifications", retour: ["#reglages", "Réglages"], vue: vueNotifications };
+  if (rubrique === "notifications") return { titre: "Notifications", retour: ["#reglages", "Réglages"], vue: aLaSalle() ? vueSansNotifications : vueNotifications };
   if (rubrique === "appli") return { titre: "Installer l'appli", retour: ["#reglages", "Réglages"], vue: vueAppli };
 
   // Communauté
@@ -171,6 +183,7 @@ function choisirEcran(rubrique, argument) {
   if (estStaff()) {
     if (rubrique === "staff") return ecranComptes();
     if (rubrique === "annonces") return ecranAnnonces();
+    if (rubrique === "passerelle") return { titre: "Site et salle", vue: vuePasserelle };
     if (rubrique === "suivi") return { titre: "Suivi des dépenses", vue: vueSuivi };
     if (rubrique === "reglages-llm") return { titre: "Réglages LLM", vue: vueReglagesLlm };
     if (rubrique === "gite-salle") {
@@ -195,7 +208,7 @@ export function groupesPanneau() {
   const tardifs = app.etat.gite.tardifs?.length || 0;
   return [
     { entrees: [
-      { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: "Quoi de neuf, à faire", nouveau: nonLus() },
+      { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: resumeSalle() || "Quoi de neuf, à faire", nouveau: nonLus() },
       { lien: "#argent", icone: "fa-comptes", titre: "Argent", resume: resumeArgent(), nouveau: aConfirmerArgent() },
       { lien: "#sejour", icone: "fa-presence", titre: "Mon séjour", resume: resumeSejour() },
       { lien: "#repas", icone: "fa-repas", titre: "Repas", resume: resumeRepas(), nouveau: nombreNouveautes("menu") },
@@ -212,6 +225,7 @@ export function groupesPanneau() {
       estStaff() && { lien: "#validation", icone: "fa-valider", titre: "Validation des dépenses", resume: resumeValidation(), nouveau: aValider },
       estStaff() && { lien: "#suivi", icone: "fa-suivi", titre: "Suivi des dépenses", resume: resumeSuivi() },
       estStaff() && { lien: "#annonces", icone: "fa-annonces", titre: "Annonces", resume: resumeAnnonces() },
+      estStaff() && { lien: "#passerelle", icone: "fa-hors-ligne", titre: "Site et salle", resume: resumePasserelle() },
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];

@@ -294,6 +294,9 @@ main:has(.filtre-flairs, .colonne-vote, select[aria-label="Flair"]) { --largeur-
 
 /* --- Accueil : les widgets (accueil.js) ---------------------------------------------------------------------- */
 /* Trois tuiles par ligne au plus : à cinq, la dernière reste seule et les textes sont coupés. */
+/* À la salle (lieu.js) : une ligne discrète au-dessus des blocs. */
+.ligne-salle { margin: 0 0 var(--e3); color: var(--texte-doux); font-size: var(--t-petit); text-align: center; }
+.ligne-salle strong { font-weight: 600; }
 .widgets { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(160px, 30%), 1fr)); gap: var(--e3); margin-top: var(--e2); }
 .widget { display: flex; flex-direction: column; gap: var(--e1); min-width: 0; padding: var(--e3) var(--e4); border-radius: var(--r-carte);
   background: var(--surface); color: var(--texte); text-decoration: none; }

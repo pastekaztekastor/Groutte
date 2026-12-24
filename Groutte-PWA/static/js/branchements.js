@@ -1,6 +1,7 @@
 import { app, el, icone, ouvrirModale, afficher, jourCourt } from "./commun.js";
 import { extensions } from "./extensions.js";
 import { euros, enSaisie, lireEuros } from "./paiement.js";
+import { aLaSalle, sansInternet } from "./lieu.js";
 import { CRENEAUX, LIBELLES, presentsA } from "./sejour.js";
 
 /* Tout ce que Groutte règle dans la page commune (socle/static/js/extensions.js), au même endroit : liens vers les
@@ -44,8 +45,13 @@ Object.assign(extensions.staff.phrases, {
   "llm-cle": l => `a posé une clé ${l.detail}`,
   "llm-test": l => `a testé la clé ${l.detail}`,
   "llm-actif": l => `a choisi ${l.detail} pour lire les tickets`,
+  "partage-demarre": () => "a démarré le partage avec la salle",
+  "partage-arrete": () => "a arrêté le partage avec la salle",
   "llm-retirer": l => `a retiré la clé ${l.detail}`,
   "menu-modifie": l => `a modifié le menu de ${l.qui} (${l.detail})`,
+  "echange-export": () => "a exporté la base",
+  "echange-charge": l => `a chargé une base (${l.detail})`,
+  "echange-retour": l => `a remis les données d'une sauvegarde (${l.detail})`,
   "menu-supprime": l => `a supprimé le menu de ${l.qui} (${l.detail})`,
 });
 
@@ -129,7 +135,9 @@ Object.assign(extensions.annonces.calculs, {
    Le Discord de gestion, puis les hébergeurs et le staff. Tous les boutons qui devaient ouvrir un message privé
    (demander un arrangement...) mènent ici. */
 
-extensions.contact.entete = () => el("section", { class: "carte" },
+extensions.contact.entete = () => aLaSalle()
+  ? sansInternet("Pas d'internet à la salle, donc pas de Discord : va voir le staff, ou appelle si ça capte.")
+  : el("section", { class: "carte" },
   el("p", {}, "En attendant les messages privés dans l'appli, passe par Discord ou appelle."),
   app.etat.discord_gestion && el("a", { class: "btn principal large", href: app.etat.discord_gestion, target: "_blank", rel: "noopener" },
     icone("fa-discord"), "Ouvrir le Discord"));
@@ -140,4 +148,7 @@ extensions.contact.groupes = actifs => {
   return [{ titre: "Hébergeurs", personnes: actifs.filter(c => lieux(c.nom)).map(c => [c, lieux(c.nom)]) },
     { titre: "Les clés du gîte", personnes: cles.map(c => [c, ""]) }];
 };
-extensions.contact.aide = "Une notification à tous les staffs, pour une urgence ou un « appelle-moi ». Pas de réponse dans l'appli : le staff te rappelle, ou répond sur Discord.";
+/* Relu à chaque dessin : au chargement du module, l'état (donc le lieu) n'est pas encore là. */
+Object.defineProperty(extensions.contact, "aide", { get: () => aLaSalle()
+  ? "Sans internet, le staff ne le verra qu'en ouvrant l'appli. Pour une urgence, va le voir."
+  : "Une notification à tous les staffs, pour une urgence ou un « appelle-moi ». Pas de réponse dans l'appli : le staff te rappelle, ou répond sur Discord." });

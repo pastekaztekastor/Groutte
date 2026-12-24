@@ -36,6 +36,7 @@ from datetime import date
 
 import comptes_donnees as cd
 import depenses
+import lieu
 import medias
 import reglages_compta
 from notifications import notifier
@@ -60,6 +61,7 @@ SANS_EFFORT = ("claude-3", "claude-haiku-4-5", "claude-sonnet-4-5")   # ces mod�
 TAILLE_MAX_IMAGE = 3_500_000    # au-delà, on envoie l'aperçu léger (1280 px)
 ECHEC_LECTURE = "la lecture a échoué ({raison}) : réessaie, ou saisis la dépense à la main"
 INDISPONIBLE = "la lecture des tickets n'est pas disponible pour le moment : saisis la dépense à la main"
+HORS_LIGNE = f"{lieu.PAS_INTERNET} : la lecture des tickets marche seulement sur le site en ligne"
 
 
 class EchecFournisseur(Exception):
@@ -108,7 +110,9 @@ def teste(secrets, fournisseur):
 
 
 def actif(reglages=None, secrets=None):
-    """Le fournisseur qui lit les tickets, ou "" : l'option n'apparaît pas dans Dépenses."""
+    """Le fournisseur qui lit les tickets, ou "" : l'option n'apparaît pas dans Dépenses. À la salle, jamais : pas d'internet."""
+    if lieu.LOCAL:
+        return ""
     reglages = reglages or lire_reglages()
     secrets = secrets if secrets is not None else lire_secrets()
     return reglages["actif"] if reglages["actif"] in FOURNISSEURS and teste(secrets, reglages["actif"]) else ""
@@ -333,6 +337,12 @@ def essai(config, fournisseur, cle):
         return False
 
 
+def exiger_internet():
+    """Refuse tout de suite, au lieu d'attendre une réponse qui ne viendra pas."""
+    if lieu.LOCAL:
+        raise Refus(HORS_LIGNE)
+
+
 def noter(d, action, detail):
     import staff   # import ici : staff importe gite_salle, qui importe compta, qui importe depenses
     staff.noter(d, action, detail=detail)
@@ -342,6 +352,7 @@ def noter(d, action, detail):
 def poser_cle(d):
     """Poser (ou remplacer) une clé : elle est testée tout de suite, et n'est enregistrée que si le test passe."""
     d.exiger_staff()
+    exiger_internet()
     f = fournisseur_valide(d)
     cle = d.corps.get("cle")
     if not isinstance(cle, str) or not re.fullmatch(r"\S{10,300}", cle.strip()):
@@ -364,6 +375,7 @@ def poser_cle(d):
 def tester(d):
     """Un appel au fournisseur avec le faux ticket : la clé marche-t-elle, et la lecture d'image ?"""
     d.exiger_staff()
+    exiger_internet()
     f = fournisseur_valide(d)
     cle = lire_secrets().get(f, {}).get("cle")
     if not cle:
@@ -428,6 +440,7 @@ def lire_ticket(d):
     """Préremplir une dépense avec la photo de son ticket (`ticket`). Sans `id`, un brouillon est créé avec la photo.
     Renvoie {"depense", "lecture"} ou {"depense", "lecture_erreur"}."""
     reglages_compta.exiger_depenses_visibles(d)
+    exiger_internet()
     with verrou():
         secrets, reglages = lire_secrets(), lire_reglages()
         f = actif(reglages, secrets)
