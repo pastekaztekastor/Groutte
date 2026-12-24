@@ -189,10 +189,10 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .filtre-flairs .flair { min-height: 34px; padding: 0 var(--e4); font-size: var(--t-second); font-weight: 500; background: var(--surface-2); color: var(--texte); }
 .filtre-flairs .flair.actif { background: var(--texte); color: var(--fond); }
 .filtre-flairs .flair.tous { --flair: var(--texte); }
-/* Repliés, les filtres tiennent sur une ligne ; dépliés, les flairs passent à la ligne (rien ne se cache sur le côté). */
-.filtres-forum { margin-bottom: var(--e3); }
-.filtres-forum > summary .petit { margin-left: auto; }
-.filtres-forum .filtre-flairs { flex-wrap: wrap; margin: var(--e3) 0; padding: 0; }
+.filtre-flairs > * { flex: none; }
+.filtre-flairs .flair.tri { width: auto; border: none; box-shadow: none; }
+/* À la souris, on ne fait pas glisser la ligne du doigt : la barre de défilement se montre. */
+@media (hover: hover) and (pointer: fine) { .filtre-flairs { scrollbar-width: thin; padding-bottom: var(--e2); } }
 /* Réactions (texte, pas emoji). */
 .reactions { display: flex; flex-wrap: wrap; gap: var(--e1); margin: var(--e2) 0 0; }
 .reaction {

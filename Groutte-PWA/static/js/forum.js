@@ -15,7 +15,6 @@ const ouvert = { id: null, donnees: null, introuvable: false, erreur: false };
 let typeNouveau = "texte";         // texte | lien
 let filtreFlair = "";              // "" : tous les flairs
 let triCommentaires = "meilleurs"; // meilleurs | nouveaux
-let filtresOuverts = false;        // « Filtrer et trier » déplié (la page se redessine)
 let triPosts = lireLocal("tri-posts") || "date";   // date | reponses | votes, mémorisé sur l'appareil
 let edition = null;                // "post" ou id du commentaire en cours de modification
 const replies = new Set();         // commentaires repliés
@@ -123,23 +122,21 @@ function cartePost(s) {
 const TRIS = [["date", "Date"], ["reponses", "Réponses"], ["votes", "Votes"]];
 const CLES_TRI = { date: () => 0, reponses: s => s.nb, votes: s => s.score };
 
-/* Le filtre par flair et le tri, repliés : la page s'ouvre sur les posts. Le titre dit ce qui est appliqué. */
+/* Le tri puis les flairs, sur une seule ligne qu'on fait défiler de côté. La page se redessine à chaque choix : on remet
+   la ligne où elle était, sinon le flair choisi au bout sortirait de l'écran. */
 function filtresPosts() {
-  const tri = TRIS.find(([v]) => v === triPosts) || TRIS[0];
-  const bloc = el("details", { class: "groupe-filtres filtres-forum", open: filtresOuverts },
-    el("summary", {}, "Filtrer et trier", el("span", { class: "doux petit" }, [filtreFlair, tri[1]].filter(Boolean).join(" · "))),
-    app.etat.flairs.length > 0 && el("div", { class: "filtre-flairs" },
-      el("button", { type: "button", class: "flair tous" + (filtreFlair ? "" : " actif"), onclick: () => { filtreFlair = ""; afficher(); } }, "Tous"),
-      app.etat.flairs.map(f => colorerFlair(el("button", {
-        type: "button", class: "flair" + (filtreFlair === f.nom ? " actif" : ""),
-        onclick: () => { filtreFlair = filtreFlair === f.nom ? "" : f.nom; afficher(); },
-      }, f.nom), f.nom))),
-    segments(TRIS, tri[0], v => {
-      triPosts = v;
-      ecrireLocal("tri-posts", v);
-    }));
-  bloc.addEventListener("toggle", () => { filtresOuverts = bloc.open; });
-  return bloc;
+  const tri = el("select", { class: "flair tri", "aria-label": "Trier les posts" },
+    TRIS.map(([v, libelle]) => el("option", { value: v, selected: v === triPosts }, "Tri : " + libelle)));
+  tri.onchange = () => { triPosts = tri.value; ecrireLocal("tri-posts", triPosts); afficher(); };
+  const ligne = el("div", { class: "filtre-flairs" }, tri,
+    app.etat.flairs.length > 0 && el("button", { type: "button", class: "flair tous" + (filtreFlair ? "" : " actif"), onclick: () => { filtreFlair = ""; afficher(); } }, "Tous"),
+    app.etat.flairs.map(f => colorerFlair(el("button", {
+      type: "button", class: "flair" + (filtreFlair === f.nom ? " actif" : ""),
+      onclick: () => { filtreFlair = filtreFlair === f.nom ? "" : f.nom; afficher(); },
+    }, f.nom), f.nom)));
+  const position = document.querySelector(".filtre-flairs")?.scrollLeft || 0;   // l'ancienne ligne, encore affichée
+  requestAnimationFrame(() => { ligne.scrollLeft = position; });
+  return ligne;
 }
 
 function vueListe() {

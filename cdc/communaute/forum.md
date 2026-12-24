@@ -30,7 +30,7 @@
 **Comme dans NextSession** (façon Reddit) :
 - **La liste des posts** :
   - les posts épinglés en haut ;
-  - un filtre par flair, replié avec le tri sous « Filtrer et trier » ;
+  - un filtre par flair, à la suite du tri, sur une seule ligne qu'on fait défiler de côté ;
   - un tri par Date (le plus récemment actif), Réponses ou Votes, mémorisé sur l'appareil ;
   - le nom de l'auteur à côté de sa photo, ici comme dans les commentaires ;
   - une pastille « N nouveaux » sur chaque post.
