@@ -68,6 +68,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/suivi.py` | Staff > Suivi des dépenses : toutes les dettes, dette effacée, dette manuelle (`data/dettes-manuelles.json`). |
 | `serveur/llm.py` | Staff > Réglages LLM et la lecture des tickets : clés dans `secrets/llm.json`, appels à Claude, ChatGPT ou Mistral. |
 | `serveur/taches.py` | Les rappels datés, vérifiés au chargement de l'état au plus toutes les 5 minutes (`data/taches.json`). |
+| `serveur/repartition.py`, `static/js/passerelle.js` | Staff > Site et salle : ce qui se modifie sur le site ou sur le serveur local de la salle (`reglages/partage.json`, `data/partage.json`), le refus de l'autre côté, et la réunion de deux bases. Une nouvelle action s'y range dans `ACTIONS`, un nouveau fichier de `data/` dans `FICHIERS_DE`. |
 | `serveur/tournois.py` | Tournois > Inscription : les tournois (`reglages/tournois.json`), les inscriptions et le rôle automatique de chaque tournoi. |
 | `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), résultats par jeu (Multijeux), classements (`data/tournois.json`). |
 | `serveur/euros.py` | Montants en centimes : écriture en euros, lecture d'un montant reçu. |

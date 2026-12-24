@@ -22,6 +22,7 @@ import { vueValidation, vueValidationDepense, titreValidation, resumeValidation,
 import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
+import { mentionPartage, resumePasserelle, vuePasserelle } from "./passerelle.js";
 import { vueAccueil } from "./accueil.js";
 import { aLaSalle, resumeSalle, sansInternet } from "./lieu.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
@@ -67,7 +68,7 @@ const FAMILLES = {
 /* Les pages du staff : la rubrique dont elles s'occupent, en plus sombre. Annonces n'en a pas : la couleur du staff. */
 const FAMILLES_STAFF = {
   "argent-staff": "reglages-compta reglages-llm validation suivi", "sejour-staff": "gite-salle",
-  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces",
+  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces passerelle",
 };
 function famille() {
   const ici = location.hash.slice(1).split("/")[0];   // l'adresse, pas la rubrique dessinée : sur ordinateur, la liste se dessine aussi
@@ -80,6 +81,11 @@ export function ecran(rubrique, argument) {
   const e = choisirEcran(rubrique, argument);
   document.body.dataset.famille = e.sansPanneau ? "" : famille();
   if (!e.sansPanneau) lireCellesDe(adresseActuelle(`${rubrique}/${argument}`), adresseActuelle);
+  const mention = !e.sansPanneau && mentionPartage(famille());
+  if (mention) {
+    const vue = e.vue;
+    e.vue = () => [mention, vue()];
+  }
   const n = nonLus();
   if (n && !e.outil && !e.sansPanneau && rubrique !== "pings") {
     e.outil = ["fa-cloche", `Quoi de neuf : ${n} à lire`, () => { location.hash = "#pings"; }];
@@ -177,6 +183,7 @@ function choisirEcran(rubrique, argument) {
   if (estStaff()) {
     if (rubrique === "staff") return ecranComptes();
     if (rubrique === "annonces") return ecranAnnonces();
+    if (rubrique === "passerelle") return { titre: "Site et salle", vue: vuePasserelle };
     if (rubrique === "suivi") return { titre: "Suivi des dépenses", vue: vueSuivi };
     if (rubrique === "reglages-llm") return { titre: "Réglages LLM", vue: vueReglagesLlm };
     if (rubrique === "gite-salle") {
@@ -218,6 +225,7 @@ export function groupesPanneau() {
       estStaff() && { lien: "#validation", icone: "fa-valider", titre: "Validation des dépenses", resume: resumeValidation(), nouveau: aValider },
       estStaff() && { lien: "#suivi", icone: "fa-suivi", titre: "Suivi des dépenses", resume: resumeSuivi() },
       estStaff() && { lien: "#annonces", icone: "fa-annonces", titre: "Annonces", resume: resumeAnnonces() },
+      estStaff() && { lien: "#passerelle", icone: "fa-hors-ligne", titre: "Site et salle", resume: resumePasserelle() },
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];
