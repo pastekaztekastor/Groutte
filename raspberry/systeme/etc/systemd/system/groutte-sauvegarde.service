@@ -1,0 +1,8 @@
+[Unit]
+Description=Groutte : copie des données sur la carte
+
+[Service]
+Type=oneshot
+User=appli
+Group=appli
+ExecStart=/usr/local/sbin/groutte-donnees sauvegarder

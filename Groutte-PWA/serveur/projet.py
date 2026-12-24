@@ -13,6 +13,7 @@ import echange  # noqa: F401  (routes /api/echange/... : exporter et charger la 
 import fiche  # noqa: F401  (route /api/paiement, champs de /api/profil)
 import forum  # noqa: F401  (routes /api/forum/...)
 import gite_salle  # noqa: F401  (routes /api/gite/...)
+import horloge  # noqa: F401  (route /api/horloge, serveur local seulement)
 import lieu  # noqa: F401  (en ligne ou serveur local de la salle, date des données)
 import lits  # noqa: F401  (routes /api/lits/...)
 import llm  # noqa: F401  (routes /api/llm/..., /api/depenses/lire)

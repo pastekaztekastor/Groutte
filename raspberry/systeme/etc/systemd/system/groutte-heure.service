@@ -1,0 +1,6 @@
+[Unit]
+Description=Groutte : avance l'horloge d'après le téléphone d'un staff
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/groutte-heure

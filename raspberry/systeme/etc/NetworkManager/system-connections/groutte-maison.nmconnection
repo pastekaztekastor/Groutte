@@ -1,0 +1,15 @@
+# Le câble réseau, premier essai : une box qui distribue des adresses (à la maison). La Raspberry s'y connecte comme un
+# ordinateur : internet, l'heure exacte, SSH. Elle n'y sert jamais d'adresses.
+[connection]
+id=groutte-maison
+uuid=5b1f6b52-0c0c-4d0e-9d55-28120000000a
+type=ethernet
+autoconnect-priority=10
+autoconnect-retries=1
+
+[ipv4]
+method=auto
+dhcp-timeout=120
+
+[ipv6]
+method=auto
