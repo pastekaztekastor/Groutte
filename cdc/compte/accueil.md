@@ -45,6 +45,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 - 2026-12-24 : demandé par Mathurin : chaque entrée du menu a sa couleur, reprise sur l'icône des blocs qui y mènent et en trait en haut de ses pages. Tout ce qui est au staff a la même. L'accueil et le forum n'ont pas de trait, et les boutons gardent le thème choisi. Couleurs et règles : `static/projet.css`, « Une couleur par rubrique ».
 - 2026-12-24 : demandé par Mathurin : le staff n'est plus en haut. Son groupe passe en dernier dans le menu, sur ordinateur aussi, et sa carte en dernier sur l'Accueil.
 - 2026-12-24 : demandé par Mathurin : des couleurs plus vives. Des teintes franches et saturées, le rouge pour le staff. Les pastilles de fond, essayées, sont refusées : l'icône reste seule, sans fond.
+- 2026-12-24 : demandé par Mathurin : une page du staff prend la couleur de la rubrique dont elle s'occupe, assombrie. Violet d'Argent pour Réglages compta, Réglages LLM, Validation et Suivi des dépenses ; bleu de Tournois pour les tournois ; vert de Mon séjour pour Gîte et salle ; rose des Ploucs pour Comptes. Annonces et le bloc Staff de l'accueil restent en rouge.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Inscription et connexion](../compte/inscription.md)

@@ -63,11 +63,15 @@ const FAMILLES = {
   argent: "argent payer depenses", sejour: "sejour", repas: "repas menu menu-modifier", tournois: "tournois tournoi-regles tournoi-jeu tournoi tournoi-ronde",
   ploucs: "carnet contact", reglages: "reglages faq notifications appli",
 };
-const PAGES_STAFF = "staff annonces suivi reglages-llm gite-salle reglages-compta validation tournoi tournoi-ronde".split(" ");
+/* Les pages du staff : la rubrique dont elles s'occupent, en plus sombre. Annonces n'en a pas : la couleur du staff. */
+const FAMILLES_STAFF = {
+  "argent-staff": "reglages-compta reglages-llm validation suivi", "sejour-staff": "gite-salle",
+  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces",
+};
 function famille() {
   const ici = location.hash.slice(1).split("/")[0];   // l'adresse, pas la rubrique dessinée : sur ordinateur, la liste se dessine aussi
-  if (estStaff() && PAGES_STAFF.includes(ici)) return "staff";
-  return Object.keys(FAMILLES).find(f => FAMILLES[f].split(" ").includes(ici)) || "";
+  const chercher = familles => Object.keys(familles).find(f => familles[f].split(" ").includes(ici));
+  return (estStaff() && chercher(FAMILLES_STAFF)) || chercher(FAMILLES) || "";
 }
 
 /* L'écran demandé, avec la cloche en haut tant qu'il y a du nouveau (sauf dans le guide et sur la page qu'elle ouvre). */

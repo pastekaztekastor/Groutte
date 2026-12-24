@@ -494,19 +494,22 @@ a.widget:active { background: var(--surface-2); }
 .ligne:has(> :is(.btn, .badge)) > .ligne-texte, .rangee-dette > .ligne-texte { flex: 1 1 auto; min-width: 0; }
 .ligne > .badge { flex: none; }
 
-/* --- Une couleur par rubrique, et une pour tout le staff ----------------------------------------------------------
+/* --- Une couleur par rubrique, assombrie pour le staff -------------------------------------------------------------
    Sur l'icône du menu, l'icône des blocs qui y mènent, et un trait en haut de la page. Les boutons gardent le thème que
    chacun a choisi. L'icône et le nom restent toujours à côté : la couleur n'est jamais le seul repère.
    Des couleurs franches et saturées, à la demande de Mathurin, sur des icônes sans fond : argent violet, séjour vert,
-   repas orange, tournois bleu, forum jaune, ploucs rose, staff rouge. Réglées à part en clair et en sombre pour que
+   repas orange, tournois bleu, forum jaune, ploucs rose. Une page du staff prend la couleur de la rubrique dont elle
+   s'occupe, en plus sombre ; sans rubrique (Annonces), elle est rouge. Réglées à part en clair et en sombre pour que
    l'icône se voie sur son fond : le jaune surtout est foncé en clair. Jamais pour du texte. */
 :root {
   --r-accueil: #21201c; --r-argent: #7a00ff; --r-sejour: #009a3d; --r-repas: #ee6300; --r-tournois: #0066ff;
   --r-forum: #cc9600; --r-ploucs: #f000a8; --r-reglages: #82827c; --r-staff: #e8000d;
+  --r-argent-staff: #45008f; --r-sejour-staff: #005a24; --r-tournois-staff: #003588; --r-ploucs-staff: #8a0060;
 }
 :root.sombre {
   --r-accueil: #ffffff; --r-argent: #a052ff; --r-sejour: #00e05a; --r-repas: #ff8c00; --r-tournois: #1a94ff;
   --r-forum: #ffe500; --r-ploucs: #ff35c8; --r-reglages: #8f8d86; --r-staff: #ff2b2b;
+  --r-argent-staff: #7434c9; --r-sejour-staff: #0b8f40; --r-tournois-staff: #1763bd; --r-ploucs-staff: #b3178a;
 }
 [data-famille=argent], .entree[href="#argent"], .widget:is([href^="#argent"], [href^="#depenses"], [href^="#payer"]) { --tuile: var(--r-argent); }
 [data-famille=sejour], .entree[href="#sejour"], .widget[href^="#sejour"] { --tuile: var(--r-sejour); }
@@ -515,6 +518,10 @@ a.widget:active { background: var(--surface-2); }
 [data-famille=ploucs], .entree[href="#carnet"] { --tuile: var(--r-ploucs); }
 [data-famille=reglages], .entree[href="#reglages"] { --tuile: var(--r-reglages); }
 [data-famille=staff], .groupe-admin, .widget-staff { --tuile: var(--r-staff); }
+[data-famille=argent-staff], .entree:is([href="#reglages-compta"], [href="#reglages-llm"], [href="#validation"], [href="#suivi"]) { --tuile: var(--r-argent-staff); }
+[data-famille=sejour-staff], .entree[href="#gite-salle"] { --tuile: var(--r-sejour-staff); }
+[data-famille=tournois-staff], .entree[href^="#tournoi/"] { --tuile: var(--r-tournois-staff); }
+[data-famille=ploucs-staff], .entree[href="#staff"] { --tuile: var(--r-ploucs-staff); }
 .entree[href="#forum"] { --tuile: var(--r-forum); }
 .entree[href="#"] { --tuile: var(--r-accueil); }
 :root.sombre .tuile { color: var(--tuile, var(--g10)); }   /* déjà réglée pour le sombre : le socle l'éclaircirait encore */
