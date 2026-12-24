@@ -13,7 +13,8 @@ import { ecranRepas, resumeRepas } from "./repas.js";
 import { ecranTournois, resumeTournois } from "./tournois.js";
 import { depensesVisibles, vueDepenses, vueSaisie, vueDepense, titreDepense, nouvelleDepense } from "./depenses.js";
 import { vueMenuDetail, vueSaisieMenu, titreMenu } from "./menu.js";
-import { vuePings, nonLus } from "./pings.js";
+import { nonLus } from "./pings.js";
+import { lireCellesDe, vueNouveautes } from "./nouveautes.js";
 import { vueFaq } from "./faq.js";
 import { vueGiteSalle, vueSujet, titreSujet, resumeGiteSalle } from "./gite-salle.js";
 import { vueReglagesCompta, resumeReglagesCompta } from "./reglages-compta.js";
@@ -50,9 +51,17 @@ const ANCIENNES = { comptes: "argent", creances: "argent", "rembourser-a": "paye
    - vue         : la fonction qui renvoie le contenu (éléments, tableaux d'éléments, ou rien). */
 let etapeGuide = "";   // la dernière étape du guide affichée
 
+/* La page où mène un lien, sans « # » : un ancien lien compte pour la page qui l'a remplacé. */
+function adresseActuelle(lien) {
+  const [rubrique, argument = ""] = lien.replace(/^#/, "").split("/");
+  if (rubrique === "menu" && !argument) return "repas";
+  return ANCIENNES[rubrique] || [rubrique, argument].filter(Boolean).join("/");
+}
+
 /* L'écran demandé, avec la cloche en haut tant qu'il y a du nouveau (sauf dans le guide et sur la page qu'elle ouvre). */
 export function ecran(rubrique, argument) {
   const e = choisirEcran(rubrique, argument);
+  if (!e.sansPanneau) lireCellesDe(adresseActuelle(`${rubrique}/${argument}`), adresseActuelle);
   const n = nonLus();
   if (n && !e.outil && !e.sansPanneau && rubrique !== "pings") {
     e.outil = ["fa-cloche", `Quoi de neuf : ${n} à lire`, () => { location.hash = "#pings"; }];
@@ -106,7 +115,7 @@ function choisirEcran(rubrique, argument) {
     return { titre: "Forum", action: ["fa-ecrire", "Nouveau post", ouvrirCreation], vue: () => vueForum("") };
   }
   if (rubrique === "contact") return { titre: "Contacter le staff", retour: ["#carnet", "Les ploucs"], vue: vueContact };
-  if (rubrique === "pings") return { titre: "Quoi de neuf", retour: ["#", "Accueil"], vue: vuePings };
+  if (rubrique === "pings") return { titre: "Quoi de neuf", retour: ["#", "Accueil"], vue: vueNouveautes };
 
   // Argent
   if (rubrique === "argent") return ecranArgent(argument);

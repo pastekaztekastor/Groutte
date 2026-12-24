@@ -450,3 +450,6 @@ a.widget:active { background: var(--surface-2); }
 .croise td.points-2 { background: var(--c5); color: var(--texte); }
 .croise td.points-1 { background: var(--c3); color: var(--texte); }
 .croise .nom-jeu { padding: 0 var(--e1) var(--e1); font-weight: 400; color: var(--texte-doux); vertical-align: bottom; }
+
+/* Quoi de neuf : « Tout effacer » au-dessus de la liste. */
+.tout-effacer { margin-bottom: var(--e3); }

@@ -44,6 +44,8 @@ Pings reçus
 ## Actions
 <!-- Chaque bouton ou saisie, et ce qui se passe ensuite. -->
 - **Toucher une ligne** : elle passe en lu, et la bonne page s'ouvre.
+- **Voir la page dont parle une notification**, par n'importe quel chemin : elle passe en lue toute seule. Pas une annonce du staff, dont il faut lire le texte : elle attend « J'ai vu », ou qu'on la touche.
+- **Tout effacer**, en haut : vide la liste, avec une confirmation. On ne peut pas revenir en arrière.
 - **Tout marquer comme lu.**
 - **Activer les notifications** (bandeau ou fenêtre) : ouvre la page Notifications.
 
@@ -61,7 +63,7 @@ Pings reçus
 
 ## Règles et calculs
 <!-- Formules, répartitions, valeurs par défaut. -->
-- **Tout est gardé**, que la notification soit partie ou non (pas de notifications activées, catégorie coupée).
+- **Tout est gardé jusqu'à « Tout effacer »**, que la notification soit partie ou non (pas de notifications activées, catégorie coupée).
 - **La pastille** du menu Communauté compte les pings non lus.
 - **La fenêtre à l'ouverture** ne concerne que les annonces du staff et les relances : ce sont les seuls messages qu'une personne envoie exprès à une autre. Elle s'affiche pour tout le monde, notifications activées ou non : une notification balayée sans être lue y revient.
 
@@ -84,6 +86,7 @@ Pings reçus
 Les changements de cette fiche après sa première version, datés (documentation vivante).
 
 - 2026-12-24 : plus d'entrée dans le menu : une carte en haut de l'Accueil donne le nombre de nouvelles.
+- 2026-12-24 : demandé par Mathurin : une notification disparaît des nouvelles dès qu'on a vu sa page, et « Tout effacer ».
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Messages](../communaute/messages.md)
