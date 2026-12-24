@@ -219,6 +219,7 @@ function vueRelecture(f) {
   const majTotaux = () => totaux.replaceChildren(...totauxArticles(f).map(([id, m]) => el("div", { class: "ligne" },
     el("span", { class: "ligne-texte" }, nomCategorie(id)), el("span", { class: "ligne-valeur" }, euros(m)))));
   majTotaux();
+  const total = lireEuros(f.montant) || 0, somme = f.articles.reduce((t, a) => t + a.montant, 0), ecart = total - somme;
   const fermer = () => { f.relecture = false; afficher(); scrollTo(0, 0); };
   return [
     el("h2", {}, "Relis le ticket"),
@@ -229,6 +230,8 @@ function vueRelecture(f) {
       choixCategorie(a, `Catégorie de ${a.libelle || "l'article"}`, () => { f.articlesChanges = true; majTotaux(); })))),
     el("h2", {}, "Total par catégorie"),
     totaux,
+    ecart !== 0 && el("p", { class: "alerte-ligne" }, icone("info"),
+      `Les articles font ${euros(somme)}, pour un ticket de ${euros(total)} : un montant a été mal lu. Corrige-le à l'étape suivante, dans la répartition.`),
     el("div", { class: "actions" }, el("button", { class: "btn principal large", type: "button", onclick: () => {
       if (f.articlesChanges) {
         const parts = totauxArticles(f);
