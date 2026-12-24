@@ -2,7 +2,7 @@ import { app, el, icone, avatar, compte, envoyer, ouvrirModale, ouvrirFeuille, n
 import { euros, enSaisie, lireEuros, moyensPaiement, moyenRenseigne, MOYENS } from "./paiement.js";
 import { widget, chiffre, valeur, sous, etat, widgets } from "./tableau.js";
 import { hebergeurDe, maPart, methode, resumeHebergeur, vueHebergeur } from "./creances.js";
-import { depensesVisibles, mesDepenses, resumeDepenses } from "./depenses.js";
+import { depensesVisibles, depensesGardees, mesDepenses, resumeDepenses } from "./depenses.js";
 
 /* #argent : tout ce que je dois, une ligne par personne à payer, que ce soit pour le gîte, la salle ou des courses
    (argent.py les additionne). « Payer » est sur la première page ; le reste a chacun sa page courte :
@@ -102,7 +102,7 @@ export function vueArgent() {
         chiffre(euros(recevoir)),
         confirmer > 0 ? etat(`${confirmer} à confirmer`, "dois") : sous(recevoir ? pluriel(app.etat.compta.on_me_doit.length, "personne") : "Personne ne te doit rien"),
       ]),
-      (depensesVisibles() || mesDepenses().length > 0) && widget("#depenses", "fa-depenses", "Ce que j'ai payé", [
+      (depensesVisibles() || mesDepenses().length + depensesGardees().length > 0) && widget("#depenses", "fa-depenses", "Ce que j'ai payé", [
         chiffre(euros(mesDepenses().reduce((t, d) => t + d.montant, 0))), sous(resumeDepenses())]),
       widget("#argent/calcul", "fa-gite", "Gîte et salle", [chiffre(euros(maPart("gite") + maPart("salle"))), sous("Ma part, et le calcul")]),
       widget("#argent/historique", "fa-suivi", "Historique", [chiffre(app.etat.compta.historique.length, app.etat.compta.historique.length > 1 ? "lignes" : "ligne"), sous("Tout ce qui a compté")]),
