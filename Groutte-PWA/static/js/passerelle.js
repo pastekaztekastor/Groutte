@@ -1,4 +1,5 @@
 import { app, el, icone, envoyer, ouvrirModale, notifier, dateCourte } from "./commun.js";
+import { vueEchange } from "./echange.js";
 
 /* #passerelle : Staff > Site et salle. Le partage des données entre le site et le serveur local de la salle, qui n'a pas
    internet : chaque type de données se modifie d'un seul côté (repartition.py). Et la mention, en haut des autres pages,
@@ -58,6 +59,7 @@ export function vuePasserelle() {
     el("h2", {}, p.actif ? "Qui modifie quoi" : "Une fois le partage démarré"),
     el("div", { class: "liste-groupee" }, p.domaines.map(d => el("div", { class: "ligne" },
       el("span", { class: "ligne-texte" }, d.nom[0].toUpperCase() + d.nom.slice(1), el("span", { class: "doux petit" }, lieux[d.lieu]))))),
+    vueEchange(),
   ];
 }
 

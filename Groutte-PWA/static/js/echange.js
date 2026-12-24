@@ -1,6 +1,6 @@
-import { app, el, envoyer, lire, televerser, afficher, notifier, ouvrirModale, telechargerFichier, dateCourte, pluriel } from "./commun.js";
+import { app, el, icone, envoyer, lire, televerser, afficher, notifier, ouvrirModale, telechargerFichier, dateCourte, pluriel } from "./commun.js";
 
-/* Staff > Site et salle : exporter la base et charger celle de l'autre serveur (echange.py). Le fichier passe par
+/* Le bas de Staff > Site et salle (passerelle.js) : exporter la base et charger celle de l'autre serveur (echange.py). Le fichier passe par
    morceaux dans les deux sens. Rien ne change avant la fenêtre de confirmation, qui montre le résumé du serveur. */
 
 const encours = { quoi: "", part: 0 };   // l'export ou l'envoi en route, et ce qui est fait (de 0 à 1)
@@ -117,6 +117,7 @@ export function vueEchange() {
     el("h2", {}, "Exporter la base"),
     el("section", { class: "carte" },
       el("p", {}, local ? "Pour ramener au site ce qui a été saisi à la salle." : "Pour emmener les données du site à la salle, photos comprises."),
+      !local && !app.etat.partage.actif && el("p", { class: "alerte-ligne" }, icone("info"), "Démarre d'abord le partage, plus haut : sinon, on ne pourra rien saisir à la salle."),
       el("p", { class: "doux petit" }, local ? "Garde ce fichier pour toi : il contient des données des ploucs."
         : "Garde ce fichier pour toi : il contient les fiches, l'argent, et de quoi retrouver les codes de tout le monde."),
       pret ? el("div", { class: "actions" },

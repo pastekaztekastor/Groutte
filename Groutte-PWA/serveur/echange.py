@@ -62,7 +62,7 @@ from stockage import DOSSIER_DONNEES, RACINE, ecrire_json, lire_config, lire_jso
 TYPE = "groutte-base"
 FORMAT = 1                      # à augmenter quand les données ne se lisent plus avec l'ancien code : l'autre serveur refuse
 SUIVI = DOSSIER_DONNEES / "echange.json"
-IMPORT = DOSSIER_DONNEES / "import.json"
+IMPORT = lieu.IMPORT
 DOSSIER = DOSSIER_DONNEES / "echange"
 SAUVEGARDES = DOSSIER / "sauvegardes"
 EN_COURS = DOSSIER / "en-cours.json"
@@ -351,11 +351,18 @@ def _calculer(m, recu, avant, remplacer):
         if "comptes.json" not in recu:
             raise Refus(ABIME)
         return recu, True
-    apres = repartition.fusionner(copy.deepcopy(avant), copy.deepcopy(recu), m["origine"])
+    try:
+        apres = repartition.fusionner(copy.deepcopy(avant), copy.deepcopy(recu), m["origine"])
+    except (KeyError, TypeError, AttributeError, ValueError):   # des données bien formées, mais pas celles qu'on attend
+        raise Refus(ABIME)
     return {**avant, **{nom: contenu for nom, contenu in apres.items() if nom in _fichiers()}}, False
 
 
-def _avertissements(m):
+def _avertissements(m, avant, recu, complet):
+    ancien, nouveau = (base.get(repartition.PARTAGE.name) or {} for base in (avant, recu))
+    if lieu.LOCAL and not complet and ancien.get("actif") and not (nouveau.get("actif") and nouveau.get("id") == ancien.get("id")):
+        return ["Le partage a été arrêté ou redémarré sur le site : ce qui a été saisi à la salle sera remplacé. "
+                "Charge d'abord la base de la salle sur le site si tu veux le garder."]
     dernier = dernier_chargement()
     if not dernier or dernier["installation"] != m["installation"]:
         return []
@@ -413,7 +420,7 @@ def controler(d):
     return {"echange_controle": {
         "envoi": ident, "provenance": m["provenance"], "exporte_le": m["exporte_le"], "par": m["par"],
         "complet": complet, "changements": _changements(avant, apres), "photos": len([p for p in photos if "-a." not in p]),
-        "avertissements": _avertissements(m)}}
+        "avertissements": _avertissements(m, avant, recu, complet)}}
 
 
 # --- Sauvegarder, écrire, revenir en arrière ------------------------------------------------------------
@@ -549,10 +556,11 @@ def charger(d):
     notifications.cle_publique()   # l'état la crée au besoin, sous le verrou : ce serait trop tard, on l'aura déjà pris
     with verrou():
         _reparer()
-        if _avertissements(m) and d.corps.get("confirme") is not True:
-            raise Refus("ce fichier n'est pas plus récent que le dernier chargé : confirme-le")
-        dernier = dernier_chargement()
-        apres, complet = _calculer(m, recu, _donnees_ici(), remplacer)
+        dernier, avant = dernier_chargement(), _donnees_ici()
+        apres, complet = _calculer(m, recu, avant, remplacer)
+        avertissements = _avertissements(m, avant, recu, complet)
+        if avertissements and d.corps.get("confirme") is not True:
+            raise Refus("confirme d'abord : " + avertissements[0])
 
         def ecrire():
             for nom in _fichiers():

@@ -9,6 +9,7 @@ import branchements  # noqa: F401  (état, cartes, filtres d'annonce, protection
 import competitions  # noqa: F401  (routes /api/tournois/tirage, valeur, match, sens, resultat, ajuster)
 import creances  # noqa: F401  (routes /api/creances/...)
 import depenses  # noqa: F401  (routes /api/depenses/...)
+import echange  # noqa: F401  (routes /api/echange/... : exporter et charger la base)
 import fiche  # noqa: F401  (route /api/paiement, champs de /api/profil)
 import forum  # noqa: F401  (routes /api/forum/...)
 import gite_salle  # noqa: F401  (routes /api/gite/...)

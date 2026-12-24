@@ -214,6 +214,26 @@ class Echange(unittest.TestCase):
         with self.sur("salle"):
             self.assertEqual(len(lire("acces.json")["jetons"]), 2)
 
+    def test_avec_la_vraie_repartition(self):
+        mock.patch.stopall()
+        with self.sur("site"):
+            self.poser("tournois.json", {})
+            self.poser("partage.json", {"id": "12345678", "actif": True, "proprietaires": {"tournois": "local", "sejour": "local"}})
+        self.aller()
+        with self.sur("salle"):
+            self.poser("tournois.json", {"guilty-gear": {"joueurs": ["Bob"]}})
+            self.poser("comptes.json", comptes(Mathurin=True, Bob=True))
+            retour = self.exporter()
+        self.assertNotIn("donnees/comptes.json", zipfile.ZipFile(io.BytesIO(retour)).namelist())
+        with self.sur("site"):
+            self.charger(retour)
+            self.assertEqual(lire("tournois.json")["guilty-gear"]["joueurs"], ["Bob"])
+            self.assertFalse(lire("comptes.json")["Bob"]["staff"])
+            self.poser("partage.json", dict(lire("partage.json"), id="87654321"))
+            base = self.exporter()
+        with self.sur("salle"):
+            self.assertIn("sera remplacé", self.controler(base)["avertissements"][0])
+
     # --- Ce qui est refusé ---
 
     def test_mauvais_sens(self):
