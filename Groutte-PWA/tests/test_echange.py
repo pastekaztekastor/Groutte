@@ -64,7 +64,10 @@ class Echange(unittest.TestCase):
             remplace = mock.patch.object(echange.repartition, cible, valeur, create=True)
             remplace.start()
             self.addCleanup(remplace.stop)
-        self.cote = None
+        # Les codes de départ (config.json) se hachent lentement, exprès : ici, on ne se connecte pas.
+        lent = mock.patch.object(cd, "hacher", lambda code: "")
+        lent.start()
+        self.addCleanup(lent.stop)
         for nom in ("site", "salle", "essai"):
             shutil.rmtree(RACINE / f"data-{nom}", ignore_errors=True)
         shutil.rmtree(DATA, ignore_errors=True)

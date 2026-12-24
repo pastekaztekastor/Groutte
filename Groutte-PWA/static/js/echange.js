@@ -8,7 +8,7 @@ let pret = null;                         // l'export téléchargé dans la page 
 let remplacer = false;
 
 const quand = h => h ? `${dateCourte(h.slice(0, 10))} à ${h.slice(11, 16).replace(":", " h ")}` : "date inconnue";
-const taille = octets => octets < 1e6 ? "moins de 1 Mo" : `${Math.round(octets / 1e6)} Mo`;
+const taille = octets => octets < 1e6 ? `${Math.ceil(octets / 1000)} ko` : `${Math.round(octets / 1e6)} Mo`;
 
 function avancer(quoi, part = 0) {
   Object.assign(encours, { quoi, part });

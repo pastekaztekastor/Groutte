@@ -73,7 +73,7 @@ JSON_MAX = 50_000_000           # un fichier de données
 SAUVEGARDES_MAX = 10
 DUREE_TEMPORAIRE = 3600
 IDENT = re.compile(r"[0-9a-f]{16}")
-NOM_SAUVEGARDE = re.compile(r"\d{8}-\d{6}-[0-9a-f]{4}")
+NOM_SAUVEGARDE = re.compile(r"\d{6}")   # un numéro, pas une date : l'horloge de la salle peut reculer
 CITATION = re.compile(r"(?<![0-9a-f])[0-9a-f]{16}\.[a-z0-9]{1,8}")
 LIBELLES = {
     "comptes.json": "Comptes", "profils.json": "Fiches des ploucs", "forum.json": "Forum", "presences.json": "Présences",
@@ -431,8 +431,9 @@ def _graver(*chemins):
 def _sauvegarder(par, motif):
     """Copie les données qu'un chargement peut changer. Renvoie le nom de la sauvegarde. Les photos n'y sont pas : un
     chargement en ajoute, sans jamais en changer ni en supprimer."""
-    nom = f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(2)}"
+    nom = f"{int((_liste_sauvegardes() or [0])[0]) + 1:06d}"
     dossier = SAUVEGARDES / ("." + nom)
+    shutil.rmtree(dossier, ignore_errors=True)   # commencée puis coupée
     dossier.mkdir(parents=True)
     presents, absents = [], []
     for fichier in [*_fichiers(), IMPORT.name]:
