@@ -5,7 +5,8 @@ import { telephone } from "./panneau.js";
 
 /* #suivi : Staff > Suivi des dépenses. Toutes les dettes d'origine du groupe (suivi.py), filtrées et triées ici ; la
    zone dangereuse : effacer une dette (le créancier l'absorbe), créer une dette manuelle. Chaque action se confirme en
-   retapant le montant. Export CSV des lignes affichées. Sur téléphone, le tableau n'a que De, Montant et À : toucher
+   retapant le montant. Export CSV des lignes affichées. Sur ordinateur, on trie en
+   cliquant sur un titre de colonne, et l'export est au-dessus du tableau. Sur téléphone, il n'a que De, Montant et À : toucher
    une ligne ouvre le reste (origine, date, Effacer). */
 
 const reglage = { origine: "", nonRegle: true, tri: "date" };
@@ -27,7 +28,7 @@ function origine(l) {
     ouvrirFeuille("Dette manuelle", [el("p", {}, l.libelle), el("p", { class: "doux petit" }, `${l.de} doit ${euros(l.montant)} à ${l.a} · créée par ${l.par}, le ${dateCourte(l.date.slice(0, 10))}`)]);
     return;
   }
-  location.hash = "#gite-salle";
+  location.hash = "#gite-salle" + (l.origine === "gite" || l.origine === "salle" ? "/" + l.origine : "");
 }
 
 /* Toucher la ligne : Effacer la dette, s'il reste quelque chose. La part du gîte ou de la salle aussi, jusqu'à la clôture
@@ -99,13 +100,26 @@ function detail(l) {
   ]);
 }
 
+const boutonExport = classe => el("button", { class: classe, type: "button", onclick: () => exporter(filtrees()) }, icone("telecharger"), "Exporter en CSV");
+
+/* Un titre de colonne ; avec `tri`, le toucher trie le tableau (ordinateur). La flèche dit le sens. */
+function titreColonne(titre, tri = "") {
+  if (!tri) return el("th", { scope: "col" }, titre);
+  const actif = reglage.tri === tri, sens = tri === "personne" ? "ascending" : "descending";
+  return el("th", { scope: "col", "aria-sort": actif ? sens : null }, el("button", { type: "button", class: "titre-tri" + (actif ? " choisi" : ""),
+    onclick: () => { reglage.tri = tri; afficher(); } }, titre, actif && el("span", { "aria-hidden": "true" }, tri === "personne" ? " \u2191" : " \u2193")));
+}
+
 function tableau(lignes) {
   if (!lignes.length) return el("p", { class: "doux note" }, app.etat.suivi.lignes.length ? "Aucune ligne pour ces filtres." : "Personne ne doit rien à personne.");
   const total = lignes.reduce((t, l) => t + l.montant, 0), reste = lignes.reduce((t, l) => t + l.reste, 0);
   const court = telephone.matches;
+  const bilan = `${pluriel(lignes.length, "ligne")} · ${euros(total)} d'origine · ${euros(reste)} restent`;
   return [
+    !court && el("div", { class: "rangee bilan-suivi" }, el("span", {}, bilan), boutonExport("discret")),
     el("div", { class: "tableau-defile" }, el("table", { class: "tableau-suivi tableau-dettes" + (court ? " court" : "") },
-      el("thead", {}, el("tr", {}, (court ? ["De", "Montant", "À"] : ["De", "Montant", "À", "Origine", "Date", ""]).map(t => el("th", {}, t)))),
+      el("thead", {}, el("tr", {}, court ? ["De", "Montant", "À"].map(t => titreColonne(t))
+        : [["De", "personne"], ["Montant", "montant"], ["À"], ["Origine"], ["Date", "date"], [""]].map(c => titreColonne(...c)))),
       el("tbody", {}, lignes.map(l => {
         const montant = l.reste > 0 && l.reste < l.montant ? [el("s", { class: "doux" }, euros(l.montant)), " ", euros(l.reste)] : euros(l.montant);
         return el("tr", { class: l.reste > 0 ? "" : "regle", onclick: court ? () => detail(l) : null },
@@ -120,13 +134,13 @@ function tableau(lignes) {
             el("td", {}, l.action ? el("button", { type: "button", class: "discret danger", onclick: () => effacer(l) }, "Effacer")
               : l.effacee && el("button", { type: "button", class: "discret", onclick: () => effacer(l) }, "effacée"))]);
       })))),
-    el("p", { class: "note" }, `${pluriel(lignes.length, "ligne")} · ${euros(total)} d'origine · ${euros(reste)} restent`),
+    court && el("p", { class: "note" }, bilan),
   ];
 }
 
 export function vueSuivi() {
   const zone = el("div");
-  const remplir = () => zone.replaceChildren(...[tableau(filtrees())].flat());
+  const remplir = () => zone.replaceChildren(...[tableau(filtrees())].flat().filter(Boolean));
   const personne = saisie("suivi.personne", { type: "search", placeholder: "@ une personne", "aria-label": "Filtrer par personne" });
   personne.addEventListener("input", remplir);   // sans redessiner la page : le clavier reste ouvert
   const origines = el("select", { "aria-label": "Origine" }, el("option", { value: "" }, "Toutes les origines"),
@@ -139,13 +153,13 @@ export function vueSuivi() {
   remplir();
   return [
     el("p", { class: "doux petit note" }, `Les dettes d'origine, comme en mode direct, quel que soit le mode de remboursement. ${telephone.matches ? "Touche une ligne pour le détail." : "Touche un montant pour voir d'où il vient."}`),
-    el("div", { class: "carte filtres-suivi" }, personne, origines, tri,
+    el("div", { class: "carte filtres-suivi" }, personne, origines, telephone.matches && tri,
       el("label", { class: "coche-ligne" }, "Non réglé seulement", nonRegle)),
     zone,
     el("h2", {}, "Zone dangereuse"),
     el("div", { class: "actions" },
       el("button", { class: "btn danger large", type: "button", onclick: creerDette }, icone("plus"), "Créer une dette manuelle"),
-      el("button", { class: "btn large", type: "button", onclick: () => exporter(filtrees()) }, icone("telecharger"), "Exporter en CSV")),
+      telephone.matches && boutonExport("btn large")),
   ];
 }
 

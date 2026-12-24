@@ -3,9 +3,10 @@ import { euros, enSaisie, lireEuros } from "./paiement.js";
 import { suivi } from "./creances.js";
 import { ouvrirVisionneuse } from "./visionneuse.js";
 
-/* #gite-salle : Staff > Gîte et salle. Les dates limites, le gîte et la salle (montant, hébergeur, ouverture des
-   paiements ; la répartition se règle dans Réglages compta), les exemptions, les couchages (lits, plan, salle), le suivi par personne et
-   les inscriptions tardives. Les calculs sont ceux de Argent (creances.js) : cette page ne fait que fournir les réglages. */
+/* #gite-salle : Staff > Gîte et salle. Une vue générale en tuiles, et une page courte par sujet (#gite-salle/<sujet>) : les
+   dates limites, le gîte et la salle (montant, hébergeur, ouverture des paiements, suivi par personne ; la répartition se
+   règle dans Réglages compta), les exemptions, les couchages (lits, plan, salle). Les inscriptions tardives, à traiter, sont
+   en tête de la vue générale. Les calculs sont ceux d'Argent (creances.js) : cette page ne fait que fournir les réglages. */
 
 const LIEU = { gite: "Gîte", salle: "Salle" };
 const actifs = () => app.etat.comptes.filter(c => !c.desactive);
@@ -30,6 +31,16 @@ function dates() {
     ligne("Paiement", champ("limite_paiement")));
 }
 
+/* Où en sont les paiements : reçu, manquant, et la part de ce que les autres doivent à l'hébergeur déjà reçue. */
+function avancement(quoi) {
+  const { montant } = app.etat.gite[quoi];
+  const lignes = app.etat.creances[quoi].suivi || [];
+  const recu = lignes.reduce((t, s) => t + s.confirme, 0);
+  const attendu = montant - (lignes.find(s => s.hebergeur)?.part || 0);
+  return { recu, manque: lignes.filter(s => !s.hebergeur).reduce((t, s) => t + Math.max(0, s.reste), 0),
+    pourcent: montant ? Math.min(100, Math.round(100 * recu / Math.max(1, attendu))) : 0 };
+}
+
 function blocLieu(quoi) {
   const r = app.etat.gite[quoi];
   const b = app.etat.creances[quoi];
@@ -46,10 +57,8 @@ function blocLieu(quoi) {
     staffs.map(c => el("option", { value: c.nom, selected: c.nom === r.hebergeur }, c.nom)));
   hebergeur.onchange = () => envoyer("gite/hebergeur", { quoi, qui: hebergeur.value });
   const sansMoyen = r.hebergeur && app.etat.gite.sans_moyen?.includes(r.hebergeur);
-  const recu = (b.suivi || []).reduce((t, s) => t + s.confirme, 0);
-  const manque = (b.suivi || []).filter(s => !s.hebergeur).reduce((t, s) => t + Math.max(0, s.reste), 0);
+  const { recu, manque, pourcent } = avancement(quoi);
   return [
-    el("h2", {}, LIEU[quoi]),
     el("div", { class: "liste-groupee" },
       ligne("Montant", montant, el("span", { class: "doux" }, "€")),
       ligne("Hébergeur", hebergeur),
@@ -63,7 +72,8 @@ function blocLieu(quoi) {
         } }, "Ouvrir les paiements"))),
     ouvert && el("section", { class: "carte" },
       el("p", {}, `${euros(r.montant)} avancés · ${euros(recu)} reçus · ${euros(manque)} manquants`),
-      el("div", { class: "barre-progres" }, el("span", { style: `width: ${r.montant ? Math.min(100, Math.round(100 * recu / Math.max(1, r.montant - (b.suivi.find(s => s.hebergeur)?.part || 0)))) : 0}%` }))),
+      el("div", { class: "barre-progres" }, el("span", { style: `width: ${pourcent}%` }))),
+    b.suivi && [el("h2", {}, "Suivi par personne"), suivi(quoi, b)],
   ];
 }
 
@@ -79,7 +89,6 @@ function exemptions() {
     actifs().filter(c => !ex[c.nom]).map(c => el("option", { value: c.nom }, c.nom)));
   ajout.onchange = () => ajout.value && regler(ajout.value, { gite: true, salle: true, communaute: false });
   return [
-    el("h2", {}, "Exemptions"),
     el("div", { class: "liste-groupee" },
       noms.map(nom => {
         const coche = quoi => {
@@ -144,7 +153,6 @@ function couchages() {
     envoyer("gite/salle-couchage", { actif: salle.checked });
   };
   return [
-    el("h2", {}, "Couchages"),
     el("div", { class: "liste-groupee" },
       g.lits.map(l => el("button", { type: "button", class: "ligne entree", onclick: () => modifierLit(l) },
         el("strong", { class: "lettre-lit" }, l.lettre), el("span", { class: "ligne-texte" }, l.description || el("span", { class: "doux" }, "Sans description")),
@@ -181,19 +189,56 @@ function inscriptionsTardives() {
     el("button", { class: "btn principal petit-bouton", type: "button", onclick: () => envoyer("gite/accepter", { qui: t.nom }) }, "Accepter l'inscription"))))];
 }
 
+/* --- La vue générale, et ses pages ------------------------------------------------------------------------------ */
+
+const SUJETS = {
+  gite: ["Gîte", () => blocLieu("gite")],
+  salle: ["Salle", () => blocLieu("salle")],
+  dates: ["Dates limites", dates],
+  couchages: ["Couchages", couchages],
+  exemptions: ["Exemptions", exemptions],
+};
+
+const chiffre = (valeur, unite) => el("span", { class: "widget-chiffre" }, valeur, unite && el("small", {}, unite));
+const sous = texte => el("span", { class: "widget-sous" }, texte);
+
+/* Une tuile : l'essentiel du sujet, et sa page au toucher. */
+function tuile(sujet, nomIcone, contenu, large = false) {
+  return el("a", { class: "widget" + (large ? " large" : ""), href: "#gite-salle/" + sujet },
+    el("span", { class: "widget-titre" }, icone(nomIcone), SUJETS[sujet][0]), contenu);
+}
+
+function tuileLieu(quoi, nomIcone) {
+  const r = app.etat.gite[quoi];
+  const { recu, manque, pourcent } = avancement(quoi);
+  return tuile(quoi, nomIcone, [
+    r.montant ? chiffre(euros(r.montant)) : chiffre("?", "pas de montant"),
+    r.ouverture ? [
+      el("span", { class: "barre-progres", role: "img", "aria-label": `${pourcent} % reçus` }, el("span", { style: `width: ${pourcent}%` })),
+      sous(manque > 0 ? `${euros(recu)} reçus, ${euros(manque)} manquants` : "Tout est payé")]
+      : sous("Paiements pas encore ouverts"),
+    sous(r.hebergeur ? `Hébergeur : ${r.hebergeur}` : "Pas d'hébergeur"),
+  ], true);
+}
+
 export function vueGiteSalle() {
-  const cr = app.etat.creances;
+  const g = app.etat.gite;
+  const exemptes = Object.keys(g.exemptions || {}).length;
+  const jour = d => d ? dateCourte(d) : "aucune";
   return [
     inscriptionsTardives(),
-    el("h2", {}, "Dates limites"),
-    dates(),
-    blocLieu("gite"),
-    blocLieu("salle"),
-    exemptions(),
-    couchages(),
-    ["gite", "salle"].map(q => cr[q].suivi && [el("h2", {}, `Suivi : ${LIEU[q].toLowerCase()}`), suivi(q, cr[q])]),
+    el("div", { class: "widgets" },
+      tuileLieu("gite", "fa-gite"),
+      tuileLieu("salle", "fa-accueil"),
+      tuile("couchages", "fa-lit", [chiffre(g.capacite, g.capacite > 1 ? "places" : "place"), sous(pluriel(g.lits.length, "lit")), g.salle_couchage && sous("et la salle")]),
+      tuile("dates", "fa-presence", [sous(`Inscription : ${jour(g.limite_inscription)}`), sous(`Paiement : ${jour(g.limite_paiement)}`)]),
+      tuile("exemptions", "fa-creances", [chiffre(exemptes, exemptes > 1 ? "personnes" : "personne")])),
   ];
 }
+
+export const titreSujet = sujet => SUJETS[sujet]?.[0] || "Gîte et salle";
+export const vueSujet = sujet => SUJETS[sujet] ? [el("h1", { class: "grand-titre titre-detail" }, titreSujet(sujet)), SUJETS[sujet][1]()]
+  : el("p", { class: "doux" }, "Cette page n'existe pas.");
 
 export function resumeGiteSalle() {
   const n = app.etat.gite.tardifs?.length || 0;

@@ -4,7 +4,6 @@ import { vueRembourser } from "./rembourser.js";
 import { vueNotifications, vueAppli, vueReglages } from "./reglages.js";
 import { vueAide } from "./aide.js";
 import { vueCarnet, vueContact as vueFicheContact, titreContact, resumeCarnet } from "./carnet.js";
-import { telephone } from "./panneau.js";
 import { vueStaffComptes } from "./staff.js";
 import { vueForum, ouvrirCreation, rafraichirSujet } from "./forum.js";
 import { vueContact } from "./contact.js";
@@ -16,15 +15,16 @@ import { depensesVisibles, vueDepenses, vueSaisie, vueDepense, titreDepense, nou
 import { vueMenuDetail, vueSaisieMenu, titreMenu } from "./menu.js";
 import { vuePings, nonLus } from "./pings.js";
 import { vueFaq } from "./faq.js";
-import { vueGiteSalle, resumeGiteSalle } from "./gite-salle.js";
+import { vueGiteSalle, vueSujet, titreSujet, resumeGiteSalle } from "./gite-salle.js";
 import { vueReglagesCompta, resumeReglagesCompta } from "./reglages-compta.js";
 import { vueValidation, vueValidationDepense, titreValidation, resumeValidation, enAttente } from "./validation.js";
 import { vueAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
+import { telephone } from "./panneau.js";
 import { vueAccueil } from "./accueil.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
-import { vueTournoi, vueJeu, titreTournoi, titreJeu, retourJeu, resumeTournoi, tournoisJoues } from "./competitions.js";
+import { vueTournoi, vueRonde, vueJeu, titreTournoi, titreRonde, titreJeu, retourRonde, retourJeu, detailTournoi, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
 
 /* Les écrans de l'appli (ecran), ce que montre le panneau (groupesPanneau), ce qui se relit tout seul (A_RAFRAICHIR).
@@ -45,6 +45,8 @@ const ANCIENNES = { comptes: "argent", creances: "argent", "rembourser-a": "paye
    - avecEnvoi   : l'écran finit par une zone d'envoi collée en bas (zone-message.js) ;
    - lu          : la clé de nouveautés que cet écran marque comme lue ;
    - sansPanneau : ni panneau latéral ni burger (le guide de bienvenue : on n'en sort que par ses boutons) ;
+   - liste       : ordinateur, avec un socle qui a l'interface de bureau : l'écran s'ouvre à droite de cette liste ;
+   - detailVide  : ce que dit la place de droite quand rien n'est choisi dans la liste, ou la fonction qui la remplit ;
    - vue         : la fonction qui renvoie le contenu (éléments, tableaux d'éléments, ou rien). */
 let etapeGuide = "";   // la dernière étape du guide affichée
 
@@ -121,9 +123,11 @@ export function ecran(rubrique, argument) {
   // Tournois
   if (rubrique === "tournois") return ecranTournois(argument);
   // La saisie d'un tournoi est au staff ; les autres arrivent sur la page qui le suit.
-  if (rubrique === "tournoi" && argument && estStaff()) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument) };
+  if (rubrique === "tournoi" && argument && estStaff()) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument), detailVide: detailTournoi(argument) };
+  if (rubrique === "tournoi-ronde" && argument && estStaff()) return { titre: titreRonde(argument), retour: retourRonde(argument), liste: retourRonde(argument)[0], vue: () => vueRonde(argument) };
   if (rubrique === "tournoi") return ecranTournois(argument);
-  if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), vue: () => vueJeu(argument) };
+  if (rubrique === "tournoi-ronde") return ecranTournois(argument.replace(/-\d+$/, ""));
+  if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), liste: estStaff() ? retourJeu(argument)[0] : null, vue: () => vueJeu(argument) };
   if (rubrique === "faq") return { titre: "Questions fréquentes", retour: ["#reglages", "Aide"], vue: () => vueFaq(argument) };
 
   // Staff
@@ -132,18 +136,22 @@ export function ecran(rubrique, argument) {
     if (rubrique === "annonces") return { titre: "Annonces", vue: vueAnnonces };
     if (rubrique === "suivi") return { titre: "Suivi des dépenses", vue: vueSuivi };
     if (rubrique === "reglages-llm") return { titre: "Réglages LLM", vue: vueReglagesLlm };
-    if (rubrique === "gite-salle") return { titre: "Gîte et salle", vue: vueGiteSalle };
+    if (rubrique === "gite-salle") {
+      if (argument) return { titre: titreSujet(argument), retour: ["#gite-salle", "Gîte et salle"], liste: "#gite-salle", vue: () => vueSujet(argument) };
+      return { titre: "Gîte et salle", vue: vueGiteSalle, detailVide: "Choisis une tuile pour la régler ici." };
+    }
     if (rubrique === "reglages-compta") return { titre: "Réglages compta", vue: vueReglagesCompta };
     if (rubrique === "validation") {
-      if (argument) return { titre: titreValidation(argument), retour: ["#validation", "Validation"], vue: () => vueValidationDepense(argument) };
-      return { titre: "Validation des dépenses", vue: vueValidation };
+      if (argument) return { titre: titreValidation(argument), retour: ["#validation", "Validation"], liste: "#validation", vue: () => vueValidationDepense(argument) };
+      return { titre: "Validation des dépenses", vue: vueValidation, detailVide: "Choisis une dépense pour voir son ticket et la valider." };
     }
   }
   return ecran("", "");
 }
 
 /* Le panneau latéral : des groupes (titre, classe de couleur des icônes dans style.css) d'entrées
-   { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). */
+   { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). Sur ordinateur, le groupe
+   Staff passe juste sous Accueil : c'est là que le staff travaille, et en bas il faut défiler pour l'atteindre. */
 export function groupesPanneau() {
   const forum = nombreNouveautes("forum");
   const aValider = enAttente().filter(d => d.auteur !== app.moi).length;
@@ -170,7 +178,10 @@ export function groupesPanneau() {
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];
-  if (!telephone.matches) groupes.splice(1, 0, groupes.pop());   // ordinateur : le staff d'abord, il y travaille
+  if (!telephone.matches && estStaff()) {
+    const [accueil, ...reste] = groupes[0].entrees;
+    return [{ entrees: [accueil] }, groupes[1], { entrees: reste }];
+  }
   return groupes;
 }
 

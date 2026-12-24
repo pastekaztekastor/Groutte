@@ -2,8 +2,9 @@ import { app, el, icone, avatar, envoyer, estStaff, notifier, ouvrirModale, plur
 
 /* #tournoi/<id> : Staff > la saisie d'un tournoi joué dans l'appli (format dans reglages/tournois.json, calculs dans
    serveur/competitions.py). Tout le monde suit le tournoi dans #tournois/<id> (direct.js).
-   - « rondes » (Guilty Gear) : le classement, puis les rencontres ronde par ronde. Toucher un match : ses manches, ses persos.
-   - « scores » (Multijeux) : le classement avec + et -, puis les jeux. #tournoi-jeu/<jeu> : les résultats d'un jeu, que tout
+   - « rondes » (Guilty Gear) : le classement, puis les rondes. #tournoi-ronde/<id>-<n> : les matchs d'une ronde ; toucher
+     un match : ses manches, ses persos.
+   - « scores » (Multijeux) : les jeux, puis le classement avec + et -. #tournoi-jeu/<jeu> : les résultats d'un jeu, que tout
      le monde peut lire.
    W et L (gagné, perdu) : la notation des joueurs, lue en toutes lettres par un lecteur d'écran. */
 
@@ -105,7 +106,7 @@ function ouvrirValeurs(t, classement) {
 }
 
 function vueRondes(t) {
-  const { tirage, matchs, classement, joueurs, absents } = donneesTournoi(t.id);
+  const { tirage, matchs, classement, absents } = donneesTournoi(t.id);
   const commences = matchs.filter(m => m.manches.length).length;
   if (!tirage) {
     return [el("p", { class: "doux note" }, `${pluriel(t.inscrits.length, "inscrit")}. Les rencontres apparaîtront ici après le tirage au sort.`),
@@ -118,16 +119,49 @@ function vueRondes(t) {
     el("p", { class: "doux petit note" }, `Tout le monde affronte tout le monde. Le premier à ${pluriel(t.manches_gagnantes, "manche")} remporte le match.`),
     absents.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), `Inscrits après le tirage, donc sans match : ${absents.join(", ")}. Refais le tirage pour les ajouter.`),
     tableau(classement, [["W", l => l.victoires, "Victoires"], ["L", l => l.defaites, "Défaites"], ["Pts", l => el("strong", {}, l.points), "Points"]]),
+    el("h2", {}, "Rondes"),
+    el("div", { class: "liste-groupee" }, rondes.map(r => {
+      const siens = matchs.filter(m => m.ronde === r);
+      const finis = siens.filter(m => m.vainqueur).length;
+      return el("a", { class: "ligne", href: `#tournoi-ronde/${t.id}-${r}` }, el("span", { class: "ligne-texte" }, `Ronde ${r}`),
+        el("span", { class: "ligne-valeur" }, finis === siens.length ? "terminée" : `${finis} sur ${pluriel(siens.length, "match")}`), icone("chevron-droite"));
+    })),
     el("div", { class: "actions separe" },
       el("button", { class: "btn large", type: "button", onclick: () => ouvrirValeurs(t, classement) }, "Régler la valeur des joueurs"),
       el("button", { class: "btn large" + (commences ? " danger" : ""), type: "button", onclick: () => tirer(t, commences) }, "Refaire le tirage au sort")),
-    rondes.map(r => {
-      const siens = matchs.filter(m => m.ronde === r);
-      const exempt = joueurs.find(n => !siens.some(m => m.a === n || m.b === n));
-      return [el("h2", {}, `Ronde ${r}`), el("div", { class: "liste-groupee" }, siens.map(m => ligneMatch(m, () => ouvrirMatch(t, m))),
-        exempt && el("div", { class: "ligne doux petit" }, `${exempt} ne joue pas cette ronde`))];
-    }),
   ];
+}
+
+/* « <tournoi>-<n> » : le numéro de ronde est après le dernier tiret (un id de tournoi peut en contenir). */
+function ronde(argument) {
+  const coupe = argument.lastIndexOf("-");
+  return [tournoi(argument.slice(0, coupe)), Number(argument.slice(coupe + 1))];
+}
+
+export const titreRonde = argument => `Ronde ${ronde(argument)[1] || ""}`;
+export const retourRonde = argument => ["#tournoi/" + (ronde(argument)[0]?.id || ""), "Tournoi"];
+
+export function vueRonde(argument) {
+  const [t, r] = ronde(argument);
+  if (t?.format !== "rondes") return introuvable();
+  const { matchs, joueurs } = donneesTournoi(t.id);
+  const siens = matchs.filter(m => m.ronde === r);
+  if (!siens.length) return el("p", { class: "doux" }, "Cette ronde n'existe pas : le tirage au sort a changé.");
+  const exempt = joueurs.find(n => !siens.some(m => m.a === n || m.b === n));
+  return [
+    el("h1", { class: "grand-titre titre-detail" }, `Ronde ${r}`),
+    el("div", { class: "liste-groupee" }, siens.map(m => ligneMatch(m, () => ouvrirMatch(t, m))),
+      exempt && el("div", { class: "ligne doux petit" }, `${exempt} ne joue pas cette ronde`)),
+    matchs.some(m => m.ronde === r + 1) && el("a", { class: "btn large separe", href: `#tournoi-ronde/${t.id}-${r + 1}` }, `Ronde ${r + 1}`),
+  ];
+}
+
+/* Ordinateur : à droite du classement, la première ronde pas finie, prête à saisir ; sinon, une phrase. */
+export function detailTournoi(id) {
+  const t = tournoi(id);
+  if (t?.format === "scores") return "Choisis un jeu pour saisir ses résultats.";
+  const enCours = t && donneesTournoi(id).matchs.find(m => !m.vainqueur);
+  return enCours ? () => vueRonde(`${id}-${enCours.ronde}`) : "Choisis une ronde pour voir ses matchs.";
 }
 
 /* --- Scores --------------------------------------------------------------------------------------------------- */
@@ -138,9 +172,6 @@ function vueScores(t) {
     el("button", { type: "button", class: "bouton-point", "aria-label": `${texte} ${l.nom}`, onclick: () => envoyer("tournois/ajuster", { tournoi: t.id, qui: l.nom, delta }) }, signe === "-" ? "\u2212" : signe));
   return [
     el("p", { class: "doux petit note" }, "À chaque jeu, le 1er gagne 3 points, le 2e 2 points et le 3e 1 point."),
-    classement.length
-      ? tableau(classement, [["Pts", l => [el("strong", {}, l.points), l.ajustement !== 0 && el("span", { class: "doux petit ajustement" }, `dont ${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}`)], "Points"]], ajuster)
-      : el("p", { class: "doux note" }, "Personne n'est encore inscrit."),
     el("h2", {}, "Jeux"),
     el("div", { class: "liste-groupee" }, t.jeux.map(j => {
       const resultats = jeux[j.id].resultats;
@@ -149,6 +180,10 @@ function vueScores(t) {
         el("span", { class: "ligne-texte jeu-resume" }, j.nom, el("span", { class: "doux petit" }, premiers.length ? `En tête : ${premiers.join(", ")}` : "Pas encore de résultat")),
         icone("chevron-droite"));
     })),
+    el("h2", {}, "Classement"),
+    classement.length
+      ? tableau(classement, [["Pts", l => [el("strong", {}, l.points), l.ajustement !== 0 && el("span", { class: "doux petit ajustement" }, `dont ${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}`)], "Points"]], ajuster)
+      : el("p", { class: "doux note" }, "Personne n'est encore inscrit."),
   ];
 }
 
@@ -171,6 +206,7 @@ export function vueJeu(jeu) {
     return e;
   };
   return [
+    el("h1", { class: "grand-titre titre-detail" }, titreJeu(jeu)),
     el("h2", {}, "Ce qui gagne"),
     staff
       ? el("div", { class: "segments large", role: "radiogroup", "aria-label": "Ce qui gagne" }, SENS.map(([v, libelle]) => el("button", { type: "button", role: "radio",

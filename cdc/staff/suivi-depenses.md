@@ -32,6 +32,8 @@
 3. **Le total** des lignes affichées : montant d'origine et reste.
 4. **Les boutons** **Créer une dette manuelle** et **Exporter en CSV**.
 
+**Sur ordinateur** (900 px et plus), les filtres tiennent sur une ligne. On trie en cliquant sur le titre d'une colonne : **De** (par personne), **Montant** ou **Date**. Le total et **Exporter en CSV** sont au-dessus du tableau.
+
 ```
 Suivi des dépenses
 ┌───────────────────────────────────────────┐

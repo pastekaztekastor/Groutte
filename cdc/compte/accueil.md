@@ -11,7 +11,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 - Le menu a **8 entrées** pour un plouc, à la place de 19.
 
 ## Qui voit, qui agit
-- Tout le monde. Le staff a en plus une carte Staff sur l'Accueil et son propre groupe dans le menu, qui passe en deuxième sur ordinateur.
+- Tout le monde. Le staff a en plus une carte Staff sur l'Accueil et son propre groupe dans le menu, qui passe juste sous Accueil sur ordinateur.
 
 ## Écran
 **L'Accueil**, de haut en bas : le compte à rebours, **Quoi de neuf** (le nombre de nouvelles), **À faire**, puis une carte par rubrique.
