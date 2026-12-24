@@ -1,4 +1,4 @@
-import { app, el, avatar, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
+import { app, el, avatar, compte, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
 import { donneesTournoi, ligneMatch } from "./competitions.js";
 
 /* #tournois/<id> : un tournoi suivi en direct, en graphiques, pour tout le monde. Une page courte par question : les
@@ -9,7 +9,7 @@ const RELECTURE = 10000;   // ms ; ailleurs, l'appli se relit toutes les 30 s
 let minuteur = null;
 let suivi = "";            // le joueur mis en avant dans la course aux points ("" : moi, sinon le premier)
 const onglets = {};        // id du tournoi -> la page choisie (tout se redessine à chaque relecture)
-const defilements = {};    // clé d'un tableau -> sa position de côté, pour la même raison
+const lectures = {};       // id du tournoi -> ce qu'on a touché dans son tableau, pour la même raison
 
 /* Relit l'état tant que cette page est affichée. Chaque redessin réarme le minuteur ; en arrière-plan on s'arrête, et
    le retour sur l'appli relit tout (main.js). */
@@ -44,11 +44,28 @@ function barres(lignes, detail, choisi = null, choisir = null) {
       el("span", { class: "doux petit" }, detail(l))))));
 }
 
-function tableauCroise(cle, entete, lignes) {
-  const zone = el("div", { class: "carte croise" }, el("table", {}, el("thead", {}, entete), el("tbody", {}, lignes)));
-  zone.addEventListener("scroll", () => { defilements[cle] = zone.scrollLeft; }, { passive: true });
-  if (defilements[cle]) requestAnimationFrame(() => { zone.scrollLeft = defilements[cle]; });
-  return zone;
+/* Un joueur en tête de ligne ou de colonne. Sur téléphone, sa photo seule : le nom, caché, reste lu par un lecteur
+   d'écran. Sans photo, deux joueurs de même initiale se distinguent par une deuxième lettre, la première qui diffère. */
+function pion(nom, joueurs) {
+  const image = avatar(nom, 24);
+  const rivaux = joueurs.filter(n => n !== nom && !compte(n)?.avatar && n[0].toUpperCase() === nom[0].toUpperCase());
+  if (!compte(nom)?.avatar && rivaux.length) {
+    const rang = [...nom].findIndex((c, i) => i > 0 && /\S/.test(c) && rivaux.every(n => n[i]?.toLowerCase() !== c.toLowerCase()));
+    image.textContent = nom[0].toUpperCase() + (nom[rang > 0 ? rang : 1] || "").toLowerCase();
+  }
+  return el("button", { type: "button", class: "pion", "data-lecture": nom }, image, el("span", { class: "nom-joueur" }, nom));
+}
+
+/* Un tableau qui tient en entier dans l'écran : des colonnes égales, et les noms seulement s'il y a la place. Toucher une
+   photo ou une case (« data-lecture ») écrit au-dessus de qui il s'agit. */
+function tableauCroise(cle, entete, lignes, colonnes) {
+  const lecture = el("p", { class: "petit lecture-tableau", "aria-live": "polite" }, lectures[cle] || el("span", { class: "doux" }, "Touche une case ou une photo pour le détail."));
+  const table = el("table", { class: colonnes > 8 ? "serre" : "" }, el("thead", {}, entete), el("tbody", {}, lignes));
+  table.addEventListener("click", ev => {
+    const texte = ev.target.closest("[data-lecture]")?.dataset.lecture;
+    if (texte) lecture.textContent = lectures[cle] = texte;
+  });
+  return el("div", { class: "carte croise" }, lecture, table);
 }
 
 /* --- Les graphiques et les matchs -------------------------------------------------------------------------------- */
@@ -117,14 +134,15 @@ function course(classement, matchs, choisi) {
 function croise(t, joueurs, matchs) {
   const score = (moi, autre) => {
     const m = matchs.find(x => (x.a === moi && x.b === autre) || (x.a === autre && x.b === moi));
-    if (!m?.manches.length) return el("td", { "aria-label": "pas joué" }, "\u00b7");
+    if (!m?.manches.length) return el("td", { "aria-label": "pas joué", "data-lecture": `${moi} contre ${autre} : pas encore joué` }, "\u00b7");
     const cote = m.a === moi ? "a" : "b";
-    const pour = m.manches.filter(c => c === cote).length;
-    return el("td", { class: m.vainqueur === cote ? "gagne" : "" }, `${pour}-${m.manches.length - pour}`);
+    const pour = m.manches.filter(c => c === cote).length, contre = m.manches.length - pour;
+    const verbe = !m.vainqueur ? "contre" : m.vainqueur === cote ? "bat" : "perd contre";
+    return el("td", { class: m.vainqueur === cote ? "gagne" : m.vainqueur ? "perdu" : "", "data-lecture": `${moi} ${verbe} ${autre}, ${pour}-${contre}${m.vainqueur ? "" : ", en cours"}` }, `${pour}-${contre}`);
   };
-  return tableauCroise(t.id, el("tr", {}, el("td", {}), joueurs.map(n => el("th", { scope: "col", "aria-label": n }, avatar(n, 24)))),
-    joueurs.map(n => el("tr", {}, el("th", { scope: "row" }, avatar(n, 24), el("span", {}, n)),
-      joueurs.map(autre => autre === n ? el("td", { class: "soi" }) : score(n, autre)))));
+  return tableauCroise(t.id, el("tr", {}, el("td", {}), joueurs.map(n => el("th", { scope: "col" }, pion(n, joueurs)))),
+    joueurs.map(n => el("tr", { class: n === app.moi ? "moi" : "" }, el("th", { scope: "row" }, pion(n, joueurs)),
+      joueurs.map(autre => autre === n ? el("td", { class: "soi" }) : score(n, autre)))), joueurs.length);
 }
 
 /* Les deux prochains matchs dans l'ordre des rondes, entre des joueurs libres : ni en train de jouer, ni déjà annoncés. */
@@ -193,14 +211,15 @@ function pagesScores(t) {
   const detail = l => `${pluriel(t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length, "résultat")} sur ${t.jeux.length}`;
   const cellule = (j, nom) => {
     const r = jeux[j.id].resultats[nom];
-    return r ? el("td", { class: "points-" + r.points, title: r.texte }, r.points) : el("td", { "aria-label": "pas joué" }, "\u00b7");
+    return r ? el("td", { class: "points-" + r.points, "data-lecture": `${nom}, ${j.nom} : ${r.texte}, ${pluriel(r.points, "point")}` }, r.points)
+      : el("td", { "aria-label": "pas joué", "data-lecture": `${nom}, ${j.nom} : pas encore joué` }, "\u00b7");
   };
   return [
     faits > 0 && ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
     ["jeux", "Tableau", () => [
-      tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, j.nom)), ajustes && el("th", { scope: "col", class: "nom-jeu" }, "Bonus")),
-        classement.map(l => el("tr", {}, el("th", { scope: "row" }, avatar(l.nom, 24), el("span", {}, l.nom)), t.jeux.map(j => cellule(j, l.nom)),
-          ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : "")))),
+      tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, el("span", {}, j.nom))), ajustes && el("th", { scope: "col", class: "nom-jeu" }, el("span", {}, "Bonus"))),
+        classement.map(l => el("tr", { class: l.nom === app.moi ? "moi" : "" }, el("th", { scope: "row" }, pion(l.nom, classement.map(x => x.nom))), t.jeux.map(j => cellule(j, l.nom)),
+          ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : ""))), t.jeux.length),
       el("p", { class: "doux petit note" }, "Un point au milieu : pas encore joué."),
       el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
         el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
