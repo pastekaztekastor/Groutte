@@ -8,7 +8,10 @@ nom=la-groutte.champemont.fr
 secrets=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/secrets/raspberry
 umask 077
 mkdir -p "$secrets"
-[ -x "$secrets/outil/bin/certbot" ] || { python3 -m venv "$secrets/outil" && "$secrets/outil/bin/pip" install --quiet certbot; }
+if [ ! -x "$secrets/outil/bin/certbot" ]; then
+	python3 -m venv "$secrets/outil" || { rm -rf "$secrets/outil"; echo "Il manque un outil : sudo apt install python3-venv, puis relance." >&2; exit 1; }
+	"$secrets/outil/bin/pip" install --quiet certbot
+fi
 "$secrets/outil/bin/certbot" certonly --manual --preferred-challenges dns --cert-name "$nom" -d "$nom" \
 	--key-type ecdsa --agree-tos --register-unsafely-without-email \
 	--config-dir "$secrets/acme" --work-dir "$secrets/acme/travail" --logs-dir "$secrets/acme/journaux"

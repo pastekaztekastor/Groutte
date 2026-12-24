@@ -13,7 +13,7 @@ Le gîte et la salle n'ont pas d'internet, et la 4G y est trop faible pour servi
 
 ## 1. Fabriquer la carte
 
-Sur le PC, depuis la racine du dépôt.
+Sur le PC, depuis la racine d'une copie neuve du dépôt : `git clone --recurse-submodules https://github.com/pastekaztekastor/Groutte.git`.
 
 **Le certificat** (une fois, cinq minutes). Sans lui, les téléphones refusent la connexion.
 
@@ -35,7 +35,7 @@ Il demande le nom et le mot de passe du Wi-Fi, prend ta clé SSH (`~/.ssh/id_*.p
 
 **Flasher.** Raspberry Pi Imager > Pi 3 > « Utiliser image personnalisée » > `a-flasher.img`, sur une carte de 8 Go ou plus. S'il propose des réglages (nom, Wi-Fi, SSH), réponds **non** : tout est déjà dedans.
 
-**Démarrer.** Carte dans la Raspberry, puis le courant. Le premier démarrage prend quelques minutes (la carte s'agrandit), les suivants une à deux.
+**Démarrer.** Rien sur le câble réseau, ou la box de la maison. Carte dans la Raspberry, puis le courant. Le premier démarrage prend quelques minutes (la carte s'agrandit), les suivants une à deux.
 
 ## 2. L'essayer, chez toi
 
