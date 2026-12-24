@@ -115,7 +115,7 @@ L'envoi est aussi inscrit dans le journal du staff (voir [Staff > Comptes](compt
 - **Le staff qui envoie** reçoit l'annonce s'il est dans les destinataires, comme les autres : il la retrouve ainsi dans ses Pings reçus.
 - **Les membres muets** reçoivent les annonces comme tout le monde.
 - **Ceux qui n'ont pas les notifications** (aucun appareil abonné) ne reçoivent pas la notification. Ils voient l'annonce à leur prochaine ouverture de l'appli, avec une invitation à activer les notifications (voir [Pings reçus](../communaute/pings.md)). La page le dit avant l'envoi, pour qu'on les prévienne aussi autrement.
-- **Une annonce par heure et par staff**, au plus.
+- **Pas d'attente entre deux annonces** (réglage `attente_annonces` de `config.json`, à 0). La même annonce deux fois en moins d'une minute est refusée : c'est un double appui.
 - **Il n'y a pas d'annonce programmée** : l'appli n'a pas de tâche planifiée.
 
 ## Notifications
@@ -128,7 +128,7 @@ L'envoi est refusé si :
 - il n'y a aucun destinataire ;
 - le titre ou le texte est vide ;
 - le texte dépasse 120 caractères ;
-- le staff a déjà envoyé une annonce il y a moins d'une heure : la page dit dans combien de temps il pourra.
+- la même annonce (titre, texte, page et destinataires) vient de partir, il y a moins d'une minute.
 
 Et aussi :
 - **Tous les destinataires sont sans notifications** : l'envoi est accepté, avec l'avertissement. L'annonce les attend dans Pings reçus.
@@ -138,6 +138,9 @@ Et aussi :
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
 -
+
+## Historique
+- 2026-12-24 : demandé par Mathurin : plus de limite d'une annonce par heure. Un double appui reste sans effet.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Pings reçus](../communaute/pings.md)

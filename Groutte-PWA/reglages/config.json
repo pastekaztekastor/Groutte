@@ -19,6 +19,8 @@
     "categorie_inscriptions": "gite",
     "_aide_lien_fiche": "La page qui s'ouvre quand on touche la notification d'un message au staff ({nom} : l'expéditeur).",
     "lien_fiche": "#carnet/{nom}",
+    "_aide_attente_annonces": "Staff > Annonces : les minutes à attendre entre deux annonces d'un même staff. 0 : pas de limite.",
+    "attente_annonces": 0,
     "_aide_sejour": "Dates du séjour (AAAA-MM-JJ) : le premier et le dernier jour. Elles bornent les dates, les lits et les repas.",
     "sejour": {
         "debut": "2026-12-28",
