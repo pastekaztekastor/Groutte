@@ -356,6 +356,7 @@ a.widget:active { background: var(--surface-2); }
 .tournoi.inscrit { box-shadow: inset 0 0 0 2px var(--c9); }
 .tournoi h4 { margin: var(--e2) 0 0; font-size: var(--t-petit); text-transform: uppercase; color: var(--texte-doux); font-weight: 600; }
 .tournoi p, .tournoi ul { margin: 0; }
+.tournoi > .lien-discret { display: flex; align-items: center; justify-content: center; }
 .jeux-tournoi { padding: 0; list-style: none; display: grid; gap: var(--e1); }
 .jeux-tournoi li { display: flex; align-items: center; gap: var(--e2); }
 .jeux-tournoi .icone { width: 18px; height: 18px; color: var(--texte-doux); }

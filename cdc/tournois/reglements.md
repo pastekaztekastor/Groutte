@@ -4,42 +4,49 @@
 
 # Tournois > Règlements
 
-
 ## But
 <!-- À quoi sert la page, en une ou deux phrases. -->
-- À décrire.
+- Expliquer aux joueurs comment se joue chaque tournoi, en une page courte.
 
 ## Qui voit, qui agit
 <!-- Plouc, staff, ou seulement la personne concernée. -->
-- À décrire.
+- **Tout le monde**, inscrit ou non. Rien ne s'y saisit.
 
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
-- À décrire.
+- **« Comment ça se joue »** (`#tournoi-regles/<id>`), ouverte depuis la carte du tournoi et depuis ses infos : quelques titres, une ou deux phrases chacun.
+- **Guilty Gear** : tous contre tous, les rencontres, un match, les points, le classement.
+- **Multijeux** : quand jouer, les points, qui gagne un jeu, l'égalité, le classement.
+- **King of Fighters** : « Le déroulement de ce tournoi reste à venir », sans page.
 
 ## Actions
 <!-- Chaque bouton ou saisie, et ce qui se passe ensuite. -->
-- À décrire.
+- Aucune.
 
 ## Données
 <!-- Ce qui est enregistré, et d'où viennent les données lues ailleurs. -->
-- À décrire.
+- Les réglages du tournoi (`reglages/tournois.json`) et l'état du tournoi : le nombre de joueurs et de matchs, la valeur des joueurs, ce qui gagne à chaque jeu. Le texte suit donc ce que le staff règle.
 
 ## Règles et calculs
 <!-- Formules, répartitions, valeurs par défaut. -->
-- À décrire.
+- Le texte décrit ce que l'appli calcule : voir [Guilty Gear](guilty-gear.md) et [Multijeux](multijeux.md). Si un calcul change, changer aussi `static/js/regles-tournois.js`.
 
 ## Notifications
 <!-- Qui reçoit quoi, et quand. -->
-- À décrire.
+- Aucune.
 
 ## Cas limites
 <!-- Ce qui doit être refusé, et les cas bizarres. -->
-- À décrire.
+- Avant le tirage, le nombre de matchs est calculé d'après les inscrits.
+- Pendant le guide de bienvenue, la page n'est pas proposée.
 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
-- À décrire.
+- Le déroulement de King of Fighters.
+- Les questions ouvertes de Guilty Gear et de Multijeux : la page dit ce que l'appli fait aujourd'hui.
+
+## Historique
+- 2026-12-24 : créée à la demande de Mathurin, d'après les messages de Pestolax.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Leaderboard](../tournois/leaderboard.md)

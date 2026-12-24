@@ -16,7 +16,7 @@ import { depensesVisibles, mesDepenses, resumeDepenses } from "./depenses.js";
 const NOMS = { gite: "le gîte", salle: "la salle" };
 const ETATS = { remboursee: "remboursée", partielle: "remboursée en partie", "a-rembourser": "à rembourser" };
 const TYPES = { depense: "", report: "Report", avoir: "Avoir", manque: "Manque", retard: "Nuits en plus", remboursement: "Remboursement", grace: "Grâce", manuelle: "" };
-const enumerer = noms => noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}` : noms[0] || "";
+export const enumerer = noms => noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}` : noms[0] || "";
 const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
 const aUneLimite = x => x.lignes.some(l => l.quoi !== "dettes");
 

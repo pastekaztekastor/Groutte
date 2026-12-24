@@ -1,5 +1,6 @@
 import { app, el, icone, avatar, envoyer, pluriel } from "./commun.js";
 import { avancementTournoi, vueTournoiDirect } from "./direct.js";
+import { vueRegles } from "./regles-tournois.js";
 
 /* #tournois : la vue générale, un bloc par tournoi (tournois.json, sur le serveur) : m'inscrire, et où ça en est.
    #tournois/<id> : un tournoi. Avant le tirage, ses infos ; pendant, ses matchs et ses classements (direct.js).
@@ -20,6 +21,9 @@ const inscrits = t => el("div", { class: "inscrits-tournoi" },
 
 const inscription = t => el("label", { class: "ligne inscription-tournoi" }, el("span", { class: "ligne-texte" }, "Je m'inscris"), interrupteur(t));
 
+const lienRegles = (t, classe) => t.format ? el("a", { class: classe, href: "#tournoi-regles/" + t.id }, "Comment ça se joue")
+  : el("p", { class: "doux petit note" }, "Le déroulement de ce tournoi reste à venir.");
+
 /* Les infos complètes d'un tournoi. */
 function bloc(t) {
   return el("section", { class: "carte tournoi" + (inscrit(t) ? " inscrit" : "") },
@@ -39,11 +43,12 @@ function resume(t) {
     el("p", { class: "doux" }, avancementTournoi(t) || t.jeux.map(j => j.nom).slice(0, 3).join(", ") + (t.jeux.length > 3 ? ` et ${t.jeux.length - 3} autres jeux` : "")),
     inscrits(t),
     inscription(t),
-    el("a", { class: "btn large", href: "#tournois/" + t.id }, avancementTournoi(t) ? t.format === "rondes" ? "Matchs, tableau et classement" : "Tableau et classement" : "Voir le tournoi"));
+    el("a", { class: "btn large", href: "#tournois/" + t.id }, avancementTournoi(t) ? t.format === "rondes" ? "Matchs, tableau et classement" : "Tableau et classement" : "Voir le tournoi"),
+    lienRegles(t, "lien-discret"));
 }
 
 export function blocsTournois() {
-  return app.etat.tournois.length ? app.etat.tournois.map(bloc) : el("p", { class: "doux" }, "Pas encore de tournoi annoncé.");
+  return app.etat.tournois.length ? app.etat.tournois.map(t => bloc(t)) : el("p", { class: "doux" }, "Pas encore de tournoi annoncé.");
 }
 
 function vueTournois() {
@@ -52,7 +57,13 @@ function vueTournois() {
 
 export function ecranTournois(argument) {
   const t = app.etat.tournois.find(x => x.id === argument);
-  return t ? { titre: t.nom, retour: ["#tournois", "Tournois"], vue: () => vueTournoiDirect(t, bloc) } : { titre: "Tournois", vue: vueTournois };
+  return t ? { titre: t.nom, retour: ["#tournois", "Tournois"], vue: () => vueTournoiDirect(t, x => [bloc(x), lienRegles(x, "btn large")]) } : { titre: "Tournois", vue: vueTournois };
+}
+
+/* #tournoi-regles/<id> : comment ce tournoi se joue (regles-tournois.js). */
+export function ecranRegles(argument) {
+  const t = app.etat.tournois.find(x => x.id === argument);
+  return t ? { titre: "Comment ça se joue", retour: ["#tournois/" + t.id, t.nom], vue: () => vueRegles(t) } : ecranTournois("");
 }
 
 export function resumeTournois() {

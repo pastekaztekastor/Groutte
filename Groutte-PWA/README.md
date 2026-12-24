@@ -46,6 +46,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | --- | --- |
 | `serveur/projet.py` | Le point d'entrée : importe les modules de Groutte (le socle l'importe). |
 | `serveur/branchements.py` | **Tout ce que Groutte branche sur le socle** : ce que chaque compte voit en plus (séjour, budget, forum, tournois, LLM), les cartes des comptes (fiche, rôles automatiques), les filtres d'annonce, la protection des hébergeurs et des soldes à la désactivation, les vérifications (literie, rappels datés, inscription tardive), le détail d'un fil du forum. |
+| `static/js/regles-tournois.js` | « Comment ça se joue » : les règles de chaque tournoi, écrites d'après ses réglages. |
 | `serveur/nouveautes.py`, `static/js/nouveautes.js` | Quoi de neuf : « Tout effacer », et une notification lue dès que sa page est vue. |
 | `serveur/donnees.py` | Les chemins des fichiers de données de Groutte, et les flairs et réactions du forum. |
 | `serveur/fiche.py` | Ma fiche (champs de `/api/profil`, régimes, catégories, couchage) et Moyen de paiement (`/api/paiement`, IBAN vérifié...). |

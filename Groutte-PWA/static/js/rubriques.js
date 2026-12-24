@@ -10,7 +10,7 @@ import { vueContact } from "./contact.js";
 import { aPayerA, aConfirmerArgent, ecranArgent, resumeArgent, vuePayer } from "./argent.js";
 import { ecranSejour, resumeSejour } from "./mon-sejour.js";
 import { ecranRepas, resumeRepas } from "./repas.js";
-import { ecranTournois, resumeTournois } from "./tournois.js";
+import { ecranTournois, ecranRegles, resumeTournois } from "./tournois.js";
 import { depensesVisibles, vueDepenses, vueSaisie, vueDepense, titreDepense, nouvelleDepense } from "./depenses.js";
 import { vueMenuDetail, vueSaisieMenu, titreMenu } from "./menu.js";
 import { nonLus } from "./pings.js";
@@ -141,6 +141,7 @@ function choisirEcran(rubrique, argument) {
 
   // Tournois
   if (rubrique === "tournois") return ecranTournois(argument);
+  if (rubrique === "tournoi-regles") return ecranRegles(argument);
   // La saisie d'un tournoi est au staff ; les autres arrivent sur la page qui le suit.
   if (rubrique === "tournoi" && argument && estStaff()) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument), detailVide: detailTournoi(argument) };
   if (rubrique === "tournoi-ronde" && argument && estStaff()) return { titre: titreRonde(argument), retour: retourRonde(argument), liste: retourRonde(argument)[0], vue: () => vueRonde(argument) };

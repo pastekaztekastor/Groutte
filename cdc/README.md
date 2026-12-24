@@ -152,7 +152,7 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Tournois   | [Multijeux](tournois/multijeux.md)                      | 4        | rédigé   |
 | Tournois   | [Jeux](tournois/jeux.md)                                | 4        |          |
 | Tournois   | [Planning](tournois/planning.md)                        | 4        |          |
-| Tournois   | [Règlements](tournois/reglements.md)                    | 4        |          |
+| Tournois   | [Règlements](tournois/reglements.md)                    | 4        | rédigé   |
 | Tournois   | [Leaderboard](tournois/leaderboard.md)                  | 4        |          |
 | Drop box   | [Photos et vidéos](dropbox/photos-videos.md)            | 4        |          |
 | Drop box   | [Musique](dropbox/musique.md)                           | 4        |          |
