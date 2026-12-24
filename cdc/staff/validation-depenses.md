@@ -51,6 +51,7 @@ Détail :
 - **Valider (un staff autre que l'auteur)** : la dépense devient **Validée**, et ne se modifie plus. Les parts de chacun sont calculées et figées à ce moment. Elle passe dans la liste Validées.
 - **Refuser** : la dépense revient en **Brouillon** chez son auteur, avec un motif obligatoire qui explique pourquoi. Elle sort des deux listes.
 - **Supprimer une dépense validée** (un essai, un doublon, une erreur). C'est définitif : il faut **retaper le montant**, et un message facultatif dit pourquoi. La dépense disparaît des comptes de chacun, avec la photo du ticket et son aperçu. L'action est inscrite au journal du staff, avec le motif et le montant de la dépense.
+- **Sur ordinateur** (900 px et plus), **Valider** et **Refuser** restent visibles en bas de l'écran. Une fois la dépense traitée, la suivante en attente s'ouvre, dans l'ordre d'envoi, sans celles du staff lui-même ; sans suivante, on revient à la liste.
 - **Toucher la photo** : elle s'ouvre en plein écran, avec le zoom.
 
 ## Données
