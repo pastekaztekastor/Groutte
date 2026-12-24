@@ -105,7 +105,7 @@ def changer_mode(d):
 
 def exiger_depenses_visibles(d):
     if not d.staff and not lire_reglages()["depenses_visibles"]:
-        raise Refus("la page Dépenses n'est pas encore ouverte")
+        raise Refus("les dépenses ne sont pas encore ouvertes")
 
 
 @route("/api/compta/depenses-visibles")
@@ -121,7 +121,7 @@ def regler_depenses_visibles(d):
     import staff
     staff.noter(d, "compta-depenses", detail="visible" if visibles else "cachée")
     if visibles:
-        notifier(d.config, "depenses", "Dépenses", "La page Dépenses est ouverte : note ce que tu paies pour le groupe.",
+        notifier(d.config, "depenses", "Dépenses", "Tu as payé pour les autres ? Note-le dans Argent.",
                  "#depenses", sauf=d.nom)
 
 

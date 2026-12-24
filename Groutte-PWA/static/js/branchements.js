@@ -34,7 +34,7 @@ Object.assign(extensions.staff.phrases, {
   "compta-mode": l => `a changé le mode de remboursement (${l.detail})`,
   "compta-categorie": l => `a réglé une catégorie (${l.detail})`,
   "compta-categorie-supprimee": l => `a supprimé la catégorie ${l.detail}`,
-  "compta-depenses": l => `a rendu la page Dépenses ${l.detail}`,
+  "compta-depenses": l => `a rendu les dépenses ${l.detail}`,
   "compta-repas": l => `a réglé un repas géré (${l.detail})`,
   "compta-cloture": () => "a clôturé les comptes",
   "gite-literie": l => `a réglé la literie du gîte (${l.detail})`,
@@ -77,21 +77,20 @@ Object.assign(extensions.annonces, {
     ["Filtrer par info manquante", [["presence", "Présence non renseignée"], ["lit", "Pas de lit, alors qu'il en restait"], ["literie", "Literie non renseignée"],
       ["fiche", "Fiche incomplète"], ["alcool", "Alcool non coché (pour le SAM)"]]],
   ],
-  pages: [["#pings", "Pings reçus"], ["#presence", "Présence"], ["#lits", "Lits"], ["#repas", "Mes repas"], ["#menu", "Menu"], ["#tournois", "Tournois"], ["#direct", "Tournois en direct"],
-    ["#comptes", "Remboursement"], ["#creances", "Créances gîte et salle"], ["#depenses", "Dépenses"], ["#faq", "FAQ"],
-    ["#fiche", "Ma fiche"], ["#rembourser", "Moyen de paiement"], ["#notifications", "Notifications"], ["#forum", "Forum"],
-    ["#contact", "Contacter le staff"], ["#carnet", "Carnet d'adresses"]],
-  pageDuFiltre: { gite: "#creances", salle: "#creances", doit: "#comptes", sans_moyen: "#rembourser", presence: "#presence",
-    tardifs: "#presence", lit: "#lits", literie: "#fiche", fiche: "#fiche", alcool: "#fiche" },
+  pages: [["#pings", "Quoi de neuf"], ["#argent", "Argent"], ["#sejour", "Mon séjour"], ["#sejour/dates", "Mon séjour : mes dates"], ["#sejour/lit", "Mon séjour : mon lit"],
+    ["#sejour/affaires", "Mon séjour : ce que j'apporte"], ["#repas", "Repas"], ["#tournois", "Tournois"], ["#forum", "Forum"], ["#carnet", "Les ploucs"],
+    ["#contact", "Contacter le staff"], ["#fiche", "Ma fiche"], ["#rembourser", "Moyen de paiement"], ["#notifications", "Notifications"], ["#faq", "Questions fréquentes"]],
+  pageDuFiltre: { gite: "#argent", salle: "#argent", doit: "#argent", sans_moyen: "#rembourser", presence: "#sejour/dates",
+    tardifs: "#sejour/dates", lit: "#sejour/lit", literie: "#sejour/affaires", fiche: "#fiche", alcool: "#fiche" },
   /* Le message d'exemple, prérempli quand un seul filtre est coché. */
   exemples: {
     gite: ["Gîte : dernier rappel", "Il te reste 3 jours pour payer ta part du gîte !"],
     salle: ["Salle : dernier rappel", "Il te reste 3 jours pour payer ta part de la salle !"],
-    doit: ["Remboursements", "Tu dois encore de l'argent à des ploucs : tout est dans Remboursement."],
+    doit: ["Remboursements", "Tu dois encore de l'argent à des ploucs : tout est dans Argent."],
     sans_moyen: ["Moyen de paiement", "Indique comment on peut te rembourser, sinon personne ne pourra le faire !"],
-    presence: ["Présence", "Dis-nous quels jours tu viens, pour qu'on prévoie les lits et les repas."],
+    presence: ["Tes dates", "Dis-nous quels jours tu viens, pour qu'on prévoie les lits et les repas."],
     lit: ["Lits", "Il reste des lits : réserve le tien avant qu'il n'y en ait plus."],
-    literie: ["Literie", "Indique dans Ma fiche si tu apportes un matelas ou un duvet."],
+    literie: ["Literie", "Dis-nous si tu apportes un matelas ou un duvet."],
     fiche: ["Ma fiche", "Complète ta fiche (prénom, téléphone) pour qu'on puisse te joindre."],
     alcool: ["SAM", "Tu ne prends pas d'alcool : tu veux bien être SAM pour les autres ?"],
   },
@@ -128,7 +127,7 @@ Object.assign(extensions.annonces.calculs, {
 
 /* --- Contacter le staff : une page provisoire, en attendant les messages privés ----------------------------------
    Le Discord de gestion, puis les hébergeurs et le staff. Tous les boutons qui devaient ouvrir un message privé
-   (Demander à l'hébergeur, Demander un arrangement...) mènent ici. */
+   (demander un arrangement...) mènent ici. */
 
 extensions.contact.entete = () => el("section", { class: "carte" },
   el("p", {}, "En attendant les messages privés dans l'appli, passe par Discord ou appelle."),
@@ -137,6 +136,8 @@ extensions.contact.entete = () => el("section", { class: "carte" },
 extensions.contact.groupes = actifs => {
   const gite = app.etat.gite;
   const lieux = nom => [gite.gite.hebergeur === nom && "Gîte", gite.salle.hebergeur === nom && "Salle"].filter(Boolean).join(" et ");
-  return [{ titre: "Hébergeurs", personnes: actifs.filter(c => lieux(c.nom)).map(c => [c, lieux(c.nom)]) }];
+  const cles = actifs.filter(c => c.roles.includes("cles") && !lieux(c.nom));
+  return [{ titre: "Hébergeurs", personnes: actifs.filter(c => lieux(c.nom)).map(c => [c, lieux(c.nom)]) },
+    { titre: "Les clés du gîte", personnes: cles.map(c => [c, ""]) }];
 };
 extensions.contact.aide = "Une notification à tous les staffs, pour une urgence ou un « appelle-moi ». Pas de réponse dans l'appli : le staff te rappelle, ou répond sur Discord.";

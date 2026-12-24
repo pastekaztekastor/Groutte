@@ -110,7 +110,7 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 
 /* --- Présence -------------------------------------------------------------------------------------------- */
 .choix-point { flex-wrap: wrap; }
-.choix-point .ligne-texte { flex: 0 0 64px; }
+.ligne.choix-point > .ligne-texte { flex: 1 0 100%; }   /* au-dessus : à côté, la date choisie était coupée sur un téléphone */
 .choix-point select { flex: 1 1 110px; width: auto; min-width: 0; }
 .resultat-dates { font-size: var(--t-titre); font-weight: 700; margin-bottom: var(--e2); }
 
@@ -142,7 +142,7 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .etat-depense { font-size: var(--t-petit); font-weight: 600; color: var(--texte-doux); }
 .etat-depense.attente { color: var(--c11); }
 .etat-depense.validee { color: var(--vert-texte); }
-.segments-trois button { font-size: var(--t-mini); }
+.segments-trois button, .segments-serres button { font-size: var(--t-mini); }
 .ticket { display: grid; gap: var(--e2); justify-items: start; }
 .apercu-ticket { max-width: 100%; max-height: 240px; border-radius: var(--r-petit); object-fit: contain; }
 .ticket-grand { display: block; width: 100%; padding: 0; border: none; background: none; margin-top: var(--e3); }

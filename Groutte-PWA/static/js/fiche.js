@@ -115,7 +115,7 @@ export const blocCouchage = m => [
   el("h2", {}, "Couchage"),
   couchage(m),
   el("p", { class: "doux petit note" }, "Ce que tu apportes pour dormir. Un matelas gonflable 2 places compte pour 2 matelas si tu es d'accord pour le partager. Ce que tu apportes n'est compté que les nuits où tu es là. ",
-    el("a", { href: "#lits" }, "Voir les Lits")),
+    el("a", { href: "#sejour/lit" }, "Choisir un lit")),
 ];
 
 export function vueFiche() {
@@ -132,7 +132,6 @@ export function vueFiche() {
     blocIdentite(m),
     blocPartage(m),
     blocAlimentation(m),
-    blocCouchage(m),
 
     el("h2", {}, "Photos et vidéos"),
     el("div", { class: "liste-groupee" },
@@ -145,7 +144,7 @@ export function vueFiche() {
       autresRoles.map(r => el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, r.nom),
         el("span", { class: "ligne-valeur" }, r.type === "staff" ? "attribué par le staff" : "automatique")))),
     el("p", { class: "doux petit note" }, "Tes rôles s'affichent dans le carnet d'adresses. Ils ne donnent aucun droit sur l'appli."),
-    el("p", { class: "doux petit note" }, el("a", { href: "#reglages" }, "Thème, mode sombre et code"), " : dans Réglages."),
+    el("p", { class: "doux petit note" }, el("a", { href: "#reglages/apparence" }, "Thème, mode sombre et code"), " : dans Réglages."),
   ];
 }
 

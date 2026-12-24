@@ -5,7 +5,7 @@ import { ouvrirVisionneuse } from "./visionneuse.js";
 
 /* #gite-salle : Staff > Gîte et salle. Les dates limites, le gîte et la salle (montant, hébergeur, ouverture des
    paiements ; la répartition se règle dans Réglages compta), les exemptions, les couchages (lits, plan, salle), le suivi par personne et
-   les inscriptions tardives. Les calculs sont ceux de Créances : cette page ne fait que fournir les réglages. */
+   les inscriptions tardives. Les calculs sont ceux de Argent (creances.js) : cette page ne fait que fournir les réglages. */
 
 const LIEU = { gite: "Gîte", salle: "Salle" };
 const actifs = () => app.etat.comptes.filter(c => !c.desactive);
@@ -53,7 +53,7 @@ function blocLieu(quoi) {
     el("div", { class: "liste-groupee" },
       ligne("Montant", montant, el("span", { class: "doux" }, "€")),
       ligne("Hébergeur", hebergeur),
-      sansMoyen && el("p", { class: "alerte-ligne dans-liste" }, icone("info"), `${r.hebergeur} n'a aucun moyen de paiement dans Me rembourser.`),
+      sansMoyen && el("p", { class: "alerte-ligne dans-liste" }, icone("info"), `${r.hebergeur} n'a aucun moyen de paiement (Ma fiche > Moyen de paiement).`),
       el("a", { class: "ligne", href: "#reglages-compta" }, el("span", { class: "ligne-texte" }, "Répartition",
         el("span", { class: "doux petit" }, r.repartition === "egale" ? "parts égales" : "au prorata des nuits")), icone("chevron-droite")),
       el("div", { class: "ligne" }, ouvert
@@ -91,7 +91,7 @@ function exemptions() {
           el("span", { class: "coches" }, Object.keys(EXEMPTIONS).map(coche)));
       }),
       el("div", { class: "ligne" }, ajout)),
-    el("p", { class: "doux petit note" }, "Les exemptions restent anonymes ailleurs : Créances n'en affiche que le nombre. Communauté : la personne ne participe à aucune catégorie des dépenses pour la communauté, à partir des dépenses validées ensuite."),
+    el("p", { class: "doux petit note" }, "Les exemptions restent anonymes ailleurs : la page du calcul n'en affiche que le nombre. Communauté : la personne ne participe à aucune catégorie des dépenses pour la communauté, à partir des dépenses validées ensuite."),
   ];
 }
 

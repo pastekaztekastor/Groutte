@@ -1,11 +1,12 @@
-import { app, el, icone, envoyer, ouvrirFeuille, fermerModale, notifier, dateCourte, pluriel, urlApercu } from "./commun.js";
+import { app, el, icone, estStaff, envoyer, ouvrirFeuille, fermerModale, notifier, dateCourte, pluriel, urlApercu } from "./commun.js";
 import { nuitsDe } from "./sejour.js";
 import { ouvrirVisionneuse } from "./visionneuse.js";
 
-/* #lits : Gîte > Lits. Le tableau des lits (lignes) et des nuits (colonnes) : toucher une case libre la réserve,
+/* Mon séjour (mon-sejour.js) > #sejour/lit : un lit pour tout mon séjour, en une touche. #sejour/nuits : le tableau, pour
+   changer de lit certaines nuits. Le tableau des lits (lignes) et des nuits (colonnes) : toucher une case libre la réserve,
    toucher la sienne la libère. Sans réservation, on dort par terre. La bulle Plan ouvre le plan et sa légende.
    En bas de chaque colonne : les lits libres, et ce qui reste de matelas et de duvets cette nuit-là une fois servis
-   ceux qui dorment par terre ou dans un lit incomplet (lits.py, bilan). Ce que chacun apporte se dit dans Ma fiche. */
+   ceux qui dorment par terre ou dans un lit incomplet (lits.py, bilan) : pour le staff seulement, c'est lui qui complète. */
 
 const SALLE = "salle";
 const prenom = nom => (app.etat.comptes.find(c => c.nom === nom)?.prenom || nom).split(" ")[0];
@@ -16,31 +17,33 @@ const nomLit = lit => lit === SALLE ? "la salle" : `le lit ${lit}`;
 async function toucher(nuit, lit, places) {
   const deja = occupants(nuit, lit);
   if (deja.includes(app.moi)) return envoyer("lits/liberer", { nuit });
-  if (!nuitsDe(app.moi).includes(nuit)) return notifier("Tu n'es pas là cette nuit-là : change d'abord tes dates dans Présence.");
+  if (!nuitsDe(app.moi).includes(nuit)) return notifier("Tu n'es pas là cette nuit-là : change d'abord tes dates dans Mon séjour.");
   if (places && deja.length >= places) return notifier("Ce lit est plein cette nuit-là.");
   if (await envoyer("lits/reserver", { nuit, lit }) && lit !== SALLE && deja.length) {
     notifier(`Tu dormiras avec ${deja.join(" et ")}.`, true);
   }
 }
 
+/* Un lit pour toutes mes nuits. */
+async function prendre(lit) {
+  if (!await envoyer("lits/tout", { lit })) return;
+  fermerModale();
+  const pleines = app.etat.lits_pleins || [];
+  notifier(pleines.length ? `C'est noté, sauf les nuits du ${pleines.map(dateCourte).join(", ")} : ${nomLit(lit)} y était plein.`
+    : `C'est noté : ${nomLit(lit)}, toutes tes nuits.`, !pleines.length);
+}
+
 /* L'infobulle d'un lit : sa description, et « Ce lit pour toutes mes nuits ». */
 function infoLit(l) {
-  const mesNuits = nuitsDe(app.moi);
   ouvrirFeuille(l.lettre === SALLE ? "Salle" : `Lit ${l.lettre}`, [
     el("p", {}, l.description || (l.lettre === SALLE ? "La salle des fêtes, places illimitées." : "Pas de description.")),
     l.places && el("p", { class: "doux petit" }, pluriel(l.places, "place"), l.complet === false && " · sans couette : il faut un duvet"),
-    mesNuits.length > 0 && el("button", {
-      class: "btn principal large", type: "button",
-      onclick: async () => {
-        if (!await envoyer("lits/tout", { lit: l.lettre })) return;
-        fermerModale();
-        const pleines = app.etat.lits_pleins || [];
-        notifier(pleines.length ? `C'est noté, sauf les nuits du ${pleines.map(dateCourte).join(", ")} : ${nomLit(l.lettre)} y était plein.`
-          : `${nomLit(l.lettre)} est à toi pour toutes tes nuits.`.replace(/^./, c => c.toUpperCase()), !pleines.length);
-      },
-    }, "Ce lit pour toutes mes nuits"),
+    nuitsDe(app.moi).length > 0 && el("button", { class: "btn principal large", type: "button", onclick: () => prendre(l.lettre) }, "Ce lit pour toutes mes nuits"),
   ]);
 }
+
+/* Les couchages : les lits, et la salle si le staff l'a ouverte. */
+const couchages = () => [...app.etat.gite.lits, ...(app.etat.gite.salle_couchage ? [{ lettre: SALLE, description: "La salle des fêtes", places: 0 }] : [])];
 
 /* Le plan : l'image envoyée par le staff (les lettres y sont dessinées), puis la légende. */
 export function ouvrirPlan() {
@@ -55,8 +58,8 @@ export function ouvrirPlan() {
 }
 
 function tableau() {
-  const { lits, salle_couchage: salle } = app.etat.gite;
-  const lignes = [...lits, ...(salle ? [{ lettre: SALLE, description: "", places: 0 }] : [])];
+  const { lits } = app.etat.gite;
+  const lignes = couchages();
   const nuits = app.etat.sejour.nuits;
   const mesNuits = nuitsDe(app.moi);
   const absente = nuit => !mesNuits.includes(nuit);
@@ -81,55 +84,84 @@ function tableau() {
         }))),
       el("tr", { class: "debut-totaux" }, el("th", { scope: "row" }, "Lits libres"),
         nuits.map(nuit => el("td", { class: "libres" + (libres(nuit) ? "" : " aucun") }, String(libres(nuit))))),
-      [["matelas", "Matelas"], ["duvets", "Duvets"]].map(([objet, titre]) => el("tr", {}, el("th", { scope: "row" }, titre),
+      estStaff() && [["matelas", "Matelas"], ["duvets", "Duvets"]].map(([objet, titre]) => el("tr", {}, el("th", { scope: "row" }, titre),
         nuits.map(nuit => {
           const r = reste(nuit, objet);
           return el("td", { class: "libres" + (r < 0 ? " aucun" : ""), title: r < 0 ? `Il en manque ${-r}` : null }, r < 0 ? `${r} !` : String(r));
         }))))));
 }
 
-/* Sous le tableau : ceux qui n'ont pas dit ce qu'ils apportent (comptés pour zéro). */
+/* Sous le tableau, pour le staff : ceux qui n'ont pas dit ce qu'ils apportent (comptés pour zéro). */
 function literie() {
   const muets = app.etat.sans_literie;
-  const moi = muets.includes(app.moi);
   return el("p", { class: "doux petit note" },
     muets.length ? `${muets.length > 1 ? `${muets.length} ploucs n'ont` : "1 plouc n'a"} pas dit ce qu'${muets.length > 1 ? "ils apportent" : "il apporte"} pour dormir : ${muets.length > 1 ? "ils comptent" : "il compte"} pour zéro. ` : "",
-    moi && el("a", { href: "#fiche" }, "Dis-le dans Ma fiche. "),
     "Matelas et Duvets : ce qui reste chaque nuit pour ceux qui dorment par terre (un matelas et un duvet) ou dans un lit sans couette (un duvet). Négatif : il en manque.");
 }
 
-function mesNuits() {
-  const nuits = nuitsDe(app.moi);
-  if (!nuits.length) return el("p", { class: "doux note" }, app.etat.gite.tardif
-    ? "Ton inscription tardive doit d'abord être acceptée."
-    : "Tu n'as pas de nuit au gîte. Saisis tes dates dans Présence.");
-  return el("div", { class: "liste-groupee" }, nuits.map(nuit => {
-    const lit = monLit(nuit);
-    return el("div", { class: "ligne" },
-      el("span", { class: "ligne-texte" }, `Nuit du ${dateCourte(nuit)}`),
-      el("span", { class: "ligne-valeur" }, lit ? (lit === SALLE ? "Salle" : `Lit ${lit}`) : "Par terre"),
-      lit && el("button", { class: "discret", type: "button", onclick: () => envoyer("lits/liberer", { nuit }) }, "Libérer"));
-  }));
+const sansNuit = () => el("p", { class: "doux note" }, app.etat.gite.tardif
+  ? "Ton inscription tardive doit d'abord être acceptée."
+  : ["Tu n'as pas de nuit au gîte. ", el("a", { href: "#sejour/dates" }, "Donne d'abord tes dates"), "."]);
+
+/* Un lit de la liste : libre pour tout mon séjour, à moi, ou pris au moins une nuit. */
+function ligneLit(l, nuits) {
+  const autres = nuit => occupants(nuit, l.lettre).filter(n => n !== app.moi);
+  const mien = nuits.every(n => monLit(n) === l.lettre);
+  const pleines = nuits.filter(n => l.places && autres(n).length >= l.places);
+  const avec = [...new Set(nuits.flatMap(autres))];
+  const detail = [
+    pleines.length === nuits.length ? `pris par ${avec.map(prenom).join(", ")}` : pleines.length ? `libre ${pluriel(nuits.length - pleines.length, "nuit")} sur ${nuits.length}`
+      : avec.length ? `avec ${avec.map(prenom).join(", ")}` : l.places ? pluriel(l.places, "place") : "places illimitées",
+    l.complet === false && "sans couette, prends un duvet",
+  ].filter(Boolean).join(" · ");
+  return el("div", { class: "ligne" },
+    el("span", { class: "ligne-texte" }, l.lettre === SALLE ? l.description : `Lit ${l.lettre}${l.description ? ` : ${l.description}` : ""}`, el("span", { class: "doux petit" }, detail)),
+    mien ? el("span", { class: "badge actif" }, "Mon lit")
+      : pleines.length < nuits.length && el("button", { class: "btn petit-bouton", type: "button", "aria-label": `Prendre ${nomLit(l.lettre)}`, onclick: () => prendre(l.lettre) }, "Prendre"));
 }
 
-export function vueLits() {
-  const { lits } = app.etat.gite;
-  if (!lits.length) return el("p", { class: "doux" }, "Le staff n'a pas encore déclaré les lits.");
-  const complet = app.etat.sejour.nuits.filter(n => lits.every(l => occupants(n, l.lettre).length >= l.places));
+export function vueLit() {
+  const nuits = nuitsDe(app.moi);
+  if (!app.etat.gite.lits.length) return el("p", { class: "doux" }, "Le staff n'a pas encore déclaré les lits.");
+  if (!nuits.length) return sansNuit();
+  // Le mien, puis ceux libres tout mon séjour, ceux libres quelques nuits, et les pleins.
+  const pleines = l => nuits.filter(n => l.places && occupants(n, l.lettre).length >= l.places).length;
+  const rang = l => nuits.every(n => monLit(n) === l.lettre) ? -1 : pleines(l) / nuits.length;
+  const tri = couchages().sort((a, b) => rang(a) - rang(b));
+  const miennes = nuits.filter(monLit);
   return [
-    el("p", { class: "doux petit note" }, "Touche une case libre pour réserver ce lit cette nuit-là, ta case pour la libérer, une lettre pour sa description. Sans lit, on dort par terre."),
-    tableau(),
-    literie(),
-    complet.map(n => el("p", { class: "alerte-ligne" }, icone("info"), `Nuit du ${dateCourte(n)} : plus de lit au gîte, il faudra dormir par terre.`)),
-    el("h2", {}, "Mes nuits"),
-    mesNuits(),
+    el("p", { class: "note" }, el("strong", {}, resumeLits()), " · ", pluriel(nuits.length, "nuit")),
+    el("div", { class: "liste-groupee" }, tri.map(l => ligneLit(l, nuits))),
+    el("div", { class: "actions" },
+      el("button", { class: "btn large", type: "button", onclick: ouvrirPlan }, "Voir le plan du gîte"),
+      el("a", { class: "btn large", href: "#sejour/nuits" }, "Changer de lit certaines nuits"),
+      miennes.length > 0 && el("button", { class: "lien-discret", type: "button", onclick: async () => {
+        if (!confirm("Laisser ta place toutes tes nuits ? Tu dormiras par terre.")) return;
+        for (const nuit of miennes) if (!await envoyer("lits/liberer", { nuit })) return;
+      } }, "Laisser mon lit")),
   ];
 }
 
+export function vueNuits() {
+  if (!app.etat.gite.lits.length) return el("p", { class: "doux" }, "Le staff n'a pas encore déclaré les lits.");
+  return [
+    el("p", { class: "doux petit note" }, "Touche une case libre pour y dormir cette nuit-là, la tienne pour la laisser. Sans lit, on dort par terre."),
+    !nuitsDe(app.moi).length && sansNuit(),
+    tableau(),
+    estStaff() && literie(),
+  ];
+}
+
+/* Où je dors, en quelques mots : « Lit C », « Lit C, puis lit A », « 2 nuits par terre ». */
 export function resumeLits() {
   const nuits = nuitsDe(app.moi);
   if (!app.etat.gite.lits.length) return "Lits pas encore déclarés";
   if (!nuits.length) return "Pas de nuit au gîte";
   const parTerre = nuits.filter(n => !monLit(n)).length;
-  return parTerre ? `${pluriel(parTerre, "nuit")} par terre` : "Un lit chaque nuit";
+  if (parTerre) return parTerre === nuits.length ? "Par terre" : `${pluriel(parTerre, "nuit")} par terre`;
+  const lits = [...new Set(nuits.map(monLit))].map(l => l === SALLE ? "salle" : `lit ${l}`);
+  return lits.join(", puis ").replace(/^./, c => c.toUpperCase());
 }
+
+/* Au moins une nuit sans lit, alors qu'il en reste un cette nuit-là. */
+export const litAPrendre = () => nuitsDe(app.moi).some(n => !monLit(n) && app.etat.gite.lits.some(l => occupants(n, l.lettre).length < l.places));

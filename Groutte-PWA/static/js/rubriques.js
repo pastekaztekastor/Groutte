@@ -1,42 +1,38 @@
 import { app, estStaff, nombreNouveautes, notifier } from "./commun.js";
-import { vueReglages, vueNotifications, vueAppli } from "./reglages.js";
-import { resumeNotifications } from "./notifs.js";
-import { estInstallee } from "./installation.js";
-import { vueFiche, resumeFiche } from "./fiche.js";
-import { vueRembourser, resumeRembourser } from "./rembourser.js";
+import { vueFiche } from "./fiche.js";
+import { vueRembourser } from "./rembourser.js";
+import { vueNotifications, vueAppli, vueReglages } from "./reglages.js";
+import { vueAide } from "./aide.js";
 import { vueCarnet, vueContact as vueFicheContact, titreContact, resumeCarnet } from "./carnet.js";
+import { telephone } from "./panneau.js";
 import { vueStaffComptes } from "./staff.js";
 import { vueForum, ouvrirCreation, rafraichirSujet } from "./forum.js";
 import { vueContact } from "./contact.js";
-import { vuePresence, resumePresence } from "./presence.js";
-import { vueLits, resumeLits, ouvrirPlan } from "./lits.js";
-import { vueRepas, resumeRepas } from "./repas.js";
-import { vueComptes, vueRembourserA, resumeComptes, aConfirmerComptes } from "./mes-comptes.js";
-import { vueCreances, vuePayer, titrePayer, resumeCreances, aConfirmer } from "./creances.js";
-import { vueDepenses, vueSaisie, vueDepense, titreDepense, resumeDepenses, nouvelleDepense } from "./depenses.js";
+import { aPayerA, aConfirmerArgent, ecranArgent, resumeArgent, vuePayer } from "./argent.js";
+import { ecranSejour, resumeSejour } from "./mon-sejour.js";
+import { ecranRepas, resumeRepas } from "./repas.js";
+import { ecranTournois, resumeTournois } from "./tournois.js";
+import { depensesVisibles, vueDepenses, vueSaisie, vueDepense, titreDepense, nouvelleDepense } from "./depenses.js";
+import { vueMenuDetail, vueSaisieMenu, titreMenu } from "./menu.js";
+import { vuePings, nonLus } from "./pings.js";
 import { vueFaq } from "./faq.js";
 import { vueGiteSalle, resumeGiteSalle } from "./gite-salle.js";
 import { vueReglagesCompta, resumeReglagesCompta } from "./reglages-compta.js";
 import { vueValidation, vueValidationDepense, titreValidation, resumeValidation, enAttente } from "./validation.js";
-import { vueMenu, vueMenuDetail, vueSaisieMenu, nouveauMenu, titreMenu, resumeMenu } from "./menu.js";
-import { vuePings, resumePings, nonLus } from "./pings.js";
 import { vueAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
 import { vueAccueil } from "./accueil.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
-import { vueInscription, resumeInscription } from "./tournois.js";
-import { vueDirect, resumeDirect } from "./direct.js";
 import { vueTournoi, vueJeu, titreTournoi, titreJeu, retourJeu, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
 
 /* Les écrans de l'appli (ecran), ce que montre le panneau (groupesPanneau), ce qui se relit tout seul (A_RAFRAICHIR).
    Le reste (main.js, panneau.js) est générique.
 
-   Jalon 1 : le socle (Mon compte, Staff > Comptes et Annonce). Jalon 2 : Communauté (Forum, Contacter le staff),
-   Gîte (Présence, Lits), Repas (Mes repas), Budget (Remboursement, Créances, Dépenses, FAQ), et pour le
-   staff Gîte et salle, Réglages compta, Validation des dépenses. Jalon 3 : Pings reçus, Menu, et pour le staff
-   Réglages LLM, Suivi des dépenses, Annonces. */
+   Une rubrique, une question : que dois-je payer, quand et où je dors, qu'est-ce qu'on mange. Elle s'ouvre sur un tableau
+   de bord (tableau.js), et chaque bloc mène à une page courte, #rubrique/<page>. Les distinctions de gestion (gîte, salle,
+   dépenses) restent dans le groupe Staff. */
 
 /* Ce qu'affiche une adresse « #rubrique/argument ». Renvoie :
    - titre       : le grand titre de la page, ou le titre de la barre du haut pour un écran poussé ;
@@ -47,6 +43,9 @@ import "./branchements.js";   // les réglages de Groutte dans la page commune (
    - lu          : la clé de nouveautés que cet écran marque comme lue ;
    - sansPanneau : ni panneau latéral ni burger (le guide de bienvenue : on n'en sort que par ses boutons) ;
    - vue         : la fonction qui renvoie le contenu (éléments, tableaux d'éléments, ou rien). */
+/* Les adresses d'avant ce rangement : des notifications déjà reçues et des liens dans le forum les utilisent encore. */
+const ANCIENNES = { comptes: "argent", creances: "argent", "rembourser-a": "payer", presence: "sejour", lits: "sejour/lit", direct: "tournois" };
+
 let etapeGuide = "";   // la dernière étape du guide affichée
 
 export function ecran(rubrique, argument) {
@@ -61,15 +60,24 @@ export function ecran(rubrique, argument) {
     return { titre: titreBienvenue(etapeGuide), sansPanneau: true, vue: () => vueBienvenue(etapeGuide) };
   }
   etapeGuide = "";   // hors du guide : s'il revient (remis à zéro par le staff), il repart du début
+  // Un menu précis (#menu/<id>) garde sa page ; la liste est maintenant dans Repas.
+  const nouvelle = rubrique === "menu" && !argument ? "repas" : ANCIENNES[rubrique];
+  if (nouvelle) {
+    const [r, a = ""] = nouvelle.split("/");
+    history.replaceState(history.state, "", "#" + nouvelle + (r === "payer" && argument ? "/" + encodeURIComponent(argument) : ""));
+    return ecran(r, r === "payer" ? argument : a);
+  }
   if (rubrique === "fiche") return { titre: "Ma fiche", vue: vueFiche };
-  if (rubrique === "rembourser") return { titre: "Moyen de paiement", vue: vueRembourser };
+  if (rubrique === "rembourser") return { titre: "Moyen de paiement", retour: ["", "Retour"], vue: vueRembourser };
   if (rubrique === "") return { titre: "Accueil", vue: vueAccueil };
   if (rubrique === "carnet") {
-    if (argument) return { titre: titreContact(argument), retour: ["", "Retour"], vue: () => vueFicheContact(argument) };
-    return { titre: "Carnet d'adresses", vue: vueCarnet };
+    if (argument) return { titre: titreContact(argument), retour: ["#carnet", "Les ploucs"], vue: () => vueFicheContact(argument) };
+    return { titre: "Les ploucs", vue: vueCarnet };
   }
-  if (rubrique === "reglages") return { titre: "Réglages", vue: vueReglages };
-  if (rubrique === "notifications") return { titre: "Notifications", vue: vueNotifications };
+  if (rubrique === "reglages") {
+    return argument === "apparence" ? { titre: "Apparence et code", retour: ["#reglages", "Réglages"], vue: vueReglages } : { titre: "Réglages et aide", vue: vueAide };
+  }
+  if (rubrique === "notifications") return { titre: "Notifications", retour: ["#reglages", "Réglages"], vue: vueNotifications };
   if (rubrique === "appli") return { titre: "Installer l'appli", retour: ["#reglages", "Réglages"], vue: vueAppli };
 
   // Communauté
@@ -81,37 +89,38 @@ export function ecran(rubrique, argument) {
     }
     return { titre: "Forum", action: ["fa-ecrire", "Nouveau post", ouvrirCreation], vue: () => vueForum("") };
   }
-  if (rubrique === "contact") return { titre: "Contacter le staff", vue: vueContact };
-  if (rubrique === "pings") return { titre: "Pings reçus", vue: vuePings };
+  if (rubrique === "contact") return { titre: "Contacter le staff", retour: ["#carnet", "Les ploucs"], vue: vueContact };
+  if (rubrique === "pings") return { titre: "Quoi de neuf", retour: ["#", "Accueil"], vue: vuePings };
 
-  // Gîte et repas
-  if (rubrique === "presence") return { titre: "Présence", vue: vuePresence };
-  if (rubrique === "lits") return { titre: "Lits", action: app.etat.gite.lits.length ? ["fa-plan", "Plan du gîte", ouvrirPlan] : null, vue: vueLits };
-  if (rubrique === "repas") return { titre: "Mes repas", vue: vueRepas };
+  // Argent
+  if (rubrique === "argent") return ecranArgent(argument);
+  if (rubrique === "payer") {
+    const nom = aPayerA(argument);
+    return { titre: nom ? `Payer ${nom}` : "Payer", retour: ["#argent", "Argent"], vue: () => vuePayer(nom) };
+  }
+  // Dépenses cachées (Réglages compta) : ni la liste ni la saisie, sauf pour le staff ; une dépense déjà liée reste lisible.
+  if (rubrique === "depenses") {
+    if (argument === "nouvelle" && depensesVisibles()) return { titre: "J'ai payé pour les autres", retour: ["#argent", "Argent"], vue: () => vueSaisie(null) };
+    if (argument && argument !== "nouvelle") return { titre: titreDepense(argument), retour: ["#depenses", "Ce que j'ai payé"], vue: () => vueDepense(argument) };
+    return { titre: "Ce que j'ai payé", retour: ["#argent", "Argent"], action: depensesVisibles() ? ["fa-ajouter", "J'ai payé pour les autres", nouvelleDepense] : null, vue: vueDepenses };
+  }
+
+  // Séjour et repas
+  if (rubrique === "sejour") return ecranSejour(argument);
+  if (rubrique === "repas") return ecranRepas(argument);
   if (rubrique === "menu") {
-    if (argument === "nouveau") return { titre: "Proposer un menu", retour: ["#menu", "Annuler"], vue: () => vueSaisieMenu("") };
-    if (argument) return { titre: titreMenu(argument), retour: ["#menu", "Menu"], lu: "menu/" + argument, vue: () => vueMenuDetail(argument) };
-    return { titre: "Menu", action: ["fa-ajouter", "Proposer un menu", nouveauMenu], lu: "menu", vue: vueMenu };
+    if (argument === "nouveau") return { titre: "Je cuisine", retour: ["#repas", "Annuler"], vue: () => vueSaisieMenu("") };
+    return { titre: titreMenu(argument), retour: ["#repas", "Repas"], lu: "menu/" + argument, vue: () => vueMenuDetail(argument) };
   }
   if (rubrique === "menu-modifier" && argument) return { titre: "Modifier le menu", retour: ["#menu/" + argument, "Annuler"], vue: () => vueSaisieMenu(argument) };
 
-  // Budget
-  if (rubrique === "comptes") return { titre: "Remboursement", vue: vueComptes };
-  if (rubrique === "rembourser-a" && argument) return { titre: `Rembourser ${argument}`, retour: ["#comptes", "Remboursement"], vue: () => vueRembourserA(argument) };
-  if (rubrique === "creances") return { titre: "Créances gîte et salle", vue: vueCreances };
-  if (rubrique === "payer") return { titre: titrePayer(argument), retour: ["#creances", "Créances"], vue: () => vuePayer(argument) };
-  // Dépenses cachée (Réglages compta) : ni la liste ni la saisie, sauf pour le staff ; une dépense déjà liée reste lisible.
-  if (rubrique === "depenses" && (depensesVisibles() || (argument && argument !== "nouvelle"))) {
-    if (argument === "nouvelle") return { titre: "Nouvelle dépense", retour: ["#depenses", "Annuler"], vue: () => vueSaisie(null) };
-    if (argument) return { titre: titreDepense(argument), retour: ["", "Retour"], vue: () => vueDepense(argument) };
-    return { titre: "Dépenses", action: ["fa-ajouter", "Nouvelle dépense", nouvelleDepense], vue: vueDepenses };
-  }
-  if (rubrique === "tournois") return { titre: "Inscription", vue: vueInscription };
+  // Tournois
+  if (rubrique === "tournois") return ecranTournois(argument);
   // La saisie d'un tournoi est au staff ; les autres arrivent sur la page qui le suit.
   if (rubrique === "tournoi" && argument && estStaff()) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument) };
-  if (rubrique === "direct" || rubrique === "tournoi") return { titre: "En direct", vue: vueDirect };
+  if (rubrique === "tournoi") return ecranTournois(argument);
   if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), vue: () => vueJeu(argument) };
-  if (rubrique === "faq") return { titre: "FAQ", vue: () => vueFaq(argument) };
+  if (rubrique === "faq") return { titre: "Questions fréquentes", retour: ["#reglages", "Aide"], vue: () => vueFaq(argument) };
 
   // Staff
   if (estStaff()) {
@@ -129,47 +138,22 @@ export function ecran(rubrique, argument) {
   return ecran("", "");
 }
 
-const depensesVisibles = () => estStaff() || app.etat.compta.depenses_visibles;
-
 /* Le panneau latéral : des groupes (titre, classe de couleur des icônes dans style.css) d'entrées
    { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). */
 export function groupesPanneau() {
   const forum = nombreNouveautes("forum");
   const aValider = enAttente().filter(d => d.auteur !== app.moi).length;
   const tardifs = app.etat.gite.tardifs?.length || 0;
-  return [
-    { classe: "groupe-compte", entrees: [
-      { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: "À faire, séjour, argent, nouveautés" },
-    ] },
-    { titre: "Communauté", classe: "groupe-1", entrees: [
-      { lien: "#faq", icone: "fa-aide", titre: "FAQ", resume: "Fonctionnement de l'app" },
+  const groupes = [
+    { entrees: [
+      { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: "Quoi de neuf, à faire", nouveau: nonLus() },
+      { lien: "#argent", icone: "fa-comptes", titre: "Argent", resume: resumeArgent(), nouveau: aConfirmerArgent() },
+      { lien: "#sejour", icone: "fa-presence", titre: "Mon séjour", resume: resumeSejour() },
+      { lien: "#repas", icone: "fa-repas", titre: "Repas", resume: resumeRepas(), nouveau: nombreNouveautes("menu") },
+      { lien: "#tournois", icone: "fa-tournois", titre: "Tournois", resume: resumeTournois() },
       { lien: "#forum", icone: "fa-forum", titre: "Forum", resume: forum ? `${forum} fil${forum > 1 ? "s" : ""} avec du nouveau` : "Règles, orga et blabla", nouveau: forum },
-      { lien: "#pings", icone: "fa-pings", titre: "Pings reçus", resume: resumePings(), nouveau: nonLus() },
-      { lien: "#contact", icone: "fa-contact", titre: "Contacter le staff", resume: "Discord, hébergeurs, staff" },
-    ] },
-    { titre: "Budget", classe: "groupe-3", entrees: [
-      { lien: "#comptes", icone: "fa-comptes", titre: "Remboursement", resume: resumeComptes(), nouveau: aConfirmerComptes() },
-      { lien: "#creances", icone: "fa-creances", titre: "Créances gîte et salle", resume: resumeCreances(), nouveau: aConfirmer() },
-      depensesVisibles() && { lien: "#depenses", icone: "fa-depenses", titre: "Dépenses", resume: resumeDepenses() },
-    ] },
-    { titre: "Repas", classe: "groupe-4", entrees: [
-      { lien: "#repas", icone: "fa-repas", titre: "Mes repas", resume: resumeRepas() },
-      { lien: "#menu", icone: "fa-menu", titre: "Menu", resume: resumeMenu(), nouveau: nombreNouveautes("menu") },
-    ] },
-    { titre: "Tournois", classe: "groupe-5", entrees: [
-      { lien: "#tournois", icone: "fa-tournois", titre: "Inscription", resume: resumeInscription() },
-      { lien: "#direct", icone: "fa-suivi", titre: "En direct", resume: resumeDirect() },
-    ] },
-    { titre: "Gîte", classe: "groupe-2", entrees: [
-      { lien: "#presence", icone: "fa-presence", titre: "Présence", resume: resumePresence() },
-      { lien: "#lits", icone: "fa-lit", titre: "Lits", resume: resumeLits() },
-    ] },
-    { titre: "Mon compte", classe: "groupe-compte", entrees: [
-      { lien: "#rembourser", icone: "fa-rembourser", titre: "Moyen de paiement", resume: resumeRembourser() },
-      { lien: "#notifications", icone: "fa-cloche", titre: "Notifications", resume: resumeNotifications() },
-      { lien: "#carnet", icone: "fa-carnet", titre: "Carnet d'adresses", resume: resumeCarnet() },
-      !estInstallee() && { lien: "#appli", icone: "fa-installer", titre: "Installer l'appli", resume: "Icône, plein écran, notifications" },
-      { lien: "#reglages", icone: "fa-reglages", titre: "Réglages", resume: "Thème, mode, code" },
+      { lien: "#carnet", icone: "fa-carnet", titre: "Les ploucs", resume: resumeCarnet() },
+      { lien: "#reglages", icone: "fa-reglages", titre: "Réglages et aide", resume: "Notifications, thème, questions" },
     ] },
     { titre: "Staff", classe: "groupe-admin", entrees: [
       estStaff() && { lien: "#staff", icone: "fa-staff", titre: "Comptes", resume: "Droits, codes, rôles, journal" },
@@ -182,6 +166,8 @@ export function groupesPanneau() {
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];
+  if (!telephone.matches) groupes.splice(1, 0, groupes.pop());   // ordinateur : le staff d'abord, il y travaille
+  return groupes;
 }
 
 /* Relus toutes les 30 s et au retour sur l'appli, en plus de l'état général : les détails chargés à part. */

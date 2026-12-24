@@ -96,7 +96,7 @@ def etat_sejour(config, nom, est_staff):
         "paiements_de": {n: c.profils.get(n, {}).get("paiement", {}) for n in sorted(a_payer)},
         "literie": lits.bilan(c),
         "sans_literie": lits.sans_literie(c),
-        "menus": menu.vue(),
+        "menus": menu.vue(c),
     }
     if est_staff:
         resultat["suivi"] = suivi.vue(c)

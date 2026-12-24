@@ -1,7 +1,7 @@
 import { app, el, envoyer, ouvrirModale, fermerModale, notifier } from "./commun.js";
 import { MOYENS, moyenRenseigne, moyensPaiement } from "./paiement.js";
 
-/* #rembourser : Me rembourser. Les moyens de recevoir l'argent qu'on me doit, repris de NextSession.
+/* #rembourser : Moyen de paiement. Les moyens de recevoir l'argent qu'on me doit, repris de NextSession.
    Ils ne sont montrés qu'à ceux qui me doivent de l'argent (page « Payer », jalon 2) ; ici, un aperçu. */
 
 const paiement = () => app.etat.moi.paiement || {};

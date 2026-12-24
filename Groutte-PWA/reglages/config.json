@@ -10,7 +10,7 @@
     "categories_notifications": {
         "forum": "Forum",
         "depenses": "Dépenses",
-        "comptes": "Mes comptes",
+        "comptes": "Argent",
         "gite": "Gîte",
         "repas": "Repas",
         "tournois": "Tournois"
@@ -19,12 +19,12 @@
     "categorie_inscriptions": "gite",
     "_aide_lien_fiche": "La page qui s'ouvre quand on touche la notification d'un message au staff ({nom} : l'expéditeur).",
     "lien_fiche": "#carnet/{nom}",
-    "_aide_sejour": "Dates du séjour (AAAA-MM-JJ) : le premier et le dernier jour. Elles bornent Présence, Lits et Mes repas.",
+    "_aide_sejour": "Dates du séjour (AAAA-MM-JJ) : le premier et le dernier jour. Elles bornent les dates, les lits et les repas.",
     "sejour": {
         "debut": "2026-12-28",
         "fin": "2027-01-03"
     },
-    "_aide_heures_repas": "Heure où chaque repas commence : on ne peut plus le cocher ou le décocher dans Mes repas après.",
+    "_aide_heures_repas": "Heure où chaque repas commence : on ne peut plus le cocher ou le décocher dans Repas après.",
     "heures_repas": {
         "matin": "08:00",
         "midi": "12:00",

@@ -1,21 +1,21 @@
 import { app, el, avatar, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
-import { tournoisJoues, donneesTournoi, ligneMatch } from "./competitions.js";
+import { donneesTournoi, ligneMatch } from "./competitions.js";
 
-/* #direct : Tournois > En direct. Les tournois joués dans l'appli, en graphiques, pour tout le monde. Rien ne se saisit ici :
-   le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
+/* #tournois/<id> : un tournoi suivi en direct, en graphiques, pour tout le monde. Une page courte par question : les
+   matchs, le classement, les graphiques, les infos. Rien ne se saisit ici : le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
    Une seule teinte partout (celle du thème) : un nom, un nombre ou une position porte toujours l'information. */
 
 const RELECTURE = 10000;   // ms ; ailleurs, l'appli se relit toutes les 30 s
 let minuteur = null;
 let suivi = "";            // le joueur mis en avant dans la course aux points ("" : moi, sinon le premier)
-const ouverts = {};        // id du tournoi -> toutes les rencontres dépliées (la page se redessine à chaque relecture)
+const onglets = {};        // id du tournoi -> la page choisie (tout se redessine à chaque relecture)
 const defilements = {};    // clé d'un tableau -> sa position de côté, pour la même raison
 
 /* Relit l'état tant que cette page est affichée. Chaque redessin réarme le minuteur ; en arrière-plan on s'arrête, et
    le retour sur l'appli relit tout (main.js). */
 function programmerRelecture() {
   clearTimeout(minuteur);
-  minuteur = setTimeout(() => { if (location.hash.startsWith("#direct") && !document.hidden) charger(true); }, RELECTURE);
+  minuteur = setTimeout(() => { if (location.hash.startsWith("#tournois/") && !document.hidden) charger(true); }, RELECTURE);
 }
 
 /* --- Morceaux communs ------------------------------------------------------------------------------------------- */
@@ -51,7 +51,7 @@ function tableauCroise(cle, entete, lignes) {
   return zone;
 }
 
-/* --- Tous contre tous --------------------------------------------------------------------------------------------- */
+/* --- Les graphiques et les matchs -------------------------------------------------------------------------------- */
 
 const finis = matchs => matchs.filter(m => m.vainqueur).sort((x, y) => x.fini.localeCompare(y.fini) || x.ronde - y.ronde);
 
@@ -139,78 +139,100 @@ function aSuivre(matchs, enCours) {
   return prochains.slice(0, 2);
 }
 
-function directRondes(t) {
+/* --- Tous contre tous : les matchs, le classement, les graphiques ------------------------------------------------- */
+
+function pagesRondes(t) {
   const { tirage, matchs, classement, joueurs } = donneesTournoi(t.id);
-  if (!tirage) return el("p", { class: "doux note" }, `${pluriel(t.inscrits.length, "inscrit")}. Les matchs apparaîtront ici après le tirage au sort.`);
+  if (!tirage) return [];
   const joues = matchs.filter(m => m.vainqueur).length;
-  const enCours = matchs.filter(m => m.manches.length && !m.vainqueur);
-  const prochains = aSuivre(matchs, enCours);
   const choisi = [suivi, app.moi].find(n => joueurs.includes(n)) || classement[0].nom;
   const rondes = [...new Set(matchs.map(m => m.ronde))];
-  const details = el("details", { class: "groupe-filtres separe", open: Boolean(ouverts[t.id]) }, el("summary", {}, "Toutes les rencontres"),
-    rondes.map(r => [el("h3", { class: "titre-ronde" }, `Ronde ${r}`), matchs.filter(m => m.ronde === r).map(m => ligneMatch(m))]));
-  details.addEventListener("toggle", () => { ouverts[t.id] = details.open; });
+  const liste = l => el("div", { class: "liste-groupee" }, l.map(m => ligneMatch(m)));
   return [
-    avancement(joues, matchs.length, "matchs joués"),
-    enCours.length > 0 && [el("h3", { class: "titre-direct" }, "En cours"), el("div", { class: "liste-groupee" }, enCours.map(m => ligneMatch(m)))],
-    prochains.length > 0 && [el("h3", { class: "titre-direct" }, "À suivre"), el("div", { class: "liste-groupee" }, prochains.map(m => ligneMatch(m)))],
-    el("h3", { class: "titre-direct" }, "Classement"),
-    barres(classement, l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`,
-      joues ? choisi : null, joues ? nom => { suivi = nom; afficher(); } : null),
-    joues > 0 && [
-      el("h3", { class: "titre-direct" }, "La course aux points"), course(classement, matchs, choisi),
-      el("p", { class: "doux petit note" }, "Touche un joueur du classement pour suivre sa course. Glisse sur le graphique pour revenir en arrière."),
-      el("h3", { class: "titre-direct" }, "Qui a battu qui"), croise(t, classement.map(l => l.nom), matchs),
-      el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match.")],
-    details,
-  ];
+    ["matchs", "Matchs", () => {
+      const enCours = matchs.filter(m => m.manches.length && !m.vainqueur);
+      const prochains = aSuivre(matchs, enCours);
+      const miens = matchs.filter(m => !m.vainqueur && [m.a, m.b].includes(app.moi) && !enCours.includes(m) && !prochains.includes(m));
+      return [
+        avancement(joues, matchs.length, "matchs joués"),
+        enCours.length > 0 && [el("h2", {}, "En cours"), liste(enCours)],
+        prochains.length > 0 && [el("h2", {}, "À suivre"), liste(prochains)],
+        miens.length > 0 && [el("h2", {}, "Mes prochains matchs"), liste(miens.slice(0, 3))],
+      ];
+    }],
+    ["classement", "Classement", () => barres(classement,
+      l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`)],
+    joues > 0 && ["graphiques", "Graphiques", () => {
+      const joueur = el("select", { "aria-label": "Joueur suivi" }, classement.map(l => el("option", { value: l.nom, selected: l.nom === choisi }, l.nom)));
+      joueur.onchange = () => { suivi = joueur.value; afficher(); };
+      return [
+        el("h2", {}, "La course aux points"), el("div", { class: "liste-groupee" }, el("label", { class: "ligne" }, el("span", { class: "ligne-texte" }, "Suivre"), joueur)),
+        course(classement, matchs, choisi),
+        el("h2", {}, "Qui a battu qui"), croise(t, classement.map(l => l.nom), matchs),
+        el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match."),
+      ];
+    }],
+    ["tous", "Rondes", () => rondes.map(r => [el("h2", {}, `Ronde ${r}`), liste(matchs.filter(m => m.ronde === r))])],
+  ].filter(Boolean);
 }
 
-/* --- Scores ------------------------------------------------------------------------------------------------------- */
+/* --- Scores : le classement, puis jeu par jeu ----------------------------------------------------------------------- */
 
-function directScores(t) {
+function pagesScores(t) {
   const { classement, jeux, joueurs } = donneesTournoi(t.id);
-  if (!joueurs.length) return el("p", { class: "doux note" }, "Personne n'est encore inscrit.");
   const faits = t.jeux.reduce((n, j) => n + Object.keys(jeux[j.id].resultats).length, 0);
+  if (!joueurs.length || !faits) return [];
   const ajustes = classement.some(l => l.ajustement);
-  const detail = l => {
-    const n = t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length;
-    return `${n} jeu${n > 1 ? "x" : ""} sur ${t.jeux.length}`;
-  };
+  const detail = l => `${pluriel(t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length, "résultat")} sur ${t.jeux.length}`;
   const cellule = (j, nom) => {
     const r = jeux[j.id].resultats[nom];
     return r ? el("td", { class: "points-" + r.points, title: r.texte }, r.points) : el("td", { "aria-label": "pas joué" }, "\u00b7");
   };
   return [
-    avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"),
-    el("h3", { class: "titre-direct" }, "Classement"), barres(classement, detail),
-    faits > 0 && [
-      el("h3", { class: "titre-direct" }, "Les points jeu par jeu"),
+    ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
+    ["jeux", "Par jeu", () => [
       tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, j.nom)), ajustes && el("th", { scope: "col", class: "nom-jeu" }, "Bonus")),
         classement.map(l => el("tr", {}, el("th", { scope: "row" }, avatar(l.nom, 24), el("span", {}, l.nom)), t.jeux.map(j => cellule(j, l.nom)),
           ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : "")))),
-      el("p", { class: "doux petit note" }, "Un point au milieu : pas encore joué.")],
-    el("h3", { class: "titre-direct" }, "Les résultats de chaque jeu"),
-    el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
-      el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
+      el("p", { class: "doux petit note" }, "Un point au milieu : pas encore joué."),
+      el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
+        el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
+    ]],
   ];
 }
 
-/* --- La page ------------------------------------------------------------------------------------------------------ */
+/* --- La page d'un tournoi ------------------------------------------------------------------------------------------- */
 
-export function vueDirect() {
+const pages = t => t.format === "rondes" ? pagesRondes(t) : t.format === "scores" ? pagesScores(t) : [];
+
+/* `infos` : le bloc complet du tournoi (tournois.js). Seul tant que rien n'est joué, puis le dernier onglet. */
+export function vueTournoiDirect(t, infos) {
+  const jouees = pages(t);
+  const saisir = estStaff() && t.format && el("a", { class: "btn large separe", href: "#tournoi/" + t.id }, "Saisir les résultats");
+  if (!jouees.length) {
+    return [infos(t), t.format === "rondes" && el("p", { class: "doux petit note separe" }, "Les matchs apparaîtront ici après le tirage au sort."), saisir];
+  }
   programmerRelecture();
-  const tournois = tournoisJoues();
-  if (!tournois.length) return el("p", { class: "doux" }, "Aucun tournoi à suivre pour l'instant.");
+  const choix = [...jouees, ["infos", "Infos", () => infos(t)]];
+  const actuel = choix.find(([id]) => id === onglets[t.id]) || choix[0];
   return [
-    el("p", { class: "doux petit note" }, `Mis à jour à ${new Date().toLocaleTimeString("fr-FR")}, puis toutes les 10 secondes.`),
-    tournois.map(t => el("section", { class: "tournoi-direct" }, el("h2", {}, t.nom),
-      t.format === "rondes" ? directRondes(t) : directScores(t),
-      estStaff() && el("a", { class: "btn large separe", href: "#tournoi/" + t.id }, "Saisir les résultats"))),
+    el("div", { class: "segments" + (choix.length > 4 ? " segments-serres" : ""), role: "radiogroup", "aria-label": "Page du tournoi" }, choix.map(([id, libelle]) => el("button", {
+      type: "button", class: id === actuel[0] ? "choisi" : "", role: "radio", "aria-checked": String(id === actuel[0]), onclick: () => { onglets[t.id] = id; afficher(); } }, libelle))),
+    actuel[2](),
+    actuel[0] !== "infos" && el("p", { class: "doux petit note" }, `Mis à jour à ${new Date().toLocaleTimeString("fr-FR")}, puis toutes les 10 secondes.`),
+    saisir,
   ];
 }
 
-export function resumeDirect() {
-  const n = tournoisJoues().filter(t => t.format === "rondes").flatMap(t => donneesTournoi(t.id).matchs).filter(m => m.manches.length && !m.vainqueur).length;
-  return n ? `${pluriel(n, "match")} en cours` : "Classements et graphiques";
+/* Où en est un tournoi, en quelques mots ; vide tant que rien n'est tiré ni joué. */
+export function avancementTournoi(t) {
+  const d = t.format && donneesTournoi(t.id);
+  if (!d) return "";
+  if (t.format === "rondes") {
+    if (!d.tirage) return "";
+    const joues = d.matchs.filter(m => m.vainqueur).length, enCours = d.matchs.filter(m => m.manches.length && !m.vainqueur).length;
+    return enCours ? `${pluriel(enCours, "match")} en cours` : `${pluriel(joues, "match")} sur ${d.matchs.length}${joues ? `, ${d.classement[0].nom} en tête` : ""}`;
+  }
+  const faits = t.jeux.some(j => Object.keys(d.jeux[j.id].resultats).length);
+  return faits && d.classement.length ? `${d.classement[0].nom} en tête` : "";
 }

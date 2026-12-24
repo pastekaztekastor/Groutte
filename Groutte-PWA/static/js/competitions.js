@@ -1,7 +1,7 @@
 import { app, el, icone, avatar, envoyer, estStaff, notifier, ouvrirModale, pluriel } from "./commun.js";
 
 /* #tournoi/<id> : Staff > la saisie d'un tournoi joué dans l'appli (format dans reglages/tournois.json, calculs dans
-   serveur/competitions.py). Tout le monde suit les tournois dans En direct (direct.js).
+   serveur/competitions.py). Tout le monde suit le tournoi dans #tournois/<id> (direct.js).
    - « rondes » (Guilty Gear) : le classement, puis les rencontres ronde par ronde. Toucher un match : ses manches, ses persos.
    - « scores » (Multijeux) : le classement avec + et -, puis les jeux. #tournoi-jeu/<jeu> : les résultats d'un jeu, que tout
      le monde peut lire.
@@ -14,7 +14,7 @@ const tournoiDuJeu = jeu => app.etat.tournois.find(t => t.format === "scores" &&
 export const tournoisJoues = () => app.etat.tournois.filter(t => t.format);
 export const titreTournoi = id => tournoi(id)?.nom || "Tournoi";
 export const titreJeu = jeu => tournoiDuJeu(jeu)?.jeux.find(j => j.id === jeu).nom || "Jeu";
-export const retourJeu = jeu => estStaff() ? ["#tournoi/" + (tournoiDuJeu(jeu)?.id || ""), "Tournoi"] : ["#direct", "En direct"];
+export const retourJeu = jeu => estStaff() ? ["#tournoi/" + (tournoiDuJeu(jeu)?.id || ""), "Tournoi"] : ["#tournois/" + (tournoiDuJeu(jeu)?.id || ""), "Tournoi"];
 
 const introuvable = () => [el("p", { class: "doux" }, "Ce tournoi n'existe pas."), el("a", { class: "btn large", href: "#tournois" }, "Voir les tournois")];
 

@@ -1,13 +1,13 @@
 import { app, el, icone, avatar, qui, compte, couleurTheme, envoyer, ouvrirFeuille, afficher, dateCourte, jourCourt, pluriel, lienContact, iso } from "./commun.js";
 import { CRENEAUX, LIBELLES, creneauxDe, presenceDe, presentsA, venants } from "./sejour.js";
 
-/* #presence : Gîte > Présence. Mes dates (arrivée et départ, chacun date + créneau), l'emploi du temps du groupe, et
-   le nombre de personnes nuit par nuit face à la capacité du gîte. Personne ne saisit les dates d'un autre. */
+/* Mon séjour (mon-sejour.js) > #sejour/dates : mes dates (arrivée et départ, chacun date + créneau), et #sejour/groupe :
+   l'emploi du temps du groupe, avec la capacité du gîte. Personne ne saisit les dates d'un autre. */
 
 let saisieDates = null;   // { arrivee, depart } en cours de choix (un point complet s'enregistre tout de suite)
 
 const AIDE = "L'arrivée est ton premier créneau sur place, le départ ton dernier. Exemple : arrivée le 28 au soir, départ "
-  + "le 31 au matin, ça fait le dîner du 28, les nuits du 28, du 29 et du 30, et tous les repas jusqu'au petit-déjeuner du 31.";
+  + "le 31 au matin, ça fait 3 nuits.";
 
 const ordre = p => `${p.date}/${CRENEAUX.indexOf(p.creneau)}`;
 const ouverts = () => ["gite", "salle"].some(q => app.etat.gite[q].ouverture);
@@ -22,13 +22,20 @@ function choixPoint(cle, point) {
     !point.creneau && el("option", { value: "" }, "Créneau"),
     CRENEAUX.filter(c => !(dernier && c === "nuit")).map(c => el("option", { value: c, selected: c === point.creneau }, LIBELLES[c])));
   const changer = () => {
-    saisieDates[cle] = { date: date.value, creneau: creneau.value };
+    // Une date suffit : sans créneau choisi, on arrive le soir et on repart le midi (sinon, rien ne serait enregistré).
+    saisieDates[cle] = { date: date.value, creneau: creneau.value || (date.value ? cle === "arrivee" ? "soir" : "midi" : "") };
     if (saisieDates[cle].date === jours[jours.length - 1] && saisieDates[cle].creneau === "nuit") saisieDates[cle].creneau = "soir";
     enregistrer();
   };
   date.onchange = changer;
   creneau.onchange = changer;
-  return el("div", { class: "ligne choix-point" }, el("span", { class: "ligne-texte" }, cle === "arrivee" ? "Arrivée" : "Départ"), date, creneau);
+  return el("div", { class: "ligne choix-point" }, el("span", { class: "ligne-texte" }, cle === "arrivee" ? "J'arrive" : "Je repars"), date, creneau);
+}
+
+/* Enregistré : on repart des dates du serveur. La page se redessine, sinon ses listes agiraient sur un choix effacé. */
+function oublierDates() {
+  saisieDates = null;
+  afficher();
 }
 
 async function enregistrer() {
@@ -44,7 +51,7 @@ async function enregistrer() {
     saisieDates = null;
     return afficher();
   }
-  if (await envoyer("presence", { arrivee, depart })) saisieDates = null;
+  if (await envoyer("presence", { arrivee, depart })) oublierDates();
 }
 
 async function jeNeViensPas() {
@@ -52,7 +59,7 @@ async function jeNeViensPas() {
     ? "Les paiements sont ouverts : ce qui est payé est payé, sans remboursement. Tu ne viens plus ?"
     : presenceDe(app.moi) ? "Effacer tes dates ? Tu ne compteras plus nulle part. Tu pourras revenir en saisissant de nouvelles dates."
       : "Tu ne viens pas ? C'est noté, et le staff ne te relancera plus pour tes dates. Tu pourras revenir en saisissant des dates.";
-  if (confirm(message) && await envoyer("presence/absent")) saisieDates = null;
+  if (confirm(message) && await envoyer("presence/absent")) oublierDates();
 }
 
 /* Ce que donnent mes dates : nuits, repas, et ma part estimée (ou figée) du gîte. */
@@ -63,10 +70,7 @@ function resultat() {
     ? "Tu as dit que tu ne viens pas : tu ne comptes nulle part. Saisis des dates si tu changes d'avis."
     : "Tu n'as pas encore de dates : tu ne comptes nulle part.");
   const nuits = creneaux.filter(([, c]) => c === "nuit").length;
-  const repas = creneaux.length - nuits;
-  // Ce que ça coûte (gîte et salle) : dans Créances, pour ne pas le dire deux fois.
-  return [el("p", { class: "resultat-dates" }, `${pluriel(nuits, "nuit")} · ${repas} repas`),
-    el("p", { class: "petit" }, el("a", { href: "#creances" }, "Ce que tu paies pour le gîte et la salle"))];
+  return el("p", { class: "resultat-dates" }, `${pluriel(nuits, "nuit")} · ${moi.repas.length} repas ensemble`);
 }
 
 /* Inscription tardive : le bouton prévient l'hébergeur (ou le staff), puis passe au vert pour la journée. */
@@ -85,9 +89,11 @@ export function mesDates() {
   saisieDates ??= { arrivee: moi?.arrivee || {}, depart: moi?.depart || {} };
   const inverse = saisieDates.arrivee.date && saisieDates.depart.date && saisieDates.arrivee.creneau && saisieDates.depart.creneau
     && ordre(saisieDates.depart) < ordre(saisieDates.arrivee);
+  const manque = [!saisieDates.arrivee.date && "ton arrivée", !saisieDates.depart.date && "ton départ"].filter(Boolean);
   return [
     el("div", { class: "liste-groupee" }, choixPoint("arrivee", saisieDates.arrivee), choixPoint("depart", saisieDates.depart)),
-    inverse && el("p", { class: "alerte-ligne" }, icone("info"), "Le départ est avant l'arrivée."),
+    inverse && el("p", { class: "alerte-ligne" }, icone("info"), "Le départ est avant l'arrivée : rien n'est enregistré."),
+    manque.length === 1 && el("p", { class: "alerte-ligne" }, icone("info"), `Choisis aussi ${manque[0]} : rien n'est encore enregistré.`),
     moi?.hors && el("p", { class: "alerte-ligne" }, icone("info"), "Les dates du séjour ont changé : vérifie tes dates."),
     el("p", { class: "doux petit note" }, AIDE),
     el("section", { class: "carte" }, resultat(),
@@ -162,23 +168,10 @@ function alertesNuits() {
   const trop = app.etat.sejour.nuits.map(n => [n, presentsA(n, "nuit").presents.length]).filter(([, k]) => k > capacite);
   return [
     el("p", { class: "doux petit note" }, `Capacité du gîte : ${pluriel(capacite, "couchage")}. Au-delà, on dort par terre.`),
-    trop.map(([n, k]) => el("p", { class: "alerte-ligne" }, icone("info"), `Nuit du ${dateCourte(n)} : ${k} personnes pour ${capacite} couchages.`)),
+    trop.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"),
+      `Plus de monde que de lits : ${trop.map(([n, k]) => `nuit du ${dateCourte(n)} (${k})`).join(", ")}.`),
   ];
 }
 
-export function vuePresence() {
-  return [
-    el("h2", {}, "Mes dates"),
-    mesDates(),
-    el("h2", {}, `Le groupe (${pluriel(venants().length, "plouc")})`),
-    emploiDuTemps(),
-    alertesNuits(),
-    el("p", { class: "note" }, el("a", { href: "#faq/prix-deux-temps" }, "Comment ça marche ?")),
-  ];
-}
-
-export function resumePresence() {
-  if (app.etat.gite.tardif) return "Inscription à faire accepter";
-  const nuits = creneauxDe(presenceDe(app.moi)).filter(([, c]) => c === "nuit").length;
-  return presenceDe(app.moi) ? `${pluriel(nuits, "nuit")} · ${venants().length} ploucs` : app.etat.ne_vient_pas ? "Je ne viens pas" : "Dis quand tu viens";
-}
+/* #sejour/groupe : qui est là, créneau par créneau. */
+export const vueGroupe = () => [emploiDuTemps(), alertesNuits()];

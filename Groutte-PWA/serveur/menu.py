@@ -8,8 +8,10 @@ data/menus.json : {"menus": [{"id", "auteur", "date", "creneau", "plat", "convie
   vérifié pour l'auteur, qui reste l'auteur). L'auteur est alors prévenu, le journal du staff le note, et
   « modifie_par » garde le staff qui l'a modifié en dernier (effacé quand l'auteur le modifie à son tour).
 
-- Menu et Mes repas parlent de la même chose : m'inscrire coche le repas (repas.poser), me désinscrire du dernier menu de
+- Un plat et son repas parlent de la même chose : m'inscrire coche le repas (repas.poser), me désinscrire du dernier menu de
   ce repas le décoche, décocher le repas me désinscrit de tous ses menus (desinscrire_repas).
+- Un seul plat à un repas : ceux qui mangent en mangent, sans rien cocher de plus (inscrits_de). « inscrits » ne sert
+  à choisir que quand il y a plusieurs plats.
 - On ne vise que les repas gérés par la communauté, et seulement ceux où l'on est présent. Mêmes heures que Mes repas.
 - « mouvements » : les inscriptions (+1) et désinscriptions (-1), pour dire à l'auteur « 12 inscrits (+3) » depuis la
   dernière fois qu'il a ouvert son menu (lus.py, « menu/<id> »).
@@ -62,19 +64,30 @@ def lien(m):
     return "#menu/" + m["id"]
 
 
+def meme_repas(donnees, m):
+    return [x for x in donnees["menus"] if (x["date"], x["creneau"]) == (m["date"], m["creneau"])]
+
+
+def inscrits_de(c, donnees, m):
+    """Ceux qui mangent ce plat : tous les mangeurs du repas s'il est seul, sinon ceux qui l'ont choisi."""
+    if len(meme_repas(donnees, m)) > 1:
+        return m["inscrits"]
+    return sorted(n for n in c.venants() if (m["date"], m["creneau"]) in {tuple(x) for x in c.repas_pris(n)})
+
+
 def mouvement(m, delta):
     m["mouvements"] = (m["mouvements"] + [{"quand": maintenant(), "delta": delta}])[-MOUVEMENTS_MAX:]
 
 
-def prevenir_auteur(config, m, sauf):
-    """« Pâté aux patates : 12 inscrits (+3) », depuis la dernière fois que l'auteur a ouvert son menu. Le message remplace
+def prevenir_auteur(config, donnees, m, sauf):
+    """« Pâté aux patates : 12 à table (+3) », depuis la dernière fois que l'auteur a ouvert son menu. Le message remplace
     le précédent (même page)."""
     vus = lire_json(LUS, {}).get(m["auteur"], {})
     depuis = max(vus.get("menu/" + m["id"], ""), vus.get("_depuis", ""))
     delta = sum(x["delta"] for x in m["mouvements"] if x["quand"] > depuis)
-    n = len(m["inscrits"])
+    n = len(inscrits_de(compta.Compta(config), donnees, m))
     ecart = f" ({'+' if delta > 0 else ''}{delta})" if delta else ""
-    notifier(config, "repas", "Menu", f"{m['plat']} : {n} inscrit{'s' if n > 1 else ''}{ecart}.", lien(m),
+    notifier(config, "repas", "Menu", f"{m['plat']} : {n} à table{ecart}.", lien(m),
              destinataires={m["auteur"]}, sauf=sauf)
 
 
@@ -95,7 +108,7 @@ def verifier_repas(c, nom, jour, creneau, qui="tu"):
     if not c.regle_repas(jour, creneau)["gere"]:
         raise Refus("ce repas n'est pas géré par la communauté : on n'y propose pas de menu")
     if (jour, creneau) not in c.repas_possibles(nom):
-        raise Refus(f"{qui} n'es pas là à ce repas : change d'abord tes dates dans Présence" if qui == "tu"
+        raise Refus(f"{qui} n'es pas là à ce repas : change d'abord tes dates dans Mon séjour" if qui == "tu"
                     else f"{qui} n'est pas là à ce repas")
     if sejour.commence(c.config, jour, creneau):
         raise Refus("ce repas a déjà commencé")
@@ -141,7 +154,7 @@ def enregistrer(d):
     if sejour.commence(d.config, m["date"], m["creneau"]):
         raise Refus("ce repas a déjà commencé : le menu ne se modifie plus")
     deplace = (m["date"], m["creneau"]) != (champs["date"], champs["creneau"])
-    inscrits = {n for n in m["inscrits"] if n not in (d.nom, auteur)}
+    inscrits = {n for n in inscrits_de(c, donnees, m) if n not in (d.nom, auteur)}
     ancien = repas_lisible(m)
     m.update(champs, modifie=maintenant(), modifie_par=d.nom if staff else "")
     if deplace:
@@ -149,7 +162,7 @@ def enregistrer(d):
         m["mouvements"] = []
     ecrire_json(MENUS, donnees)
     qui = f"{d.nom} (staff)" if staff else d.nom
-    texte_notif = (f"{qui} déplace {m['plat']} ({ancien}) {repas_lisible(m)} : réinscris-toi si tu en manges." if deplace
+    texte_notif = (f"{qui} déplace {m['plat']} ({ancien}) {repas_lisible(m)} : vérifie que tu manges ce jour-là." if deplace
                    else f"{qui} a modifié {'le menu de ' + auteur if staff else 'son menu'} : {m['plat']} {repas_lisible(m)}.")
     notifier(d.config, "repas", "Menu modifié", texte_notif, lien(m), destinataires=inscrits, sauf=d.nom)
     if staff:
@@ -166,13 +179,14 @@ def supprimer(d):
     donnees = lire()
     m = trouver(donnees, d.corps.get("id"))
     staff = par_le_staff(d, m, "supprime")
+    inscrits = set(inscrits_de(compta.Compta(d.config), donnees, m))
     donnees["menus"].remove(m)
     ecrire_json(MENUS, donnees)
     auteur = m["auteur"]
     texte_notif = (f"{d.nom} (staff) a retiré le menu de {auteur} : {m['plat']} {repas_lisible(m)}." if staff
                    else f"{d.nom} a retiré son menu : {m['plat']} {repas_lisible(m)}.")
     notifier(d.config, "repas", "Menu supprimé", texte_notif, "#menu",
-             destinataires={n for n in m["inscrits"] if n != auteur}, sauf=d.nom)
+             destinataires=inscrits - {auteur}, sauf=d.nom)
     if staff:
         notifier(d.config, None, "Menu supprimé", f"{d.nom} (staff) a supprimé ton menu {m['plat']} {repas_lisible(m)}.",
                  "#menu", destinataires={auteur}, sauf=d.nom)
@@ -190,34 +204,49 @@ def manger(d):
     m = trouver(donnees, d.corps.get("id"))
     c = compta.Compta(d.config)
     repas.verifier(c, d.nom, m["date"], m["creneau"])
-    if mange == (d.nom in m["inscrits"]):
+    if mange == (d.nom in inscrits_de(c, donnees, m)):
         return
     if mange:
-        m["inscrits"].append(d.nom)
+        m["inscrits"] = [n for n in m["inscrits"] if n != d.nom] + [d.nom]
     else:
-        m["inscrits"].remove(d.nom)
+        m["inscrits"] = [n for n in m["inscrits"] if n != d.nom]
     mouvement(m, 1 if mange else -1)
     ecrire_json(MENUS, donnees)
-    meme_repas = [x for x in donnees["menus"] if (x["date"], x["creneau"]) == (m["date"], m["creneau"])]
     if mange:
         repas.poser(d.nom, m["date"], m["creneau"], True)
-    elif not any(d.nom in x["inscrits"] for x in meme_repas):
+    elif not any(d.nom in x["inscrits"] for x in meme_repas(donnees, m)):
         repas.poser(d.nom, m["date"], m["creneau"], False)
-    prevenir_auteur(d.config, m, d.nom)
+    prevenir_auteur(d.config, donnees, m, d.nom)
+
+
+def inscrire_repas(config, nom, jour, creneau):
+    """Sous le verrou, avant que le repas soit coché : je mange à ce repas, donc j'en mange le plat s'il est seul."""
+    donnees = lire()
+    menus = [m for m in donnees["menus"] if (m["date"], m["creneau"]) == (jour, creneau)]
+    if len(menus) != 1 or nom in inscrits_de(compta.Compta(config), donnees, menus[0]):
+        return
+    if nom not in menus[0]["inscrits"]:
+        menus[0]["inscrits"].append(nom)
+    mouvement(menus[0], 1)
+    ecrire_json(MENUS, donnees)
+    repas.poser(nom, jour, creneau, True)   # avant la notification : elle compte les mangeurs
+    prevenir_auteur(config, donnees, menus[0], nom)
 
 
 def desinscrire_repas(config, nom, jour, creneau):
-    """Sous le verrou : j'ai décoché ce repas dans Mes repas, je ne suis plus inscrit à aucun de ses menus."""
+    """Sous le verrou, avant que le repas soit décoché : je ne mange plus aucun de ses plats."""
     donnees = lire()
-    touches = [m for m in donnees["menus"] if (m["date"], m["creneau"]) == (jour, creneau) and nom in m["inscrits"]]
+    c = compta.Compta(config)
+    touches = [m for m in donnees["menus"] if (m["date"], m["creneau"]) == (jour, creneau) and nom in inscrits_de(c, donnees, m)]
     if not touches:
         return
     for m in touches:
-        m["inscrits"].remove(nom)
+        m["inscrits"] = [n for n in m["inscrits"] if n != nom]
         mouvement(m, -1)
     ecrire_json(MENUS, donnees)
+    repas.poser(nom, jour, creneau, False)
     for m in touches:
-        prevenir_auteur(config, m, nom)
+        prevenir_auteur(config, donnees, m, nom)
 
 
 def apres_presence(config, nom, avant, apres):
@@ -232,14 +261,14 @@ def apres_presence(config, nom, avant, apres):
             m["inscrits"].remove(nom)
             mouvement(m, -1)
             change = True
-            prevenir_auteur(config, m, nom)
+            prevenir_auteur(config, donnees, m, nom)
         if m["auteur"] == nom and repas_du_menu in avant and repas_du_menu not in apres:
             orphelins.append(m)
     if change:
         ecrire_json(MENUS, donnees)
     for m in orphelins:
         notifier(config, "repas", "Menu", f"{nom} n'est plus présent {repas_lisible(m)} : son menu {m['plat']} est en suspens.",
-                 lien(m), destinataires=set(m["inscrits"]), sauf=nom)
+                 lien(m), destinataires=set(inscrits_de(compta.Compta(config), donnees, m)), sauf=nom)
 
 
 @compteur("menu")
@@ -262,8 +291,10 @@ def renommer(ancien, nouveau):
     cd.renommer_fichier(MENUS, ancien, nouveau, {"auteur", "inscrits", "modifie_par"})
 
 
-def vue():
-    """Tous les menus (tout le monde les voit), dans l'ordre du repas visé, puis de création ; sans les mouvements."""
+def vue(c):
+    """Tous les menus (tout le monde les voit), dans l'ordre du repas visé, puis de création ; sans les mouvements.
+    « inscrits » : ceux qui en mangent vraiment (inscrits_de)."""
     ordre = {cr: i for i, cr in enumerate(sejour.REPAS)}
-    menus = sorted(lire()["menus"], key=lambda m: (m["date"], ordre.get(m["creneau"], 9), m["cree"]))
-    return [{cle: v for cle, v in m.items() if cle != "mouvements"} for m in menus]
+    donnees = lire()
+    menus = sorted(donnees["menus"], key=lambda m: (m["date"], ordre.get(m["creneau"], 9), m["cree"]))
+    return [{**{cle: v for cle, v in m.items() if cle != "mouvements"}, "inscrits": inscrits_de(c, donnees, m)} for m in menus]

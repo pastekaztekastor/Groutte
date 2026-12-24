@@ -1,11 +1,15 @@
-import { app, el, icone, avatar, qui, sansAccent, envoyer, notifier, afficher, dateCourte, iso, ilYa, urlApercu,
+import { app, el, icone, avatar, estStaff, qui, sansAccent, envoyer, notifier, afficher, dateCourte, iso, ilYa, urlApercu,
   televerserImage, reduireImage, boutonIcone } from "./commun.js";
 import { euros, enSaisie, lireEuros } from "./paiement.js";
 import { ouvrirVisionneuse } from "./visionneuse.js";
 
-/* #depenses : Budget > Dépenses, la liste de mes dépenses. #depenses/nouvelle : l'écran de saisie. #depenses/<id> : une
-   dépense (modifiable tant qu'elle est en brouillon, chez son auteur). Le détail sert aussi à Staff > Validation.
+/* Argent > Ce que j'ai payé. #depenses : la liste de mes dépenses. #depenses/nouvelle : « J'ai payé pour les autres ».
+   #depenses/<id> : une dépense (modifiable tant qu'elle est en brouillon, chez son auteur). Le détail sert aussi à Staff > Validation.
    Brouillon -> En attente (envoyée) -> Validée par un staff ; un refus la remet en brouillon, avec un motif. */
+
+/* Cachées tant que le staff ne les a pas ouvertes (Réglages compta) : ni liste, ni saisie, sauf pour lui. */
+export const depensesVisibles = () => estStaff() || app.etat.compta.depenses_visibles;
+export const mesDepenses = () => app.etat.depenses.filter(d => d.auteur === app.moi);
 
 export const ETATS = { brouillon: "Brouillon", attente: "En attente", validee: "Validée" };
 const MODES = { egales: "Parts égales", exacts: "Montants exacts", communaute: "Pour la communauté" };
@@ -35,12 +39,13 @@ export function ligneDepense(d, lien) {
     el("span", { class: "ligne-valeur montant" }, euros(d.montant)));
 }
 
+/* Mes dépenses, dites comme le payeur les vit : à finir, chez le staff, partagées. */
 export function vueDepenses() {
-  const miennes = app.etat.depenses.filter(d => d.auteur === app.moi);
+  const groupes = [["À finir", "brouillon"], ["Le staff vérifie", "attente"], ["Partagées", "validee"]]
+    .map(([titre, etat]) => [titre, mesDepenses().filter(d => d.etat === etat)]).filter(([, l]) => l.length);
   return [
-    miennes.length
-      ? el("div", { class: "liste-groupee liste-elements" }, miennes.map(d => ligneDepense(d, "#depenses/" + d.id)))
-      : el("p", { class: "doux" }, "Tu n'as saisi aucune dépense. Tu as payé quelque chose pour le groupe ? Touche +."),
+    !groupes.length && el("p", { class: "doux" }, "Rien pour l'instant. Tu as payé quelque chose pour les autres ? Dis-le ici : ils te rembourseront."),
+    groupes.map(([titre, l]) => [el("h2", {}, titre), el("div", { class: "liste-groupee liste-elements" }, l.map(d => ligneDepense(d, "#depenses/" + d.id)))]),
     el("p", { class: "note" }, el("a", { href: "#faq/paye-pour-groupe" }, "Comment ça marche ?")),
   ];
 }
@@ -58,12 +63,12 @@ function nouveauFormulaire(d) {
       concernes: d.mode === "egales" ? [...d.concernes] : d.mode === "exacts" ? d.lignes.map(l => l.nom) : [app.moi],
       exacts: Object.fromEntries(d.mode === "exacts" ? d.lignes.map(l => [l.nom, enSaisie(l.montant)]) : []),
       articles: d.articles.map(a => ({ ...a })),
-      categories: d.mode === "communaute" ? d.lignes.map(l => ({ categorie: l.categorie, montant: enSaisie(l.montant) })) : [{ categorie: "alimentaire", montant: "" }],
+      categories: d.mode === "communaute" ? d.lignes.map(l => ({ categorie: l.categorie, montant: enSaisie(l.montant) })) : [{ categorie: "", montant: "" }],
+      melange: d.mode === "communaute" && (d.lignes.length > 1 || (d.lignes.length === 1 && d.lignes[0].montant !== d.montant) || d.articles.length > 0),
     };
   }
-  const premiere = app.etat.categories.categories[0]?.id || "non-gere";
-  return { date: iso(new Date()), motif: "", montant: "", mode: "egales", ticket: "", fichier: null, concernes: [app.moi], exacts: {}, articles: [],
-    categories: [{ categorie: premiere, montant: "" }] };
+  return { date: iso(new Date()), motif: "", montant: "", mode: "communaute", ticket: "", fichier: null, concernes: [app.moi], exacts: {}, articles: [],
+    categories: [{ categorie: "", montant: "" }], melange: false };
 }
 
 function champTexte(f, cle, props) {
@@ -90,6 +95,35 @@ function choixPersonnes(f) {
     }, avatar(nom, 20), nom === app.moi ? "Moi" : nom, " ×")), entree),
     suggestions,
     el("button", { type: "button", class: "discret", onclick: tous }, "Tout le monde"));
+}
+
+/* Des boutons à choix unique, comme les réglages de l'iPhone. `choix` : [[valeur, libellé]]. */
+function segments(libelle, choix, actuel, choisir) {
+  return el("div", { class: "segments", role: "radiogroup", "aria-label": libelle }, choix.map(([v, texte]) => el("button", {
+    type: "button", class: v === actuel ? "choisi" : "", role: "radio", "aria-checked": String(v === actuel), onclick: () => { choisir(v); afficher(); } }, texte)));
+}
+
+/* Pour tout le groupe : ce que c'était surtout. Une seule catégorie prend tout le montant, sans le retaper ; « Un mélange »
+   ouvre la répartition. Les catégories sont celles du staff : c'est lui qui règle qui partage quoi. */
+const REGLES = { egale: "à parts égales", repas: "selon les repas de chacun", nuits: "selon les nuits de chacun" };
+function choixSurtout(f) {
+  const proposees = app.etat.categories.categories.filter(c => c.type !== "speciale");
+  const choisie = !f.melange && proposees.find(c => c.id === f.categories[0]?.categorie);
+  const puce = (texte, actif, onclick) => el("button", { type: "button", class: "puce" + (actif ? " actif" : ""), role: "radio", "aria-checked": String(Boolean(actif)), onclick }, texte);
+  const melanger = () => {
+    f.melange = true;
+    f.categories = f.categories.filter(l => l.categorie).map(l => ({ ...l, montant: l.montant || f.montant }));
+    if (!f.categories.length) f.categories = [{ categorie: proposees[0]?.id || "non-gere", montant: "" }];
+    afficher();
+  };
+  return [
+    el("div", { class: "puces-filtre", role: "radiogroup", "aria-label": "C'était surtout" },
+      proposees.map(c => puce(c.nom, choisie === c, () => { f.melange = false; f.categories = [{ categorie: c.id, montant: "" }]; afficher(); })),
+      puce("Un mélange", f.melange, melanger)),
+    choisie && el("p", { class: "doux petit note" }, choisie.type === "obligatoire" ? `Partagé entre tous ceux qui viennent, ${REGLES[choisie.regle]}.`
+      : `Partagé seulement entre ceux qui ont coché ${choisie.nom} dans Ma fiche, ${REGLES[choisie.regle]}.`),
+    f.melange && [lignesCategories(f), el("p", { class: "doux petit note" }, "Non géré : un achat perso, il reste pour toi.")],
+  ];
 }
 
 function lignesExactes(f) {
@@ -144,7 +178,7 @@ function choixTicket(f) {
   return el("div", { class: "carte ticket" },
     apercu && el("img", { src: apercu, alt: "Photo du ticket", class: "apercu-ticket" }),
     el("div", { class: "rangee" },
-      el("label", { class: "discret" }, apercu ? "Changer la photo" : "Ajouter la photo du ticket", entree),
+      el("label", { class: "discret" }, apercu ? "Changer la photo" : app.etat.llm ? "Photo du ticket : l'appli remplit le reste" : "Ajouter la photo du ticket", entree),
       apercu && el("button", { type: "button", class: "discret danger", onclick: () => { f.fichier = null; f.ticket = ""; afficher(); } }, "Retirer")));
 }
 
@@ -187,7 +221,7 @@ async function lireTicket(id, f) {
   const { lecture, lecture_erreur: erreur, depense } = app.etat;
   if (lecture) {
     Object.assign(f, {
-      mode: "communaute", montant: enSaisie(lecture.montant), date: lecture.date || f.date, motif: f.motif || lecture.motif,
+      mode: "communaute", melange: true, montant: enSaisie(lecture.montant), date: lecture.date || f.date, motif: f.motif || lecture.motif,
       categories: lecture.lignes.map(l => ({ categorie: l.categorie, montant: enSaisie(l.montant) })),
       articles: lecture.articles, relecture: lecture.articles.length > 0, articlesChanges: false,
     });
@@ -238,6 +272,7 @@ function vueRelecture(f) {
         const negatif = parts.find(([, m]) => m < 0);
         if (negatif) return notifier(`${nomCategorie(negatif[0])} passe sous zéro : mets la remise dans la même catégorie que son article.`);
         f.mode = "communaute";
+        f.melange = true;
         f.categories = parts.filter(([, m]) => m > 0).map(([categorie, m]) => ({ categorie, montant: enSaisie(m) }));
         f.articlesChanges = false;
       }
@@ -259,70 +294,101 @@ function boutonLecture(d, f) {
 }
 
 /* `action` : "brouillon", "envoyer", ou "valider" (un staff, sur le brouillon d'un autre : enregistré et validé d'un coup). */
+const simple = f => f.mode === "communaute" && !f.melange;   // une seule catégorie, qui prend tout le montant
+
+function contenuDe(f, montant) {
+  const corps = { date: f.date, motif: f.motif, montant: montant || 0, mode: f.mode, articles: f.articles };
+  if (f.mode === "egales") corps.concernes = f.concernes;
+  else if (f.mode === "exacts") corps.lignes = f.concernes.map(nom => ({ nom, montant: lireEuros(f.exacts[nom]) || 0 }));
+  else corps.lignes = f.categories.filter(l => l.categorie).map(l => ({ categorie: l.categorie, montant: (simple(f) ? montant : lireEuros(l.montant)) || 0 }));
+  return corps;
+}
+
 async function sauver(id, f, action) {
   if (f.lecture) return notifier("Attends la fin de la lecture du ticket.");
+  if (action === "envoyer") {
+    if (simple(f) && !f.categories[0]?.categorie) return notifier("Dis ce que c'était surtout, ou choisis Un mélange.");
+    if (f.mode !== "communaute" && f.concernes.every(n => n === app.moi)) return notifier("Il n'y a que toi : ajoute ceux pour qui tu as payé.");
+  }
   const envoi = action !== "brouillon";
   const montant = lireEuros(f.montant);
   if (montant === null && (envoi || f.montant)) return notifier("Indique un montant valable, par exemple 12,50.");
   if (action === "valider" && !confirm(`Valider « ${f.motif} » (${euros(montant)}) ? Elle ne se modifiera plus.`)) return;
   const ticket = await envoyerPhoto(f);
   if (ticket === null) return;
-  const corps = { date: f.date, motif: f.motif, montant: montant || 0, mode: f.mode, ticket, envoyer: action === "envoyer", valider: action === "valider" };
-  corps.articles = f.articles;
+  const corps = { ...contenuDe(f, montant), ticket, envoyer: action === "envoyer", valider: action === "valider" };
   if (id) corps.id = id;
-  if (f.mode === "egales") corps.concernes = f.concernes;
-  else if (f.mode === "exacts") corps.lignes = f.concernes.map(nom => ({ nom, montant: lireEuros(f.exacts[nom]) || 0 }));
-  else corps.lignes = f.categories.map(l => ({ categorie: l.categorie, montant: lireEuros(l.montant) || 0 }));
   if (!await envoyer("depenses/enregistrer", corps)) return;
   delete formulaires[id || "nouvelle"];
-  notifier({ brouillon: "Brouillon enregistré.", envoyer: "Dépense envoyée : un staff va la valider.", valider: "Dépense validée." }[action], true);
+  notifier({ brouillon: "Brouillon enregistré.", envoyer: "Envoyé : un staff vérifie, puis chacun saura ce qu'il te doit.", valider: "Dépense validée." }[action], true);
   if (location.hash.startsWith("#validation")) location.replace("#validation");
   else location.replace(envoi || !id ? "#depenses" : "#depenses/" + id);
 }
+
+/* Quitter la page garde ce qui est saisi : un brouillon, sur le serveur, à retrouver dans « Ce que j'ai payé ». Sans photo
+   ni montant ni motif, il n'y a rien à garder ; après l'envoi, le formulaire n'existe plus et rien ne part. */
+const empreinte = f => JSON.stringify([f.date, f.motif, f.montant, f.mode, f.ticket, f.fichier?.name, f.concernes, f.exacts, f.categories, f.melange]);
+
+async function garder(cle) {
+  const f = formulaires[cle];
+  if (!f || f.lecture || f.garde || f.origine === empreinte(f) || !(f.motif.trim() || f.montant || f.fichier || f.ticket)) return;
+  const montant = lireEuros(f.montant);
+  if (montant === null && f.montant) return;   // montant illisible : le formulaire reste tel quel dans cette page
+  f.garde = true;
+  try {
+    const ticket = await envoyerPhoto(f);
+    if (ticket === null) return;
+    if (await envoyer("depenses/enregistrer", { ...contenuDe(f, montant), ticket, ...(cle === "nouvelle" ? {} : { id: cle }) })) {
+      delete formulaires[cle];
+      notifier("Gardé dans « Ce que j'ai payé », à finir quand tu veux.", true);
+    }
+  } finally { f.garde = false; }
+}
+
+window.addEventListener("hashchange", ev => {
+  const [, avant] = new URL(ev.oldURL).hash.match(/^#depenses\/(.+)$/) || [];
+  if (avant && app.etat && location.hash !== "#depenses/" + avant && (avant === "nouvelle" || trouverDepense(avant)?.etat === "brouillon")) garder(avant);
+});
 
 /* `pourStaff` : un staff complète le brouillon d'un autre (Validation), puis le valide. */
 export function vueSaisie(d, pourStaff = false) {
   const id = d?.id || "";
   const f = formulaires[id || "nouvelle"] ??= nouveauFormulaire(d);
   if (f.relecture) return vueRelecture(f);
-  const mode = el("div", { class: "segments segments-trois", role: "radiogroup", "aria-label": "Mode de répartition" },
-    Object.entries(MODES).map(([cle, libelle]) => el("button", {
-      type: "button", class: f.mode === cle ? "choisi" : "", role: "radio", "aria-checked": String(f.mode === cle),
-      onclick: () => { f.mode = cle; afficher(); },
-    }, libelle)));
+  f.origine ??= empreinte(f);
+  const groupe = f.mode === "communaute";
+  const champ = (libelle, cle, props) => el("label", { class: "champ" }, libelle, champTexte(f, cle, props));
+  const montant = champTexte(f, "montant", { inputmode: "decimal", placeholder: "0,00" });
+  montant.addEventListener("input", () => majTotal(f));
+  const supprimer = async () => {
+    if (confirm("Supprimer ce brouillon ?") && await envoyer("depenses/supprimer", { id })) { delete formulaires[id]; location.replace("#depenses"); }
+  };
   return [
     pourStaff && el("section", { class: "carte bandeau" }, el("p", {}, `Brouillon de ${d.auteur}, pas encore envoyé. Complète-le et valide-le à sa place : ${d.auteur} reste le payeur, et sera prévenu.`)),
-    d?.refus && el("section", { class: "carte bandeau" }, el("p", {}, el("strong", {}, "Refusée : "), d.refus)),
-    el("div", { class: "carte" },
-      el("label", { class: "champ" }, "Date du ticket", champTexte(f, "date", { type: "date" })),
-      el("label", { class: "champ" }, "Motif", champTexte(f, "motif", { maxlength: 120, placeholder: "Courses Leclerc, McDo..." })),
-      el("label", { class: "champ" }, "Montant total (en euros)", (() => {
-        const e = champTexte(f, "montant", { inputmode: "decimal", placeholder: "0,00" });
-        e.addEventListener("input", () => majTotal(f));
-        return e;
-      })())),
-    el("h2", {}, "Photo du ticket"),
+    d?.refus && el("section", { class: "carte bandeau" }, el("p", {}, el("strong", {}, "À corriger : "), d.refus)),
     choixTicket(f),
     boutonLecture(d, f),
     f.articles.length > 0 && !f.lecture && el("button", { class: "btn large", type: "button", onclick: () => { f.relecture = true; afficher(); scrollTo(0, 0); } },
       "Relire le ticket ligne par ligne"),
-    el("h2", {}, "Répartition"),
-    mode,
-    f.mode === "egales" && [el("p", { class: "doux petit note" }, `Le montant est divisé entre les personnes concernées. Les centimes en trop sont pour ${pourStaff ? d.auteur : "toi"}.`), choixPersonnes(f)],
-    f.mode === "exacts" && [el("p", { class: "doux petit note" }, "Une ligne par personne, avec ce qu'elle a pris."), choixPersonnes(f), lignesExactes(f)],
-    f.mode === "communaute" && [el("p", { class: "doux petit note" }, "Le montant est découpé par catégories, chacune réparti selon sa règle. Non géré met de côté un achat perso : il reste pour toi."),
-      lignesCategories(f)],
-    f.mode !== "egales" && el("p", { class: "note", id: "reste-depense", "aria-live": "polite" }, texteTotal(f)),
+    el("div", { class: "carte separe" },
+      el("label", { class: "champ" }, "Combien ? (en euros)", montant),
+      champ("C'était quoi ?", "motif", { maxlength: 120, placeholder: "Courses Leclerc, McDo..." }),
+      champ("Quand ?", "date", { type: "date" })),
+    el("h2", {}, "Pour qui ?"),
+    segments("Pour qui ?", [["groupe", "Tout le groupe"], ["certains", "Certains"]], groupe ? "groupe" : "certains",
+      v => { f.mode = v === "groupe" ? "communaute" : groupe ? "egales" : f.mode; }),
+    groupe && [el("h2", {}, "C'était surtout"), choixSurtout(f)],
+    !groupe && [choixPersonnes(f),
+      segments("Partage", [["egales", "Même part pour tous"], ["exacts", "Chacun son montant"]], f.mode, v => { f.mode = v; }),
+      f.mode === "exacts" && lignesExactes(f)],
+    f.mode !== "egales" && !simple(f) && el("p", { class: "note", id: "reste-depense", "aria-live": "polite" }, texteTotal(f)),
     pourStaff ? el("div", { class: "actions" },
       el("button", { class: "btn principal large", type: "button", onclick: () => sauver(id, f, "valider") }, "Valider"),
       el("button", { class: "btn large", type: "button", onclick: () => sauver(id, f, "brouillon") }, "Enregistrer le brouillon"))
     : el("div", { class: "actions" },
       el("button", { class: "btn principal large", type: "button", onclick: () => sauver(id, f, "envoyer") }, "Envoyer"),
-      el("button", { class: "btn large", type: "button", onclick: () => sauver(id, f, "brouillon") }, "Enregistrer le brouillon"),
-      id && el("button", { class: "btn danger large", type: "button", onclick: async () => {
-        if (confirm("Supprimer ce brouillon ?") && await envoyer("depenses/supprimer", { id })) { delete formulaires[id]; location.replace("#depenses"); }
-      } }, "Supprimer le brouillon")),
-    !pourStaff && el("p", { class: "doux petit note" }, "Envoyer : un staff la valide, puis elle compte dans les comptes de chacun. Une dépense envoyée ne se modifie plus. Tu peux aussi n'enregistrer que la photo du ticket : un staff pourra compléter le brouillon pour toi."),
+      id && el("button", { class: "btn danger large", type: "button", onclick: supprimer }, "Supprimer")),
+    !pourStaff && el("p", { class: "doux petit note" }, "Pas fini ? Quitte la page : c'est gardé. Une photo du ticket suffit, le staff peut compléter."),
   ];
 }
 
@@ -371,11 +437,11 @@ export function vueDepense(id) {
 export const titreDepense = id => trouverDepense(id)?.motif || "Dépense";
 
 export function resumeDepenses() {
-  const miennes = app.etat.depenses.filter(d => d.auteur === app.moi);
+  const miennes = mesDepenses();
   const attente = miennes.filter(d => d.etat === "attente").length;
   const refusees = miennes.filter(d => d.etat === "brouillon" && d.refus).length;
-  const cachee = app.etat.compta.depenses_visibles ? "" : "Cachée aux autres · ";
-  return cachee + (refusees ? `${refusees} refusée${refusees > 1 ? "s" : ""}, à corriger` : attente ? `${attente} en attente` : miennes.length ? `${miennes.length} saisie${miennes.length > 1 ? "s" : ""}` : "Ce que j'ai payé pour le groupe");
+  const finir = miennes.filter(d => d.etat === "brouillon").length;
+  return refusees ? `${refusees} à corriger` : finir ? `${finir} à finir` : attente ? `${attente} chez le staff` : miennes.length ? "Tout est partagé" : "Rien pour l'instant";
 }
 
 export const nouvelleDepense = () => { oublierSaisie(""); location.hash = "#depenses/nouvelle"; };
