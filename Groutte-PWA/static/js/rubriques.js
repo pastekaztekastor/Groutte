@@ -2,7 +2,7 @@ import { app, estStaff, nombreNouveautes, notifier } from "./commun.js";
 import { vueReglages, vueNotifications, vueAppli } from "./reglages.js";
 import { resumeNotifications } from "./notifs.js";
 import { estInstallee } from "./installation.js";
-import { vueFiche, resumeFiche } from "./fiche.js";
+import { vueFiche, titreFiche, resumeFiche } from "./fiche.js";
 import { vueRembourser, resumeRembourser } from "./rembourser.js";
 import { vueCarnet, vueContact as vueFicheContact, titreContact, resumeCarnet } from "./carnet.js";
 import { vueStaffComptes } from "./staff.js";
@@ -64,7 +64,10 @@ export function ecran(rubrique, argument) {
     return { titre: titreBienvenue(etapeGuide), sansPanneau: true, vue: () => vueBienvenue(etapeGuide) };
   }
   etapeGuide = "";   // hors du guide : s'il revient (remis à zéro par le staff), il repart du début
-  if (rubrique === "fiche") return { titre: "Ma fiche", vue: vueFiche };
+  if (rubrique === "fiche") {
+    if (titreFiche(argument)) return { titre: titreFiche(argument), retour: ["#fiche", "Ma fiche"], vue: () => vueFiche(argument) };
+    return { titre: "Ma fiche", vue: () => vueFiche() };
+  }
   if (rubrique === "rembourser") return { titre: "Moyen de paiement", vue: vueRembourser };
   if (rubrique === "") return { titre: "Accueil", vue: vueAccueil };
   if (rubrique === "carnet") {
