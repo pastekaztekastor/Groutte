@@ -41,6 +41,9 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 ## Questions ouvertes
 - Aucune.
 
+## Historique
+- 2026-12-24 : demandé par Mathurin : chaque entrée du menu a sa couleur, reprise sur l'icône des blocs qui y mènent et en trait en haut de ses pages. Tout ce qui est au staff a la même. L'accueil et le forum n'ont pas de trait, et les boutons gardent le thème choisi. Couleurs et règles : `static/projet.css`, « Une couleur par rubrique ».
+
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Inscription et connexion](../compte/inscription.md)
 <!-- /nav -->

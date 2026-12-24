@@ -58,9 +58,23 @@ function adresseActuelle(lien) {
   return ANCIENNES[rubrique] || [rubrique, argument].filter(Boolean).join("/");
 }
 
+/* La couleur de la page (projet.css, « Une couleur par rubrique ») : celle de son entrée du menu. Le forum et l'accueil
+   n'en ont pas : le forum reste tel quel, l'accueil montre toutes les autres. */
+const FAMILLES = {
+  argent: "argent payer depenses", sejour: "sejour", repas: "repas menu menu-modifier", tournois: "tournois tournoi-regles tournoi-jeu tournoi tournoi-ronde",
+  ploucs: "carnet contact", reglages: "reglages faq notifications appli",
+};
+const PAGES_STAFF = "staff annonces suivi reglages-llm gite-salle reglages-compta validation tournoi tournoi-ronde".split(" ");
+function famille() {
+  const ici = location.hash.slice(1).split("/")[0];   // l'adresse, pas la rubrique dessinée : sur ordinateur, la liste se dessine aussi
+  if (estStaff() && PAGES_STAFF.includes(ici)) return "staff";
+  return Object.keys(FAMILLES).find(f => FAMILLES[f].split(" ").includes(ici)) || "";
+}
+
 /* L'écran demandé, avec la cloche en haut tant qu'il y a du nouveau (sauf dans le guide et sur la page qu'elle ouvre). */
 export function ecran(rubrique, argument) {
   const e = choisirEcran(rubrique, argument);
+  document.body.dataset.famille = e.sansPanneau ? "" : famille();
   if (!e.sansPanneau) lireCellesDe(adresseActuelle(`${rubrique}/${argument}`), adresseActuelle);
   const n = nonLus();
   if (n && !e.outil && !e.sansPanneau && rubrique !== "pings") {
@@ -169,7 +183,7 @@ function choisirEcran(rubrique, argument) {
   return choisirEcran("", "");
 }
 
-/* Le panneau latéral : des groupes (titre, classe de couleur des icônes dans style.css) d'entrées
+/* Le panneau latéral : des groupes (titre, classe) d'entrées, chacune de sa couleur (projet.css)
    { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). Sur ordinateur, le groupe
    Staff passe juste sous Accueil : c'est là que le staff travaille, et en bas il faut défiler pour l'atteindre. */
 export function groupesPanneau() {

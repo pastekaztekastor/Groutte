@@ -349,10 +349,9 @@ a.widget:active { background: var(--surface-2); }
 .tableau-dettes.court .montant-court { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* --- Tournois > Inscription (tournois.js) ---------------------------------------------------------------------- */
-.groupe-5 { --tuile: #2f5d7c; }
 .tournoi { display: grid; gap: var(--e2); margin-bottom: var(--e3); }
 .tournoi h3 { display: flex; align-items: center; gap: var(--e2); margin: 0; }
-.tournoi h3 .icone { width: 20px; height: 20px; color: #2f5d7c; }
+.tournoi h3 .icone { width: 20px; height: 20px; color: var(--r-tournois); }
 .tournoi.inscrit { box-shadow: inset 0 0 0 2px var(--c9); }
 .tournoi h4 { margin: var(--e2) 0 0; font-size: var(--t-petit); text-transform: uppercase; color: var(--texte-doux); font-weight: 600; }
 .tournoi p, .tournoi ul { margin: 0; }
@@ -458,3 +457,34 @@ a.widget:active { background: var(--surface-2); }
 /* Une ligne avec un bouton, un badge ou un montant à droite : le texte passe à la ligne, au lieu de pousser le bouton hors du cadre. */
 .ligne:has(> :is(.btn, .badge)) > .ligne-texte, .rangee-dette > .ligne-texte { flex: 1 1 auto; min-width: 0; }
 .ligne > .badge { flex: none; }
+
+/* --- Une couleur par rubrique, et une pour tout le staff ----------------------------------------------------------
+   Sur l'icône du menu, l'icône des blocs qui y mènent, et un trait en haut de la page. Les boutons gardent le thème que
+   chacun a choisi. L'icône et le nom restent toujours à côté : la couleur n'est jamais le seul repère.
+   Les teintes viennent des anciens groupes du menu (budget violet, gîte vert, repas orangé, tournois bleu, communauté
+   ocre, staff prune). Chaque couleur est réglée à part en clair et en sombre pour rester distincte des autres, aussi
+   pour un daltonien (rouge-vert), et du rouge et du vert des alertes : ne pas en changer une seule sans revérifier. */
+:root {
+  --r-accueil: #21201c; --r-argent: #4f329e; --r-sejour: #0b4838; --r-repas: #b16805; --r-tournois: #28688d;
+  --r-forum: #645100; --r-ploucs: #81006a; --r-reglages: #82827c; --r-staff: #8c4d58;
+}
+:root.sombre {
+  --r-accueil: #eeeeec; --r-argent: #957efc; --r-sejour: #9ddbcf; --r-repas: #c97e29; --r-tournois: #3bbaff;
+  --r-forum: #f0d36e; --r-ploucs: #e57cd1; --r-reglages: #8f8d86; --r-staff: #cba6ad;
+}
+[data-famille=argent], .entree[href="#argent"], .widget:is([href^="#argent"], [href^="#depenses"], [href^="#payer"]) { --tuile: var(--r-argent); }
+[data-famille=sejour], .entree[href="#sejour"], .widget[href^="#sejour"] { --tuile: var(--r-sejour); }
+[data-famille=repas], .entree[href="#repas"], .widget:is([href^="#repas"], [href^="#menu"]) { --tuile: var(--r-repas); }
+[data-famille=tournois], .entree[href="#tournois"], .widget[href^="#tournois"] { --tuile: var(--r-tournois); }
+[data-famille=ploucs], .entree[href="#carnet"] { --tuile: var(--r-ploucs); }
+[data-famille=reglages], .entree[href="#reglages"] { --tuile: var(--r-reglages); }
+[data-famille=staff], .groupe-admin, .widget-staff { --tuile: var(--r-staff); }
+.entree[href="#forum"] { --tuile: var(--r-forum); }
+.entree[href="#"] { --tuile: var(--r-accueil); }
+:root.sombre .tuile { color: var(--tuile, var(--g10)); }   /* déjà réglée pour le sombre : le socle l'éclaircirait encore */
+.widget-titre .icone { color: var(--tuile, var(--c9)); }
+[data-famille]:not([data-famille=""]) .barre-nav { border-bottom: 3px solid var(--tuile); }
+[data-famille]:not([data-famille=""]) .grand-titre { padding-left: var(--e3); border-left: 5px solid var(--tuile); }
+@media (min-width: 700px) {
+  .panneau-lateral .ligne.entree.actif { box-shadow: inset 4px 0 0 var(--tuile); }
+}
