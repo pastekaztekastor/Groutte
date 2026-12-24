@@ -495,16 +495,18 @@ a.widget:active { background: var(--surface-2); }
 .ligne > .badge { flex: none; }
 
 /* --- Une couleur par rubrique, et une pour tout le staff ----------------------------------------------------------
-   Une pastille pleine, avec l'icône dessus : dans le menu et sur les blocs. Et un trait en haut de la page. Les boutons
-   gardent le thème que chacun a choisi. L'icône et le nom restent toujours à côté : la couleur n'est jamais le seul repère.
-   Des teintes vives, les mêmes en clair et en sombre, dans les familles des anciens groupes du menu (argent violet, séjour
-   vert, repas orange, tournois bleu, forum jaune, staff framboise). Elles servent aux pastilles et aux traits, jamais à du
-   texte. Réglées ensemble pour que l'icône se lise (3:1 au moins) et qu'elles restent distinctes, aussi pour un daltonien
-   (rouge-vert), et du rouge et du vert des alertes : ne pas en changer une seule sans revérifier. */
+   Sur l'icône du menu, l'icône des blocs qui y mènent, et un trait en haut de la page. Les boutons gardent le thème que
+   chacun a choisi. L'icône et le nom restent toujours à côté : la couleur n'est jamais le seul repère.
+   Des couleurs franches et saturées, à la demande de Mathurin, sur des icônes sans fond : argent violet, séjour vert,
+   repas orange, tournois bleu, forum jaune, ploucs rose, staff rouge. Réglées à part en clair et en sombre pour que
+   l'icône se voie sur son fond : le jaune surtout est foncé en clair. Jamais pour du texte. */
 :root {
-  --r-accueil: var(--g12); --r-argent: #7f33f2; --r-sejour: #00927a; --r-repas: #e27010; --r-tournois: #3390ff;
-  --r-forum: #ffc628; --r-ploucs: #f43fc0; --r-reglages: #5f5f68; --r-staff: #a80f4d;
-  --sur-r: #ffffff; --sur-r-forum: #21201c;   /* l'icône sur la pastille ; sur le jaune, le blanc ne se lirait pas */
+  --r-accueil: #21201c; --r-argent: #7a00ff; --r-sejour: #009a3d; --r-repas: #ee6300; --r-tournois: #0066ff;
+  --r-forum: #cc9600; --r-ploucs: #f000a8; --r-reglages: #82827c; --r-staff: #e8000d;
+}
+:root.sombre {
+  --r-accueil: #ffffff; --r-argent: #a052ff; --r-sejour: #00e05a; --r-repas: #ff8c00; --r-tournois: #1a94ff;
+  --r-forum: #ffe500; --r-ploucs: #ff35c8; --r-reglages: #8f8d86; --r-staff: #ff2b2b;
 }
 [data-famille=argent], .entree[href="#argent"], .widget:is([href^="#argent"], [href^="#depenses"], [href^="#payer"]) { --tuile: var(--r-argent); }
 [data-famille=sejour], .entree[href="#sejour"], .widget[href^="#sejour"] { --tuile: var(--r-sejour); }
@@ -513,15 +515,10 @@ a.widget:active { background: var(--surface-2); }
 [data-famille=ploucs], .entree[href="#carnet"] { --tuile: var(--r-ploucs); }
 [data-famille=reglages], .entree[href="#reglages"] { --tuile: var(--r-reglages); }
 [data-famille=staff], .groupe-admin, .widget-staff { --tuile: var(--r-staff); }
-.entree[href="#forum"] { --tuile: var(--r-forum); --sur-tuile: var(--sur-r-forum); }
-.entree[href="#"] { --tuile: var(--r-accueil); --sur-tuile: var(--g1); }
-.ligne.deconnexion { --tuile: var(--rouge); }
-:is(.tuile, :root.sombre .tuile) { width: 32px; height: 32px; border-radius: var(--r-petit); background: var(--tuile, var(--g10)); color: var(--sur-tuile, var(--sur-r)); }
-.tuile .icone { width: 19px; height: 19px; }
-/* Sur un bloc, la même pastille en petit ; sans rubrique (À faire, Quoi de neuf), dans le thème du compte. */
-.widget-titre .icone { box-sizing: border-box; flex: none; width: 24px; height: 24px; padding: 5px; border-radius: 6px; background: var(--c9); color: var(--sur-c); }
-.widget:is([href^="#argent"], [href^="#depenses"], [href^="#payer"], [href^="#sejour"], [href^="#repas"], [href^="#menu"], [href^="#tournois"], .widget-staff) .widget-titre .icone,
-[data-famille]:not([data-famille=""]) .widget-titre .icone { background: var(--tuile); color: var(--sur-r); }
+.entree[href="#forum"] { --tuile: var(--r-forum); }
+.entree[href="#"] { --tuile: var(--r-accueil); }
+:root.sombre .tuile { color: var(--tuile, var(--g10)); }   /* déjà réglée pour le sombre : le socle l'éclaircirait encore */
+.widget-titre .icone { color: var(--tuile, var(--c9)); }
 [data-famille]:not([data-famille=""]) .barre-nav { border-bottom: 3px solid var(--tuile); }
 [data-famille]:not([data-famille=""]) .grand-titre { padding-left: var(--e3); border-left: 5px solid var(--tuile); }
 @media (min-width: 700px) {
