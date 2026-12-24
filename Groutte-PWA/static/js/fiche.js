@@ -1,6 +1,7 @@
 import { app, el, icone, avatar, compte, saisie, oublier, envoyer, televerser, reduireImage, notifier, afficher } from "./commun.js";
 
-/* #fiche : Ma fiche. Une liste groupée, comme les Réglages de l'iPhone. Chaque champ s'enregistre dès qu'on le
+/* #fiche : Ma fiche, comme les Réglages de l'iPhone. L'identité et le contact d'abord, puis une ligne par partie, qui
+   dit ma réponse actuelle et ouvre une page courte (#fiche/partage, #fiche/couchage...). Chaque champ s'enregistre dès qu'on le
    quitte (pas de bouton « Enregistrer »). Le nom ne se change pas ici : c'est le staff qui le corrige.
    Le thème et le mode sont dans Réglages. */
 
@@ -118,10 +119,55 @@ export const blocCouchage = m => [
     el("a", { href: "#lits" }, "Voir les Lits")),
 ];
 
-export function vueFiche() {
+const blocPhotos = m => [
+  el("div", { class: "liste-groupee" },
+    interrupteur("D'accord pour apparaître sur les photos et vidéos", m.photo_ok !== false,
+      actif => envoyer("profil", { photo_ok: actif }), "Une simple information pour les autres : rien n'est bloqué.")),
+];
+
+/* Les rôles automatiques (staff, hébergeur...) ne sont pas montrés : on ne peut rien y faire ici. */
+const mesRoles = (m, type) => app.etat.roles.filter(r => r.type === type && m.roles.includes(r.id));
+
+const blocRoles = m => [
+  el("div", { class: "liste-groupee" },
+    app.etat.roles.filter(r => r.type === "libre").map(r =>
+      interrupteur(r.nom, m.roles.includes(r.id), actif => envoyer("roles/miens", { role: r.id, actif }))),
+    mesRoles(m, "staff").map(r => el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, r.nom),
+      el("span", { class: "ligne-valeur" }, "attribué par le staff")))),
+  el("p", { class: "doux petit note" }, "Tes rôles s'affichent dans le carnet d'adresses. Ils ne donnent aucun droit sur l'appli."),
+];
+
+/* Ce que disent les lignes de Ma fiche : ma réponse actuelle, pour n'ouvrir que ce qui est à changer. */
+const liste = (noms, vide) => noms.join(", ") || vide;
+
+function resumePartage(m) {
+  if (app.etat.gite.exempte_communaute) return "Exempté";
+  return liste(app.etat.categories.categories.filter(c => c.type === "obligatoire" || (c.type === "facultative" && (m.categories || []).includes(c.id)))
+    .map(c => c.nom), "Rien");
+}
+
+function resumeCouchage(m) {
+  if (m.matelas == null || m.duvets == null) return "À renseigner";
+  const compter = (n, mot) => n > 0 && `${n} ${mot}${n > 1 && !mot.endsWith("s") ? "s" : ""}`;
+  return liste([compter(m.matelas, "matelas"), compter(m.duvets, "duvet")].filter(Boolean), "Rien");
+}
+
+/* Les pages courtes : [adresse, titre, réponse actuelle, contenu]. Les blocs partagés avec le guide commencent par leur
+   titre, déjà dans la barre du haut : slice(1). */
+const PARTIES = [
+  ["partage", "Ce que je partage", resumePartage, m => blocPartage(m).slice(1)],
+  ["alimentation", "Alimentation", m => liste([...m.regimes, m.allergies && "Allergies : " + m.allergies].filter(Boolean), "Rien à signaler"), m => blocAlimentation(m).slice(1)],
+  ["couchage", "Couchage", resumeCouchage, m => blocCouchage(m).slice(1)],
+  ["photos", "Photos et vidéos", m => m.photo_ok !== false ? "D'accord" : "Pas d'accord", blocPhotos],
+  ["roles", "Mes rôles", m => liste([...mesRoles(m, "libre"), ...mesRoles(m, "staff")].map(r => r.nom), "Aucun"), blocRoles],
+];
+
+const partie = adresse => PARTIES.find(([a]) => a === adresse);
+export const titreFiche = adresse => partie(adresse)?.[1] || "";   // vide : Ma fiche elle-même
+
+export function vueFiche(adresse) {
   const m = compte(app.moi);
-  const rolesLibres = app.etat.roles.filter(r => r.type === "libre");
-  const autresRoles = app.etat.roles.filter(r => r.type !== "libre" && m.roles.includes(r.id));
+  if (partie(adresse)) return partie(adresse)[3](m);
   const incomplete = !m.prenom || !m.telephone;
 
   return [
@@ -130,21 +176,11 @@ export function vueFiche() {
       el("p", {}, "Complète ta fiche : ton prénom et ton téléphone aident les autres à te joindre.")),
 
     blocIdentite(m),
-    blocPartage(m),
-    blocAlimentation(m),
-    blocCouchage(m),
 
-    el("h2", {}, "Photos et vidéos"),
-    el("div", { class: "liste-groupee" },
-      interrupteur("D'accord pour apparaître sur les photos et vidéos", m.photo_ok !== false,
-        actif => envoyer("profil", { photo_ok: actif }), "Une simple information pour les autres : rien n'est bloqué.")),
-
-    el("h2", {}, "Mes rôles"),
-    el("div", { class: "liste-groupee" },
-      rolesLibres.map(r => interrupteur(r.nom, m.roles.includes(r.id), actif => envoyer("roles/miens", { role: r.id, actif }))),
-      autresRoles.map(r => el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, r.nom),
-        el("span", { class: "ligne-valeur" }, r.type === "staff" ? "attribué par le staff" : "automatique")))),
-    el("p", { class: "doux petit note" }, "Tes rôles s'affichent dans le carnet d'adresses. Ils ne donnent aucun droit sur l'appli."),
+    el("h2", {}, "Pour le séjour"),
+    el("div", { class: "liste-groupee" }, PARTIES.map(([a, titre, resume]) =>
+      el("a", { class: "ligne", href: "#fiche/" + a },
+        el("span", { class: "ligne-texte" }, titre, el("span", { class: "doux petit" }, resume(m))), icone("chevron-droite")))),
     el("p", { class: "doux petit note" }, el("a", { href: "#reglages" }, "Thème, mode sombre et code"), " : dans Réglages."),
   ];
 }
