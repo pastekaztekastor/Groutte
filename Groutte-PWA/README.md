@@ -45,6 +45,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | Fichier | Rôle |
 | --- | --- |
 | `serveur/projet.py` | Le point d'entrée : importe les modules de Groutte (le socle l'importe). |
+| `serveur/lieu.py` | En ligne ou à la salle (`GROUTTE_LIEU=local` dans l'environnement du serveur) : la date des données chargées, les notifications coupées. Sans la variable, rien ne change. |
 | `serveur/branchements.py` | **Tout ce que Groutte branche sur le socle** : ce que chaque compte voit en plus (séjour, budget, forum, tournois, LLM), les cartes des comptes (fiche, rôles automatiques), les filtres d'annonce, la protection des hébergeurs et des soldes à la désactivation, les vérifications (literie, rappels datés, inscription tardive), le détail d'un fil du forum. |
 | `static/js/regles-tournois.js` | « Comment ça se joue » : les règles de chaque tournoi, écrites d'après ses réglages. |
 | `serveur/nouveautes.py`, `static/js/nouveautes.js` | Quoi de neuf : « Tout effacer », et une notification lue dès que sa page est vue. |
@@ -84,6 +85,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/validation.js`, `suivi.js` | Le budget côté staff. |
 | `static/js/faq.js`, `static/faq.json` | Comment ça marche : le texte de la FAQ du budget (modifié par le webmaster). |
 | `static/js/gite-salle.js`, `reglages-compta.js`, `reglages-llm.js` | Staff > Gîte et salle, Réglages compta, Réglages LLM. |
+| `static/js/lieu.js` | À la salle : la date des données, et l'explication là où il faut internet. |
 | `static/js/accueil.js`, `aide.js`, `bienvenue.js` | L'accueil en widgets, Réglages et aide, le guide de la première connexion. |
 | `static/js/tournois.js` | Tournois : la liste et la page d'un tournoi. |
 | `static/js/direct.js` | Les onglets d'un tournoi en cours : matchs, classement, graphiques, rondes. |
