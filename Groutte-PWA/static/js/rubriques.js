@@ -4,7 +4,7 @@ import { vueRembourser } from "./rembourser.js";
 import { vueNotifications, vueAppli, vueReglages } from "./reglages.js";
 import { vueAide } from "./aide.js";
 import { vueCarnet, vueContact as vueFicheContact, titreContact, resumeCarnet } from "./carnet.js";
-import { vueStaffComptes } from "./staff.js";
+import { ecranComptes } from "./staff.js";
 import { vueForum, ouvrirCreation, rafraichirSujet } from "./forum.js";
 import { vueContact } from "./contact.js";
 import { aPayerA, aConfirmerArgent, ecranArgent, resumeArgent, vuePayer } from "./argent.js";
@@ -18,7 +18,7 @@ import { vueFaq } from "./faq.js";
 import { vueGiteSalle, vueSujet, titreSujet, resumeGiteSalle } from "./gite-salle.js";
 import { vueReglagesCompta, resumeReglagesCompta } from "./reglages-compta.js";
 import { vueValidation, vueValidationDepense, titreValidation, resumeValidation, enAttente } from "./validation.js";
-import { vueAnnonces, resumeAnnonces } from "./annonces.js";
+import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
 import { telephone } from "./panneau.js";
@@ -50,7 +50,17 @@ const ANCIENNES = { comptes: "argent", creances: "argent", "rembourser-a": "paye
    - vue         : la fonction qui renvoie le contenu (éléments, tableaux d'éléments, ou rien). */
 let etapeGuide = "";   // la dernière étape du guide affichée
 
+/* L'écran demandé, avec la cloche en haut tant qu'il y a du nouveau (sauf dans le guide et sur la page qu'elle ouvre). */
 export function ecran(rubrique, argument) {
+  const e = choisirEcran(rubrique, argument);
+  const n = nonLus();
+  if (n && !e.outil && !e.sansPanneau && rubrique !== "pings") {
+    e.outil = ["fa-cloche", `Quoi de neuf : ${n} à lire`, () => { location.hash = "#pings"; }];
+  }
+  return e;
+}
+
+function choisirEcran(rubrique, argument) {
   // Première connexion : le guide remplace tout le site tant qu'il n'est pas fini ou passé (bienvenue.js).
   // Un lien vers une autre page (« Voir les Lits »...) laisse sur l'étape en cours.
   if (rubrique === "bienvenue") etapeGuide = argument;
@@ -67,10 +77,10 @@ export function ecran(rubrique, argument) {
   if (nouvelle) {
     const [r, a = ""] = nouvelle.split("/");
     history.replaceState(history.state, "", "#" + nouvelle + (r === "payer" && argument ? "/" + encodeURIComponent(argument) : ""));
-    return ecran(r, r === "payer" ? argument : a);
+    return choisirEcran(r, r === "payer" ? argument : a);
   }
   if (rubrique === "fiche") {
-    if (argument === "couchage") return ecran("sejour", "affaires");
+    if (argument === "couchage") return choisirEcran("sejour", "affaires");
     if (titreFiche(argument)) return { titre: titreFiche(argument), retour: ["#fiche", "Ma fiche"], vue: () => vueFiche(argument) };
     return { titre: "Ma fiche", vue: () => vueFiche() };
   }
@@ -132,8 +142,8 @@ export function ecran(rubrique, argument) {
 
   // Staff
   if (estStaff()) {
-    if (rubrique === "staff") return { titre: "Comptes", vue: vueStaffComptes };
-    if (rubrique === "annonces") return { titre: "Annonces", vue: vueAnnonces };
+    if (rubrique === "staff") return ecranComptes();
+    if (rubrique === "annonces") return ecranAnnonces();
     if (rubrique === "suivi") return { titre: "Suivi des dépenses", vue: vueSuivi };
     if (rubrique === "reglages-llm") return { titre: "Réglages LLM", vue: vueReglagesLlm };
     if (rubrique === "gite-salle") {
@@ -146,7 +156,7 @@ export function ecran(rubrique, argument) {
       return { titre: "Validation des dépenses", vue: vueValidation, detailVide: "Choisis une dépense pour voir son ticket et la valider." };
     }
   }
-  return ecran("", "");
+  return choisirEcran("", "");
 }
 
 /* Le panneau latéral : des groupes (titre, classe de couleur des icônes dans style.css) d'entrées

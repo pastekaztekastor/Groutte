@@ -18,6 +18,8 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 
 **Le menu** : Accueil, Argent, Mon séjour, Repas, Tournois, Forum, Les ploucs, Réglages et aide. Chaque entrée a une ligne qui dit où j'en suis.
 
+**La cloche**, en haut à droite de chaque page, tant qu'il y a une nouvelle à lire : elle ouvre Quoi de neuf.
+
 **Réglages et aide** (`#reglages`) : Ma fiche, Comment on me paie, Notifications, Quoi de neuf, Apparence et code, Installer l'appli, Questions fréquentes, Contacter le staff.
 
 ## Actions
@@ -37,7 +39,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 - **Première connexion** : le guide de bienvenue remplace tout le site jusqu'à sa fin.
 
 ## Questions ouvertes
-- **Une cloche en haut de chaque page**, à la place de la carte Quoi de neuf : il faut d'abord mettre à jour le socle.
+- Aucune.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Inscription et connexion](../compte/inscription.md)

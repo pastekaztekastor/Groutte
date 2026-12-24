@@ -177,6 +177,9 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .question-faq > summary::before { transition: none; } }
 
 /* --- Forum (repris de NextSession) ------------------------------------------------------------------------------- */
+/* Le forum garde sa largeur de lecture sur ordinateur, comme avant l'interface de bureau du socle : la liste, un post,
+   et le formulaire d'un nouveau post (reconnu à son choix de flair). */
+main:has(.filtre-flairs, .colonne-vote, select[aria-label="Flair"]) { --largeur-contenu-large: var(--largeur-contenu); }
 /* Flair : pilule teintée de sa couleur. */
 .flair {
   display: inline-flex; align-items: center; flex: none; padding: 2px var(--e3); border: none; border-radius: var(--r-pilule);
@@ -265,20 +268,24 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .titre-tri { padding: var(--e1) var(--e2); border: none; border-radius: var(--r-petit); background: none; color: inherit; font: inherit; white-space: nowrap; }
 .titre-tri:hover { background: var(--c3); }
 .titre-tri.choisi { color: var(--c11); }
-/* Ordinateur : les filtres sur une ligne, des lignes serrées, et la page plus large que les autres (c'est un tableau). */
-@media (min-width: 900px) {
-  .filtres-suivi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--e3); align-items: center; }
+/* Ordinateur : des lignes serrées, les filtres sur une ligne dès que la place le permet, et la page plus large que les autres (c'est un tableau). */
+@media (min-width: 700px) {
   .tableau-dettes td { padding-top: var(--e1); padding-bottom: var(--e1); }
   .tableau-dettes th { text-align: left; padding-left: 0; }
   .tableau-dettes th:not(:has(.titre-tri)) { padding-left: var(--e2); }
   .tableau-dettes .discret { padding-left: 0; padding-right: 0; }
   main:has(.filtres-suivi) { --largeur-contenu: 880px; }
 }
+@media (min-width: 900px) {
+  .filtres-suivi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--e3); align-items: center; }
+}
 
 /* --- Validation des dépenses ---------------------------------------------------------------------------------- */
 /* Ordinateur : Valider et Refuser restent en vue pendant qu'on lit le ticket et les parts. */
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .actions-collees { position: sticky; bottom: 0; z-index: 5; padding: var(--e3) 0; background: var(--fond); }
+  /* Au bord bas de la colonne, pas au-dessus de sa marge intérieure (sinon le contenu passe dessous). */
+  .colonne-detail .actions-collees { bottom: calc(-1 * var(--e6)); }
 }
 
 /* --- Réglages LLM ----------------------------------------------------------------------------------------- */
@@ -286,7 +293,8 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .aide-llm li + li { margin-top: var(--e1); }
 
 /* --- Accueil : les widgets (accueil.js) ---------------------------------------------------------------------- */
-.widgets { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--e3); margin-top: var(--e2); }
+/* Trois tuiles par ligne au plus : à cinq, la dernière reste seule et les textes sont coupés. */
+.widgets { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(160px, 30%), 1fr)); gap: var(--e3); margin-top: var(--e2); }
 .widget { display: flex; flex-direction: column; gap: var(--e1); min-width: 0; padding: var(--e3) var(--e4); border-radius: var(--r-carte);
   background: var(--surface); color: var(--texte); text-decoration: none; }
 a.widget:active { background: var(--surface-2); }
