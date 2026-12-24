@@ -1,5 +1,5 @@
 import { app, el, icone, avatar, qui, sansAccent, envoyer, notifier, afficher, dateCourte, iso, ilYa, urlApercu,
-  televerserImage, boutonIcone } from "./commun.js";
+  televerserImage, reduireImage, boutonIcone } from "./commun.js";
 import { euros, enSaisie, lireEuros } from "./paiement.js";
 import { ouvrirVisionneuse } from "./visionneuse.js";
 
@@ -142,19 +142,41 @@ function choixTicket(f) {
       apercu && el("button", { type: "button", class: "discret danger", onclick: () => { f.fichier = null; f.ticket = ""; afficher(); } }, "Retirer")));
 }
 
+/* Envoie la photo choisie, et renvoie son identifiant ("" sans photo, null si l'envoi a échoué). Elle est ramenée à
+   3000 px : assez pour lire un long ticket, et assez léger pour que le serveur envoie cette photo au LLM, pas son
+   aperçu de 1280 px (llm.py, TAILLE_MAX_IMAGE). */
+async function envoyerPhoto(f) {
+  if (!f.fichier) return f.ticket;
+  notifier("Envoi de la photo...", true);
+  const fichier = f.fichier;
+  const legere = await reduireImage(fichier, 3000, 0.85);
+  const ticket = await televerserImage({ type: "image" }, legere === fichier ? fichier : new File([legere], fichier.name, { type: legere.type }));
+  if (!ticket) return null;
+  f.ticket = ticket;
+  if (f.fichier === fichier) f.fichier = null;
+  return ticket;
+}
+
 /* Préremplir avec le ticket (Réglages LLM) : la photo est envoyée au fournisseur, qui rend la date, le total et les
-   lignes par catégorie. Une seule lecture par dépense ; une nouvelle dépense devient un brouillon à ce moment-là. */
+   lignes par catégorie. Une seule lecture réussie par dépense ; une nouvelle dépense devient un brouillon à ce
+   moment-là. `f.lecture` garde l'attente affichée tant que la réponse n'est pas là, `f.erreurLecture` le dernier échec. */
 async function preremplir(id, f) {
-  let ticket = f.ticket;
-  if (f.fichier) {
-    notifier("Envoi de la photo...", true);
-    ticket = await televerserImage({ type: "image" }, f.fichier);
-    if (!ticket) return;
-    f.ticket = ticket;
-    f.fichier = null;
+  if (f.lecture) return;
+  f.lecture = true;
+  f.erreurLecture = "";
+  afficher();
+  try {
+    await lireTicket(id, f);
+  } finally {
+    f.lecture = false;
+    afficher();
   }
+}
+
+async function lireTicket(id, f) {
+  const ticket = await envoyerPhoto(f);
+  if (ticket === null) return;
   if (!ticket) return notifier("Ajoute d'abord la photo du ticket.");
-  notifier("Lecture du ticket... (jusqu'à 30 s)", true);
   if (!await envoyer("depenses/lire", { id, ticket })) return;
   const { lecture, lecture_erreur: erreur, depense } = app.etat;
   if (lecture) {
@@ -164,13 +186,14 @@ async function preremplir(id, f) {
     });
     notifier(lecture.ecart ? `Ticket lu, mais les lignes ne tombent pas juste (écart de ${euros(Math.abs(lecture.ecart))}) : vérifie.` : "Ticket lu : vérifie avant d'envoyer.", !lecture.ecart);
   } else {
-    notifier(erreur.charAt(0).toUpperCase() + erreur.slice(1) + ".");
+    f.erreurLecture = erreur.charAt(0).toUpperCase() + erreur.slice(1) + ".";
+    notifier(f.erreurLecture);
   }
   if (!id) {
     formulaires[depense] = f;
-    delete formulaires.nouvelle;
-    location.replace("#depenses/" + depense);
-  } else afficher();
+    if (formulaires.nouvelle === f) delete formulaires.nouvelle;
+    if (location.hash === "#depenses/nouvelle") location.replace("#depenses/" + depense);
+  }
 }
 
 function boutonLecture(d, f) {
@@ -178,26 +201,22 @@ function boutonLecture(d, f) {
   if (!llm) return null;
   const deja = Boolean(d?.lu_llm);
   return [
-    el("button", { class: "btn large", type: "button", disabled: deja || (!f.fichier && !f.ticket), onclick: () => preremplir(d?.id || "", f) },
-      deja ? "Ce ticket a déjà été lu" : "Préremplir avec le ticket"),
+    el("button", { class: "btn large", type: "button", disabled: deja || f.lecture || (!f.fichier && !f.ticket), onclick: () => preremplir(d?.id || "", f) },
+      deja ? "Ce ticket a déjà été lu" : f.lecture ? "Lecture du ticket en cours..." : f.erreurLecture ? "Réessayer la lecture" : "Préremplir avec le ticket"),
+    el("p", { class: "note", role: "status" }, f.lecture ? "Ça peut prendre une minute. Reste sur cette page : elle se remplira toute seule." : !deja && f.erreurLecture),
     el("p", { class: "doux petit" }, `La photo est envoyée à ${llm.fournisseur} pour être lue. Cache ta carte de fidélité si tu préfères. C'est un préremplissage : vérifie tout avant d'envoyer.`),
   ];
 }
 
 /* `action` : "brouillon", "envoyer", ou "valider" (un staff, sur le brouillon d'un autre : enregistré et validé d'un coup). */
 async function sauver(id, f, action) {
+  if (f.lecture) return notifier("Attends la fin de la lecture du ticket.");
   const envoi = action !== "brouillon";
   const montant = lireEuros(f.montant);
   if (montant === null && (envoi || f.montant)) return notifier("Indique un montant valable, par exemple 12,50.");
   if (action === "valider" && !confirm(`Valider « ${f.motif} » (${euros(montant)}) ? C'est définitif.`)) return;
-  let ticket = f.ticket;
-  if (f.fichier) {
-    notifier("Envoi de la photo...", true);
-    ticket = await televerserImage({ type: "image" }, f.fichier);
-    if (!ticket) return;
-    f.ticket = ticket;
-    f.fichier = null;
-  }
+  const ticket = await envoyerPhoto(f);
+  if (ticket === null) return;
   const corps = { date: f.date, motif: f.motif, montant: montant || 0, mode: f.mode, ticket, envoyer: action === "envoyer", valider: action === "valider" };
   if (id) corps.id = id;
   if (f.mode === "egales") corps.concernes = f.concernes;

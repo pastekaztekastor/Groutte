@@ -2,7 +2,7 @@ import { app, el, icone, envoyer, ouvrirModale, notifier, dateCourte } from "./c
 
 /* #reglages-llm : Staff > Réglages LLM. Une clé d'API par fournisseur (Claude, ChatGPT, Mistral), le fournisseur actif
    parmi ceux dont la clé est testée, et le compteur du mois. Le serveur ne renvoie jamais une clé : seulement ses 4
-   derniers caractères (llm.py). Poser ou tester une clé peut prendre jusqu'à 30 s. */
+   derniers caractères (llm.py). Poser ou tester une clé peut prendre jusqu'à 50 s. */
 
 const AIDE = {
   claude: [
@@ -37,7 +37,8 @@ function etatCle(f) {
 function direResultat() {
   const t = app.etat.llm_test;
   if (!t) return;
-  if (t.erreur) notifier(`La clé ne marche pas : ${t.erreur}.`);
+  if (t.passager) notifier(`Test impossible pour le moment : ${t.erreur}. La clé n'est pas mise en cause, réessaie.`);
+  else if (t.erreur) notifier(`La clé ne marche pas : ${t.erreur}.`);
   else notifier(t.lecture ? "La clé marche, et la lecture d'image aussi." : "La clé marche, mais le faux ticket a été mal lu : vérifie le modèle dans config.json.", t.lecture);
 }
 
@@ -45,7 +46,7 @@ function poserCle(id, f) {
   const champ = el("input", { type: "password", autocomplete: "off", spellcheck: "false", required: true, placeholder: "Colle la clé ici" });
   ouvrirModale(f.cle ? `Remplacer la clé ${f.nom}` : `Clé ${f.nom}`, [
     el("label", { class: "champ" }, "Clé d'API", champ),
-    el("p", { class: "doux petit" }, "Elle est testée tout de suite avec un faux ticket (jusqu'à 30 s). Si le test échoue, elle n'est pas enregistrée. Personne ne pourra la relire, pas même toi."),
+    el("p", { class: "doux petit" }, "Elle est testée tout de suite avec un faux ticket (jusqu'à 50 s). Si le test échoue, elle n'est pas enregistrée. Personne ne pourra la relire, pas même toi."),
   ], "Tester et enregistrer", async () => {
     notifier("Test de la clé...", true);
     if (!await envoyer("llm/cle", { fournisseur: id, cle: champ.value })) return false;

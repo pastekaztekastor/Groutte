@@ -64,7 +64,8 @@ Dépenses
 <!-- Chaque bouton ou saisie, et ce qui se passe ensuite. -->
 - **Préremplir avec le ticket.** Le LLM lit la photo : les lignes, les montants et une catégorie proposée pour chacune. Ce n'est qu'un préremplissage, et l'auteur doit le vérifier.
   - Cette option n'apparaît que si un LLM est configuré dans [Réglages LLM](../staff/reglages-llm.md).
-  - **Une seule lecture par dépense.** Ensuite, le bouton est grisé : « Ce ticket a déjà été lu ». Un échec du fournisseur ne compte pas.
+  - **Une seule lecture réussie par dépense.** Ensuite, le bouton est grisé : « Ce ticket a déjà été lu ». Un échec ne compte pas : le bouton devient « Réessayer la lecture ».
+  - Pendant la lecture, l'attente reste affichée sous le bouton. Le résultat est aussi enregistré dans le brouillon, s'il était vide.
   - Une ligne sous le bouton prévient que la photo est envoyée au fournisseur du LLM.
   - Si le LLM est injoignable (hors ligne, clé refusée), la page le dit et propose la saisie à la main. La dépense reste en brouillon (voir [Réglages LLM](../staff/reglages-llm.md)).
 - **Saisir à la main** : c'est toujours possible.

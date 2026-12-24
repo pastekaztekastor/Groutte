@@ -13,15 +13,23 @@ La sécurité des clés :
 
 data/reglages-llm.json : {"actif": fournisseur ou "", "compteur": {"AAAA-MM/fournisseur": n}, "prevenu": {fournisseur: bool}}
 
-Une lecture prend jusqu'à 30 s : les routes qui appellent un fournisseur sont hors du verrou (routes.py, sans_verrou) et
-le prennent seulement pour écrire. Une seule lecture réussie par dépense (« lu_llm » dans la dépense) ; un échec du
-fournisseur ne compte pas. Quand une clé ne marche plus, l'appli bascule sur un autre fournisseur testé (le fournisseur
-actif change), sinon l'option disparaît de Dépenses ; le staff est prévenu la première fois.
+Une lecture prend jusqu'à 50 s : les routes qui appellent un fournisseur sont hors du verrou (routes.py, sans_verrou) et
+le prennent seulement pour écrire. Une seule lecture réussie par dépense (« lu_llm » dans la dépense) ; un échec, quel
+qu'il soit, ne compte pas : on peut réessayer. Le résultat est aussi écrit dans le brouillon, s'il était vide : un
+téléphone qui se met en veille pendant l'attente ne perd pas la lecture.
+
+Deux sortes d'échec du fournisseur (EchecFournisseur.durable) :
+- durable (clé refusée, plus de crédit, modèle introuvable) : l'appli bascule sur un autre fournisseur testé (le
+  fournisseur actif change), sinon l'option disparaît de Dépenses ; le staff est prévenu la première fois ;
+- passager (trop lent, trop de demandes, panne, demande refusée pour cette photo) : rien ne change pour les autres. La
+  raison est écrite dans le journal d'erreurs du serveur.
 """
 import base64
+import http.client
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 from datetime import date
@@ -45,14 +53,22 @@ FOURNISSEURS = {
 MODELES_DEFAUT = {"claude": "claude-haiku-5-5", "chatgpt": "gpt-4o-mini", "mistral": "mistral-small-latest"}
 SECRETS = DOSSIER_SECRETS / "llm.json"
 ESSAI = SERVEUR / "llm-essai.png"   # faux ticket (outils/ticket-essai.svg) : 3 lignes, 12,50 € au total
-DELAI = 30
+DELAI = 50                      # par prudence sous la minute : la limite de l'hébergeur pour une requête n'est pas connue
+# La réflexion du modèle compte dans cette limite, comme la réponse : trop bas, un long ticket revient coupé.
+MAX_TOKENS_CLAUDE = 8000
+SANS_EFFORT = ("claude-3", "claude-haiku-4-5", "claude-sonnet-4-5")   # ces modèles refusent output_config.effort
 TAILLE_MAX_IMAGE = 3_500_000    # au-delà, on envoie l'aperçu léger (1280 px)
-ECHEC_LECTURE = "la lecture a échoué : saisis la dépense à la main"
+ECHEC_LECTURE = "la lecture a échoué ({raison}) : réessaie, ou saisis la dépense à la main"
 INDISPONIBLE = "la lecture des tickets n'est pas disponible pour le moment : saisis la dépense à la main"
 
 
 class EchecFournisseur(Exception):
-    """Le fournisseur n'a pas répondu, ou a refusé la clé. Le message est lisible, et ne contient jamais la clé."""
+    """Le fournisseur n'a pas répondu, ou a refusé la demande. Le message est lisible, et ne contient jamais la clé.
+    `durable` : la clé ne marchera pas mieux au prochain essai (refusée, sans crédit, modèle introuvable)."""
+
+    def __init__(self, raison, durable=False):
+        super().__init__(raison)
+        self.durable = durable
 
 
 class Illisible(Exception):
@@ -141,8 +157,10 @@ def requete(fournisseur, cle, nom_modele, image, type_image, texte, ids):
     donnees = base64.b64encode(image).decode()
     if fournisseur == "claude":
         entetes = {"x-api-key": cle, "anthropic-version": "2023-06-01"}
-        corps = {"model": nom_modele, "max_tokens": 4000,
-                 "output_config": {"format": {"type": "json_schema", "schema": schema(ids)}},
+        sortie = {"format": {"type": "json_schema", "schema": schema(ids)}}
+        if not nom_modele.startswith(SANS_EFFORT):
+            sortie["effort"] = "low"   # recopier un ticket demande peu de réflexion : plus rapide, et moins cher
+        corps = {"model": nom_modele, "max_tokens": MAX_TOKENS_CLAUDE, "output_config": sortie,
                  "messages": [{"role": "user", "content": [
                      {"type": "image", "source": {"type": "base64", "media_type": type_image, "data": donnees}},
                      {"type": "text", "text": texte}]}]}
@@ -157,7 +175,8 @@ def requete(fournisseur, cle, nom_modele, image, type_image, texte, ids):
 
 
 def appeler(fournisseur, cle, nom_modele, image, type_image, categories):
-    """Envoie la photo, renvoie le texte de la réponse. Lève EchecFournisseur (clé, crédit, réseau) ou Illisible."""
+    """Envoie la photo, renvoie le texte de la réponse. Lève EchecFournisseur (clé, crédit, réseau) ou Illisible
+    (dont une réponse coupée par la limite de tokens)."""
     ids = [c["id"] for c in categories]
     entetes, corps = requete(fournisseur, cle, nom_modele, image, type_image, consigne(categories), ids)
     demande = urllib.request.Request(FOURNISSEURS[fournisseur]["url"], data=corps, headers=entetes, method="POST")
@@ -169,34 +188,42 @@ def appeler(fournisseur, cle, nom_modele, image, type_image, categories):
             detail = erreur.read(2000).decode("utf-8", "replace").lower()
         except OSError:
             detail = ""
-        raise EchecFournisseur(raison_http(erreur.code, detail)) from None
-    except (urllib.error.URLError, TimeoutError, OSError):
-        raise EchecFournisseur("fournisseur injoignable (réseau, ou trop lent)") from None
+        raise echec_http(erreur.code, detail) from None
+    except (OSError, http.client.HTTPException) as erreur:   # URLError et TimeoutError sont des OSError
+        if isinstance(erreur, TimeoutError) or isinstance(getattr(erreur, "reason", None), TimeoutError):
+            raise EchecFournisseur(f"pas de réponse en {DELAI} s") from None
+        raise EchecFournisseur("fournisseur injoignable") from None
     except ValueError:
-        raise Illisible() from None
+        raise Illisible("réponse incompréhensible") from None
     try:
         if fournisseur == "claude":
             if donnees.get("stop_reason") == "refusal":
-                raise Illisible()
+                raise Illisible("le fournisseur refuse de lire cette photo")
+            if donnees.get("stop_reason") == "max_tokens":
+                raise Illisible("réponse coupée, ticket trop long")
             return "".join(b.get("text", "") for b in donnees["content"] if b.get("type") == "text")
+        if donnees["choices"][0].get("finish_reason") == "length":
+            raise Illisible("réponse coupée, ticket trop long")
         return donnees["choices"][0]["message"]["content"] or ""
     except (KeyError, IndexError, TypeError, AttributeError):
-        raise Illisible() from None
+        raise Illisible("réponse incompréhensible") from None
 
 
-def raison_http(code, detail):
-    """Une raison lisible d'après la réponse du fournisseur (jamais recopiée telle quelle : elle pourrait citer la clé)."""
-    if code in (401, 403):
-        return "clé refusée par le fournisseur (invalide ou révoquée)"
-    if code == 402 or any(m in detail for m in ("credit", "billing", "insufficient", "quota", "balance")):
-        return "plus de crédit chez le fournisseur, ou limite de dépense atteinte"
-    if code == 404:
-        return "modèle introuvable chez le fournisseur : vérifie llm_modeles dans config.json"
-    if code == 429:
-        return "trop de demandes : le fournisseur limite, réessaie dans un moment"
+def echec_http(code, detail):
+    """L'EchecFournisseur, durable ou passager, d'après la réponse du fournisseur (jamais recopiée telle quelle : elle pourrait citer la clé)."""
     if code >= 500:
-        return "le fournisseur est en panne pour le moment"
-    return f"le fournisseur refuse la demande (erreur {code}) : vérifie le modèle dans config.json"
+        return EchecFournisseur(f"le fournisseur est en panne pour le moment, erreur {code}")
+    if code in (401, 403):
+        return EchecFournisseur("clé refusée par le fournisseur (invalide ou révoquée)", durable=True)
+    # Un plafond de dépense arrive en 400 ou en 429 selon le cas : il ne passe pas tout seul, contrairement à un 429 simple.
+    if code == 402 or any(m in detail for m in ("credit", "billing", "insufficient", "quota", "balance", "spend_limit",
+                                                "spend limit", "usage limit")):
+        return EchecFournisseur("plus de crédit chez le fournisseur, ou limite de dépense atteinte", durable=True)
+    if code == 404:
+        return EchecFournisseur("modèle introuvable chez le fournisseur : vérifie llm_modeles dans config.json", durable=True)
+    if code == 429:
+        return EchecFournisseur("trop de demandes en même temps, attends un moment")
+    return EchecFournisseur(f"le fournisseur refuse la demande, erreur {code}")
 
 
 def interpreter(texte, ids):
@@ -230,6 +257,17 @@ def interpreter(texte, ids):
             "ecart": total - sum(parts.values())}
 
 
+def remplir_brouillon(dep, lu, categories):
+    """Écrit la lecture dans un brouillon encore vide. Ce que l'auteur a déjà saisi et enregistré n'est jamais remplacé."""
+    if dep["etat"] != "brouillon" or dep["montant"] or dep["lignes"]:
+        return
+    noms = {c["id"]: c["nom"] for c in categories}
+    dep.update(mode="communaute", concernes=[], montant=lu["montant"], date=lu["date"] or dep["date"],
+               motif=dep["motif"] or lu["motif"],
+               lignes=[{"categorie": l["categorie"], "nom_categorie": noms[l["categorie"]], "montant": l["montant"]}
+                       for l in lu["lignes"]])
+
+
 def categories_proposees():
     return [c for c in reglages_compta.lire_categories()["categories"] if not c["supprimee"]] + [reglages_compta.NON_GERE]
 
@@ -238,7 +276,7 @@ def categories_proposees():
 
 def reussite(fournisseur):
     secrets = lire_secrets()
-    secrets[fournisseur]["teste"] = maintenant()
+    secrets[fournisseur].update(teste=maintenant(), refuse="")   # le refus est effacé : les deux peuvent tomber la même seconde
     ecrire_secrets(secrets)
     reglages = lire_reglages()
     reglages["prevenu"].pop(fournisseur, None)
@@ -325,9 +363,10 @@ def tester(d):
         lecture = essai(d.config, f, cle)
     except EchecFournisseur as erreur:
         with verrou():
-            echec(d.config, f, str(erreur))
+            if erreur.durable:
+                echec(d.config, f, str(erreur))
             noter(d, "llm-test", f"{FOURNISSEURS[f]['nom']} : échec")
-        return {"llm_test": {"fournisseur": f, "erreur": str(erreur)}}
+        return {"llm_test": {"fournisseur": f, "erreur": str(erreur), "passager": not erreur.durable}}
     with verrou():
         reussite(f)
         noter(d, "llm-test", f"{FOURNISSEURS[f]['nom']} : réussi")
@@ -394,11 +433,14 @@ def lire_ticket(d):
             raise Refus("les comptes sont clôturés : plus de nouvelle dépense")
         donnees = depenses.lire()
         ident = d.corps.get("id")
+        if not ident:   # réponse perdue en route, puis nouvel essai : on reprend le brouillon créé la première fois
+            ident = next((x["id"] for x in donnees["depenses"]
+                          if x["ticket"] == ticket and x["auteur"] == d.nom and x["etat"] == "brouillon"), "")
         if ident:
             dep = depenses.trouver(donnees, ident)
             depenses.exiger_modifiable(d, dep)
             if dep["lu_llm"]:
-                raise Refus("ce ticket a déjà été lu")
+                raise Refus("ce ticket a déjà été lu : retrouve-le dans tes brouillons")
             if dep["ticket"] and dep["ticket"] != ticket:
                 medias.supprimer(dep["ticket"])
             dep["ticket"] = ticket
@@ -411,26 +453,26 @@ def lire_ticket(d):
         categories = categories_proposees()
     image, type_image = image_du_ticket(ticket)
     try:
-        texte = appeler(f, cle, modele(d.config, f), image, type_image, categories)
-    except EchecFournisseur as erreur:
-        with verrou():
-            echec(d.config, f, str(erreur))
-        return {"depense": dep["id"], "lecture_erreur": INDISPONIBLE}
-    except Illisible:
-        texte = ""
-    with verrou():   # la lecture compte, même illisible
+        lu = interpreter(appeler(f, cle, modele(d.config, f), image, type_image, categories), [c["id"] for c in categories])
+    except (EchecFournisseur, Illisible) as erreur:
+        raison = str(erreur) or "ticket illisible"
+        print(f"Lecture de ticket ({f}) : {raison}", file=sys.stderr)   # jamais la clé ni la réponse du fournisseur
+        if isinstance(erreur, EchecFournisseur) and erreur.durable:
+            with verrou():
+                echec(d.config, f, raison)
+            return {"depense": dep["id"], "lecture_erreur": INDISPONIBLE}
+        return {"depense": dep["id"], "lecture_erreur": ECHEC_LECTURE.format(raison=raison)}
+    with verrou():   # seule une lecture réussie compte
         donnees = depenses.lire()
         dep = depenses.trouver(donnees, dep["id"])
         dep["lu_llm"] = maintenant()
+        remplir_brouillon(dep, lu, categories)
         ecrire_json(DEPENSES, donnees)
         reglages = lire_reglages()
         mois = f"{aujourdhui()[:7]}/{f}"
         reglages["compteur"][mois] = reglages["compteur"].get(mois, 0) + 1
         ecrire_json(REGLAGES_LLM, reglages)
-    try:
-        return {"depense": dep["id"], "lecture": interpreter(texte, [c["id"] for c in categories])}
-    except Illisible:
-        return {"depense": dep["id"], "lecture_erreur": ECHEC_LECTURE}
+    return {"depense": dep["id"], "lecture": lu}
 
 
 # --- Ce que la page reçoit -------------------------------------------------------------------------
