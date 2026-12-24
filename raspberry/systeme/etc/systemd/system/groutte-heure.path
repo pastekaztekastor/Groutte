@@ -1,0 +1,8 @@
+[Unit]
+Description=Groutte : guette l'heure donnée par le téléphone d'un staff
+
+[Path]
+PathChanged=/run/groutte/heure
+
+[Install]
+WantedBy=paths.target
