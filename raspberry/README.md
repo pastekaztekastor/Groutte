@@ -13,7 +13,7 @@ Le gîte et la salle n'ont pas d'internet, et la 4G y est trop faible pour servi
 
 ## 1. Fabriquer la carte
 
-Sur le PC, depuis la racine d'une copie neuve du dépôt : `git clone --recurse-submodules https://github.com/pastekaztekastor/Groutte.git`.
+Sur le PC, dans un terminal ouvert dans le dossier qui contient `raspberry/` : celui du fichier `outils-carte.zip`, ou une copie à jour du dépôt.
 
 **Le certificat** (une fois, cinq minutes). Sans lui, les téléphones refusent la connexion.
 

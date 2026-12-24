@@ -5,7 +5,7 @@
 # (cPanel > Zone Editor) pour prouver que le domaine est à toi : certbot affiche son nom et sa valeur, puis attend.
 set -eu
 nom=la-groutte.champemont.fr
-secrets=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)/secrets/raspberry
+secrets=$(cd "$(dirname "$0")/.." && pwd)/secrets/raspberry
 umask 077
 mkdir -p "$secrets"
 if [ ! -x "$secrets/outil/bin/certbot" ]; then
