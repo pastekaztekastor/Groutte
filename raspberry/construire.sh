@@ -81,6 +81,7 @@ sed -i 's/^WirelessEnabled=.*/WirelessEnabled=true/' "$racine/var/lib/NetworkMan
 # L'assistant du premier démarrage attendrait un clavier ; les mises à jour automatiques attendraient internet.
 # mask et non disable : au premier démarrage, systemd réactive ce qui n'est que désactivé.
 touch "$racine/etc/cloud/cloud-init.disabled"
+rm -f "$racine/etc/ssh/sshd_config.d/rename_user.conf"      # « aucun utilisateur n'est réglé », affiché à chaque connexion
 dans systemctl mask userconfig.service sshswitch.service apt-daily.timer apt-daily-upgrade.timer man-db.timer \
 	NetworkManager-wait-online.service rpi-eeprom-update.service bluetooth.service
 dans systemctl enable ssh.service nginx.service nftables.service groutte-secrets.service groutte-appli.service \
