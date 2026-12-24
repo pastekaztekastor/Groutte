@@ -26,6 +26,8 @@ De haut en bas :
 1. **Le champ de recherche des membres.**
    - On tape `@` puis un nom, comme dans le forum : les suggestions de `mentions.js` s'affichent.
    - Chaque membre choisi devient une pastille dans le champ, comme les destinataires d'un mail. On peut en choisir plusieurs.
+   - **Tous les comptes** : une liste où l'on touche une ligne pour la choisir ou la retirer, avec « sans notifications » pour ceux qui ne les ont pas. Repliée sur téléphone.
+   - **Ajouter un compte** : un nom et un code provisoire à 4 chiffres, que le staff transmet en privé.
 2. **La liste des membres choisis**, avec pour chacun :
    - sa photo et son nom ;
    - s'il est staff ;
@@ -36,6 +38,8 @@ De haut en bas :
    - **Actions de groupe** (une ou plusieurs personnes) : ajouter ou retirer un rôle, rendre muet, rendre la parole ;
    - **Actions individuelles** (une seule personne sélectionnée, avec une confirmation) : nommer staff, retirer le droit staff, remettre le code à zéro, corriger le nom, désactiver ou réactiver le compte.
 4. **Le journal** : les dernières actions du staff, du plus récent au plus ancien.
+
+**Sur ordinateur** (1200 px et plus) : le choix des membres à gauche, les actions et le journal à droite.
 
 ```
 Comptes

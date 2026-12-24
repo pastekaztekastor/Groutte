@@ -18,7 +18,7 @@
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
 1. **Les filtres**, rangés en trois groupes (voir Règles et calculs pour leur définition exacte). Chaque filtre affiche, en petit, le nombre de personnes qu'il donne.
-2. **La combinaison** : *au moins un filtre* (ou) ou *tous les filtres* (et).
+2. **La combinaison** : *au moins un filtre* (ou) ou *tous les filtres* (et). Elle n'apparaît qu'à partir de deux filtres cochés.
 3. **Les destinataires** : des pastilles, comme dans [Staff > Comptes](comptes.md). On en retire en touchant la croix, on en ajoute en tapant `@`.
    - Ceux qui n'ont pas activé les notifications sont marqués 🔕, avec un lien vers leur contact dans le [Carnet d'adresses](../compte/carnet.md).
 4. **Le message** :
@@ -26,8 +26,10 @@
    - **le texte** : 120 caractères au plus, avec le compteur ;
    - **la page qui s'ouvre** quand on touche la notification : une liste de toutes les pages de l'appli, préremplie selon le filtre (Créances pour « pas payé le gîte », Lits pour « pas de lit »…).
 5. Le bouton **Envoyer**.
-6. **Les notifications désactivées** : la liste de tous les ploucs qui ne reçoivent pas de notifications, avec leur contact. C'est une information : on ne peut pas les joindre par l'appli.
+6. **Les notifications désactivées** : la liste de tous les ploucs qui ne reçoivent pas de notifications, avec leur contact. C'est une information : on ne peut pas les joindre par l'appli. La liste est repliée, avec leur nombre.
 7. **Les annonces envoyées**, de la plus récente à la plus ancienne : la date, le staff, le titre, le nombre de destinataires.
+
+**Sur ordinateur** (1200 px et plus) : les filtres, les notifications désactivées et les annonces envoyées à gauche ; les destinataires, le message et **Envoyer** à droite.
 
 ```
 Annonces

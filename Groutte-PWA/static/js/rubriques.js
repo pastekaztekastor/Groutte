@@ -5,7 +5,7 @@ import { estInstallee } from "./installation.js";
 import { vueFiche, titreFiche, resumeFiche } from "./fiche.js";
 import { vueRembourser, resumeRembourser } from "./rembourser.js";
 import { vueCarnet, vueContact as vueFicheContact, titreContact, resumeCarnet } from "./carnet.js";
-import { vueStaffComptes } from "./staff.js";
+import { ecranComptes } from "./staff.js";
 import { vueForum, ouvrirCreation, rafraichirSujet } from "./forum.js";
 import { vueContact } from "./contact.js";
 import { vuePresence, resumePresence } from "./presence.js";
@@ -20,7 +20,7 @@ import { vueReglagesCompta, resumeReglagesCompta } from "./reglages-compta.js";
 import { vueValidation, vueValidationDepense, titreValidation, resumeValidation, enAttente } from "./validation.js";
 import { vueMenu, vueMenuDetail, vueSaisieMenu, nouveauMenu, titreMenu, resumeMenu } from "./menu.js";
 import { vuePings, resumePings, nonLus } from "./pings.js";
-import { vueAnnonces, resumeAnnonces } from "./annonces.js";
+import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
 import { telephone } from "./panneau.js";
@@ -122,8 +122,8 @@ export function ecran(rubrique, argument) {
 
   // Staff
   if (estStaff()) {
-    if (rubrique === "staff") return { titre: "Comptes", vue: vueStaffComptes };
-    if (rubrique === "annonces") return { titre: "Annonces", vue: vueAnnonces };
+    if (rubrique === "staff") return ecranComptes();
+    if (rubrique === "annonces") return ecranAnnonces();
     if (rubrique === "suivi") return { titre: "Suivi des dépenses", vue: vueSuivi };
     if (rubrique === "reglages-llm") return { titre: "Réglages LLM", vue: vueReglagesLlm };
     if (rubrique === "gite-salle") {
