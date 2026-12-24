@@ -148,16 +148,21 @@ function pagesRondes(t) {
   const choisi = [suivi, app.moi].find(n => joueurs.includes(n)) || classement[0].nom;
   const rondes = [...new Set(matchs.map(m => m.ronde))];
   const liste = l => el("div", { class: "liste-groupee" }, l.map(m => ligneMatch(m)));
+  // Sans aucun perso noté, rien ne dit que les images existent : on l'explique.
+  const sansPerso = !matchs.some(m => m.perso_a || m.perso_b) && el("p", { class: "doux petit note" },
+    "L'image du perso de chacun s'affichera à côté de ses manches, dès que le staff l'aura choisi en saisissant le match.");
   return [
     ["matchs", "Matchs", () => {
       const enCours = matchs.filter(m => m.manches.length && !m.vainqueur);
       const prochains = aSuivre(matchs, enCours);
       const miens = matchs.filter(m => !m.vainqueur && [m.a, m.b].includes(app.moi) && !enCours.includes(m) && !prochains.includes(m));
+      const derniers = finis(matchs).reverse().slice(0, 3);
       return [
-        avancement(joues, matchs.length, "matchs joués"),
+        avancement(joues, matchs.length, "matchs joués"), sansPerso,
         enCours.length > 0 && [el("h2", {}, "En cours"), liste(enCours)],
         prochains.length > 0 && [el("h2", {}, "À suivre"), liste(prochains)],
         miens.length > 0 && [el("h2", {}, "Mes prochains matchs"), liste(miens.slice(0, 3))],
+        derniers.length > 0 && [el("h2", {}, "Derniers résultats"), liste(derniers)],
       ];
     }],
     ["tableau", "Tableau", () => [
@@ -174,7 +179,7 @@ function pagesRondes(t) {
           course(classement, matchs, choisi)],
       ];
     }],
-    ["tous", "Rondes", () => rondes.map(r => [el("h2", {}, `Ronde ${r}`), liste(matchs.filter(m => m.ronde === r))])],
+    ["tous", "Rondes", () => [sansPerso, ...rondes.flatMap(r => [el("h2", {}, `Ronde ${r}`), liste(matchs.filter(m => m.ronde === r))])]],
   ].filter(Boolean);
 }
 
@@ -212,7 +217,7 @@ export function vueTournoiDirect(t, infos) {
   const jouees = pages(t);
   const saisir = estStaff() && t.format && el("a", { class: "btn large separe", href: "#tournoi/" + t.id }, "Saisir les résultats");
   if (!jouees.length) {
-    return [infos(t), t.format === "rondes" && el("p", { class: "doux petit note separe" }, "Les matchs apparaîtront ici après le tirage au sort."), saisir];
+    return [infos(t), t.format === "rondes" && el("p", { class: "doux petit note separe" }, "Après le tirage au sort, tu verras ici tous les matchs : les deux joueurs, leurs manches, et l'image du perso de chacun quand le staff l'aura choisi."), saisir];
   }
   programmerRelecture();
   const choix = [...jouees, ["infos", "Infos", () => infos(t)]];
