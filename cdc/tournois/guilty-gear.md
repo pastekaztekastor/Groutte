@@ -18,8 +18,9 @@ D'après les demandes de Pestolax (Discord, 10 et 11/12/2026). Ce qui est marqu�
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
 1. **Le classement** : le rang, le joueur, ses victoires (W), ses défaites (L) et ses points. La valeur d'un joueur s'affiche sous son nom quand elle n'est pas de 1.
-2. **Pour le staff** : « Régler la valeur des joueurs » et « Refaire le tirage au sort ».
-3. **Les rencontres**, ronde par ronde : les deux noms, l'image du perso joué par chacun, et ses manches gagnées (W) et perdues (L), dans l'ordre. À un nombre impair de joueurs, celui qui ne joue pas la ronde est indiqué.
+2. **Les rondes** : une ligne par ronde, avec le nombre de matchs joués. Toucher une ronde ouvre sa page.
+3. **Pour le staff** : « Régler la valeur des joueurs » et « Refaire le tirage au sort ».
+4. **La page d'une ronde** : ses rencontres, avec les deux noms, l'image du perso joué par chacun, et ses manches gagnées (W) et perdues (L), dans l'ordre. À un nombre impair de joueurs, celui qui ne joue pas la ronde est indiqué.
 
 ```
 ┌───────────────────────────────────────────┐
@@ -27,7 +28,12 @@ D'après les demandes de Pestolax (Discord, 10 et 11/12/2026). Ce qui est marqu�
 │ 1     Elvis                   1   0    2  │
 │ 2     Josh (vaut 2 points)    0   1    0  │
 ├───────────────────────────────────────────┤
-│ RONDE 1                                   │
+│ Ronde 1                       terminée  > │
+│ Ronde 2                 1 sur 4 matchs  > │
+└───────────────────────────────────────────┘
+
+Ronde 1 :
+┌───────────────────────────────────────────┐
 │            Josh   vs   Elvis              │
 │     W L L L [img]      [img] L W W W      │
 └───────────────────────────────────────────┘

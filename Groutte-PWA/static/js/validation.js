@@ -91,7 +91,7 @@ export function vueValidationDepense(id) {
       }
     } }, "Valider"),
     el("button", { class: "btn danger large", type: "button", onclick: () => refuser(d) }, "Refuser"));
-  return detailDepense(d, actions);
+  return [el("h1", { class: "grand-titre titre-detail" }, d.motif), detailDepense(d, actions)];
 }
 
 export const titreValidation = id => trouverDepense(id)?.motif || "Dépense";

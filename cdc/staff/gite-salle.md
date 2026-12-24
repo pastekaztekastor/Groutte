@@ -22,6 +22,27 @@
 
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
+**La vue générale** : les inscriptions tardives à accepter, s'il y en a, puis une tuile par sujet, avec l'essentiel. Le gîte et la salle montrent le montant, ce qui est reçu et ce qui manque. Toucher une tuile ouvre la **page du sujet** : Gîte, Salle, Couchages, Dates limites, Exemptions. Le suivi par personne est en bas de la page du gîte et de celle de la salle.
+
+```
+┌───────────────────────────────────────────┐
+│ Gîte                                      │
+│ 1 400,00 €                                │
+│ ████████░░░░  980 € reçus, 420 € manquants│
+├───────────────────────────────────────────┤
+│ Salle                                     │
+│ 300,00 €   Paiements pas encore ouverts   │
+├─────────────────────┬─────────────────────┤
+│ Couchages           │ Dates limites       │
+│ 10 places           │ Paiement : 01/12    │
+├─────────────────────┼─────────────────────┘
+│ Exemptions          │
+│ 1 personne          │
+└─────────────────────┘
+```
+
+**Ce que contiennent les pages** :
+
 1. **Les dates limites** :
    - la date limite d'inscription ;
    - la date limite de paiement, commune au gîte et à la salle.

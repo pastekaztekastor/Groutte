@@ -17,19 +17,19 @@ D'après les demandes de Pestolax (Discord, 10/12/2026). Ce qui est marqué **(c
 
 ## Écran
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
-1. **Le classement**, du plus au moins de points. Le staff a un bouton + et un bouton − devant chaque joueur ; les points ajoutés ou retirés à la main sont indiqués sous le total.
-2. **Les jeux** : toucher un jeu ouvre ses résultats.
+1. **Les jeux** : toucher un jeu ouvre ses résultats.
+2. **Le classement**, du plus au moins de points. Le staff a un bouton + et un bouton − devant chaque joueur ; les points ajoutés ou retirés à la main sont indiqués sous le total.
 3. **La page d'un jeu** : ce qui gagne (le plus bas ou le plus haut), puis chaque joueur avec son résultat, son rang et ses points. Le staff a une case à remplir par joueur.
 
 ```
 ┌───────────────────────────────────────────┐
-│          Rang  Joueur                Pts  │
-│ [+] [−]  1     Josh                   7   │
-│ [+] [−]  2     Elvis                  5   │
-├───────────────────────────────────────────┤
 │ JEUX                                      │
 │ Delta                                   > │
 │ BASED                                   > │
+├───────────────────────────────────────────┤
+│          Rang  Joueur                Pts  │
+│ [+] [−]  1     Josh                   7   │
+│ [+] [−]  2     Elvis                  5   │
 └───────────────────────────────────────────┘
 ```
 
