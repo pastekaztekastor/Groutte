@@ -139,7 +139,7 @@ function aSuivre(matchs, enCours) {
   return prochains.slice(0, 2);
 }
 
-/* --- Tous contre tous : les matchs, le classement, les graphiques ------------------------------------------------- */
+/* --- Tous contre tous : les matchs, le tableau, le classement, les rondes ------------------------------------------------- */
 
 function pagesRondes(t) {
   const { tirage, matchs, classement, joueurs } = donneesTournoi(t.id);
@@ -160,16 +160,18 @@ function pagesRondes(t) {
         miens.length > 0 && [el("h2", {}, "Mes prochains matchs"), liste(miens.slice(0, 3))],
       ];
     }],
-    ["classement", "Classement", () => barres(classement,
-      l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`)],
-    joues > 0 && ["graphiques", "Graphiques", () => {
+    ["tableau", "Tableau", () => [
+      el("h2", {}, "Qui a battu qui"), croise(t, classement.map(l => l.nom), matchs),
+      el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match. Un point au milieu : pas encore joué."),
+    ]],
+    ["classement", "Classement", () => {
       const joueur = el("select", { "aria-label": "Joueur suivi" }, classement.map(l => el("option", { value: l.nom, selected: l.nom === choisi }, l.nom)));
       joueur.onchange = () => { suivi = joueur.value; afficher(); };
       return [
-        el("h2", {}, "La course aux points"), el("div", { class: "liste-groupee" }, el("label", { class: "ligne" }, el("span", { class: "ligne-texte" }, "Suivre"), joueur)),
-        course(classement, matchs, choisi),
-        el("h2", {}, "Qui a battu qui"), croise(t, classement.map(l => l.nom), matchs),
-        el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match."),
+        barres(classement, l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`),
+        joues > 0 && [el("h2", {}, "La course aux points"),
+          el("div", { class: "liste-groupee" }, el("label", { class: "ligne" }, el("span", { class: "ligne-texte" }, "Suivre"), joueur)),
+          course(classement, matchs, choisi)],
       ];
     }],
     ["tous", "Rondes", () => rondes.map(r => [el("h2", {}, `Ronde ${r}`), liste(matchs.filter(m => m.ronde === r))])],
@@ -190,7 +192,7 @@ function pagesScores(t) {
   };
   return [
     ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
-    ["jeux", "Par jeu", () => [
+    ["jeux", "Tableau", () => [
       tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, j.nom)), ajustes && el("th", { scope: "col", class: "nom-jeu" }, "Bonus")),
         classement.map(l => el("tr", {}, el("th", { scope: "row" }, avatar(l.nom, 24), el("span", {}, l.nom)), t.jeux.map(j => cellule(j, l.nom)),
           ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : "")))),

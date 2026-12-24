@@ -39,7 +39,7 @@ function resume(t) {
     el("p", { class: "doux" }, avancementTournoi(t) || t.jeux.map(j => j.nom).slice(0, 3).join(", ") + (t.jeux.length > 3 ? ` et ${t.jeux.length - 3} autres jeux` : "")),
     inscrits(t),
     inscription(t),
-    el("a", { class: "btn large", href: "#tournois/" + t.id }, avancementTournoi(t) ? "Matchs et classement" : "Voir le tournoi"));
+    el("a", { class: "btn large", href: "#tournois/" + t.id }, avancementTournoi(t) ? t.format === "rondes" ? "Matchs, tableau et classement" : "Tableau et classement" : "Voir le tournoi"));
 }
 
 export function blocsTournois() {
