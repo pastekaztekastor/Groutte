@@ -2,7 +2,6 @@ import { app, el, icone, avatar, estStaff, qui, sansAccent, envoyer, notifier, a
   televerserImage, reduireImage, boutonIcone } from "./commun.js";
 import { euros, enSaisie, lireEuros } from "./paiement.js";
 import { ouvrirVisionneuse } from "./visionneuse.js";
-import { sansInternet } from "./lieu.js";
 
 /* Argent > Ce que j'ai payé. #depenses : la liste de mes dépenses. #depenses/nouvelle : « J'ai payé pour les autres ».
    #depenses/<id> : une dépense (modifiable tant qu'elle est en brouillon, chez son auteur). Le détail sert aussi à Staff > Validation.
@@ -284,7 +283,7 @@ function vueRelecture(f) {
 
 function boutonLecture(d, f) {
   const llm = app.etat.llm;
-  if (!llm) return sansInternet("Pas d'internet à la salle : l'appli ne peut pas lire le ticket. Remplis à la main, la photo est gardée.");
+  if (!llm) return null;
   const deja = Boolean(d?.lu_llm);
   return [
     el("button", { class: "btn large", type: "button", disabled: deja || f.lecture || (!f.fichier && !f.ticket), onclick: () => preremplir(d?.id || "", f) },
