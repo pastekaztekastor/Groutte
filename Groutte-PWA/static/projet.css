@@ -248,6 +248,13 @@ input[type=checkbox].case-cocher:disabled { cursor: default; }
 .ligne-menu.passe { opacity: .55; }
 .ligne-menu .case-cocher { flex: none; margin: 0; }
 
+/* --- Écrans de détail du staff ------------------------------------------------------------------------------- */
+/* Le titre d'un détail : la barre du haut le montre déjà, sauf ouvert à droite de sa liste (interface de bureau du socle). */
+.titre-detail { display: none; }
+.colonne-detail .titre-detail { display: block; }
+/* Les marges négatives du tableau, prévues pour le téléphone, feraient défiler la colonne de côté. */
+.colonne-detail .tableau-defile { margin-inline: 0; padding-inline: 0; }
+
 /* --- Suivi des dépenses ------------------------------------------------------------------------------------ */
 .filtres-suivi { display: grid; gap: var(--e2); }
 .tableau-dettes tr.regle td { opacity: .5; }

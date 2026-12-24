@@ -28,7 +28,7 @@ function origine(l) {
     ouvrirFeuille("Dette manuelle", [el("p", {}, l.libelle), el("p", { class: "doux petit" }, `${l.de} doit ${euros(l.montant)} à ${l.a} · créée par ${l.par}, le ${dateCourte(l.date.slice(0, 10))}`)]);
     return;
   }
-  location.hash = "#gite-salle";
+  location.hash = "#gite-salle" + (l.origine === "gite" || l.origine === "salle" ? "/" + l.origine : "");
 }
 
 /* Toucher la ligne : Effacer la dette, s'il reste quelque chose. La part du gîte ou de la salle aussi, jusqu'à la clôture
