@@ -135,6 +135,7 @@ La réservation est refusée si :
 Les changements de cette fiche après sa première version, datés (documentation vivante).
 
 - 2026-12-24 : l'écran passe dans Mon séjour. On prend d'abord un lit pour tout son séjour ; choisir nuit par nuit devient une page à part. Le bilan de literie n'est plus montré qu'au staff.
+- 2026-12-24 : demandé par Mathurin : « Je dors » (Mon séjour, Accueil) et « Où je dors » disent avec qui on partage son lit ou la salle. Un long nom de lit ne coupe plus le bouton « Prendre ».
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Argent](../budget/argent.md)

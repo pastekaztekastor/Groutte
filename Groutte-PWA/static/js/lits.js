@@ -130,7 +130,7 @@ export function vueLit() {
   const tri = couchages().sort((a, b) => rang(a) - rang(b));
   const miennes = nuits.filter(monLit);
   return [
-    el("p", { class: "note" }, el("strong", {}, resumeLits()), " · ", pluriel(nuits.length, "nuit")),
+    el("p", { class: "note" }, el("strong", {}, [resumeLits(), avecQui()].filter(Boolean).join(" ")), " · ", pluriel(nuits.length, "nuit")),
     el("div", { class: "liste-groupee" }, tri.map(l => ligneLit(l, nuits))),
     el("div", { class: "actions" },
       el("button", { class: "btn large", type: "button", onclick: ouvrirPlan }, "Voir le plan du gîte"),
@@ -161,6 +161,15 @@ export function resumeLits() {
   if (parTerre) return parTerre === nuits.length ? "Par terre" : `${pluriel(parTerre, "nuit")} par terre`;
   const lits = [...new Set(nuits.map(monLit))].map(l => l === SALLE ? "salle" : `lit ${l}`);
   return lits.join(", puis ").replace(/^./, c => c.toUpperCase());
+}
+
+/* Avec qui je partage mon lit (ou la salle), au moins une de mes nuits : « avec Cléa ». Vide si je dors seul ou par terre. */
+export function avecQui() {
+  const noms = [...new Set(nuitsDe(app.moi).filter(monLit).flatMap(n => occupants(n, monLit(n))))].filter(n => n !== app.moi).map(prenom);
+  if (!noms.length) return "";
+  const montres = noms.length > 3 ? noms.slice(0, 2) : noms;   // la salle est sans limite, le bloc est étroit
+  const reste = noms.length - montres.length;
+  return "avec " + (reste ? `${montres.join(", ")} et ${reste} autres` : montres.join(", ").replace(/, ([^,]*)$/, " et $1"));
 }
 
 /* Au moins une nuit sans lit, alors qu'il en reste un cette nuit-là. */

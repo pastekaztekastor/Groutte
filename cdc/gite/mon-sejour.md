@@ -18,7 +18,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 | Carte | Adresse | Contenu |
 | --- | --- | --- |
 | Mes dates | `#sejour/dates` | l'arrivée, le départ, « Je ne viens pas » |
-| Je dors | `#sejour/lit` | les lits, avec « Prendre » pour tout mon séjour |
+| Je dors | `#sejour/lit` | mon lit et avec qui je le partage ; puis les lits, avec « Prendre » pour tout mon séjour |
 | (depuis Je dors) | `#sejour/nuits` | un lit différent selon les nuits |
 | J'apporte | `#sejour/affaires` | matelas et duvets |
 | Qui est là | `#sejour/groupe` | le groupe jour par jour, et la capacité |

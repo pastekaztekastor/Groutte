@@ -67,7 +67,7 @@ Demandée par Mathurin le 24/12/2026 : une page avec des graphiques pour suivre 
 Les changements de cette fiche après sa première version, datés (documentation vivante).
 
 - 2026-12-24 : `#tournois` montre un tournoi par carte : où il en est, qui est inscrit, « Je m'inscris ». La page d'un tournoi (`#tournois/<id>`) range l'écran ci-dessous en onglets : Matchs, Classement, Graphiques, Rondes, Infos. Avant le tirage, elle montre les infos.
-- 2026-12-24 : demandé par Mathurin : le tableau du tournoi (qui a battu qui, ou les points par jeu) a son onglet « Tableau », ouvert à tout le monde, inscrit ou non, dès le tirage. La course aux points passe sous le classement ; l'onglet Graphiques disparaît.
+- 2026-12-24 : demandé par Mathurin : le tableau du tournoi (qui a battu qui, ou les points par jeu) a son onglet « Tableau », ouvert à tout le monde, inscrit ou non : dès le tirage pour Guilty Gear, dès le premier inscrit pour le Multijeux (grille vide). La course aux points passe sous le classement ; l'onglet Graphiques disparaît.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Guilty Gear](../tournois/guilty-gear.md)

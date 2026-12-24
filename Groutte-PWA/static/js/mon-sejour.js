@@ -2,7 +2,7 @@ import { app, el, avatar, compte, jourCourt, pluriel } from "./commun.js";
 import { LIBELLES, creneauxDe, nuitsDe, presenceDe, venants } from "./sejour.js";
 import { mesDates, vueGroupe } from "./presence.js";
 import { blocCouchage } from "./fiche.js";
-import { resumeLits, litAPrendre, vueLit, vueNuits } from "./lits.js";
+import { resumeLits, avecQui, litAPrendre, vueLit, vueNuits } from "./lits.js";
 import { widget, chiffre, valeur, sous, etat, widgets } from "./tableau.js";
 
 /* #sejour : mon séjour d'un coup d'œil, chaque bloc a sa page courte :
@@ -42,7 +42,7 @@ export function widgetQuiVient() {
 export function widgetLit() {
   const nuits = nuitsDe(app.moi).length;
   return widget("#sejour/lit", "fa-lit", "Je dors", [
-    valeur(nuits ? resumeLits() : "Pas encore de dates"), litAPrendre() && etat("Il reste des lits", "dois")]);
+    valeur(nuits ? resumeLits() : "Pas encore de dates"), avecQui() && sous(avecQui()), litAPrendre() && etat("Il reste des lits", "dois")]);
 }
 
 function vueSejour() {
@@ -62,7 +62,7 @@ function vueSejour() {
     widgetLit(),
     widget("#sejour/affaires", "fa-literie", "J'apporte", [valeur(affaires || "À dire"), !affaires && nuits > 0 && etat("Matelas ? Duvet ?", "dois")]),
     widgetQuiVient(),
-    widget("#repas", "fa-repas", "Je mange", [chiffre(moi.repas.length, "repas ensemble")]));
+    widget("#repas", "fa-repas", "Je mange", [chiffre(moi.repas.length, "repas")]));
 }
 
 const PAGES = {

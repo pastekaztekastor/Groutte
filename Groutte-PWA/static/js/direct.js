@@ -183,7 +183,7 @@ function pagesRondes(t) {
 function pagesScores(t) {
   const { classement, jeux, joueurs } = donneesTournoi(t.id);
   const faits = t.jeux.reduce((n, j) => n + Object.keys(jeux[j.id].resultats).length, 0);
-  if (!joueurs.length || !faits) return [];
+  if (!joueurs.length) return [];
   const ajustes = classement.some(l => l.ajustement);
   const detail = l => `${pluriel(t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length, "résultat")} sur ${t.jeux.length}`;
   const cellule = (j, nom) => {
@@ -191,7 +191,7 @@ function pagesScores(t) {
     return r ? el("td", { class: "points-" + r.points, title: r.texte }, r.points) : el("td", { "aria-label": "pas joué" }, "\u00b7");
   };
   return [
-    ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
+    faits > 0 && ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
     ["jeux", "Tableau", () => [
       tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, j.nom)), ajustes && el("th", { scope: "col", class: "nom-jeu" }, "Bonus")),
         classement.map(l => el("tr", {}, el("th", { scope: "row" }, avatar(l.nom, 24), el("span", {}, l.nom)), t.jeux.map(j => cellule(j, l.nom)),
@@ -200,7 +200,7 @@ function pagesScores(t) {
       el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
         el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
     ]],
-  ];
+  ].filter(Boolean);
 }
 
 /* --- La page d'un tournoi ------------------------------------------------------------------------------------------- */
@@ -216,7 +216,7 @@ export function vueTournoiDirect(t, infos) {
   }
   programmerRelecture();
   const choix = [...jouees, ["infos", "Infos", () => infos(t)]];
-  const actuel = choix.find(([id]) => id === onglets[t.id]) || choix[0];
+  const actuel = choix.find(([id]) => id === onglets[t.id]) || (avancementTournoi(t) ? choix[0] : choix.at(-1));   // rien de joué : les infos d'abord
   return [
     el("div", { class: "segments" + (choix.length > 4 ? " segments-serres" : ""), role: "radiogroup", "aria-label": "Page du tournoi" }, choix.map(([id, libelle]) => el("button", {
       type: "button", class: id === actuel[0] ? "choisi" : "", role: "radio", "aria-checked": String(id === actuel[0]), onclick: () => { onglets[t.id] = id; afficher(); } }, libelle))),

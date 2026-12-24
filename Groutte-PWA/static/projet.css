@@ -453,3 +453,7 @@ a.widget:active { background: var(--surface-2); }
 
 /* Quoi de neuf : « Tout effacer » au-dessus de la liste. */
 .tout-effacer { margin-bottom: var(--e3); }
+
+/* Une ligne avec un bouton, un badge ou un montant à droite : le texte passe à la ligne, au lieu de pousser le bouton hors du cadre. */
+.ligne:has(> :is(.btn, .badge)) > .ligne-texte, .rangee-dette > .ligne-texte { flex: 1 1 auto; min-width: 0; }
+.ligne > .badge { flex: none; }
