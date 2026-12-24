@@ -301,7 +301,9 @@ a.widget:active { background: var(--surface-2); }
 .widget.large { grid-column: 1 / -1; }
 .widget-titre { display: flex; align-items: center; gap: var(--e2); margin-bottom: var(--e1); color: var(--texte-doux); font-size: var(--t-petit); font-weight: 600; }
 .widget-titre .icone { width: 16px; height: 16px; color: var(--c9); }
-.widget-chiffre { font-size: var(--t-grand); font-weight: 700; line-height: 1.1; }
+.widget-chiffre { font-size: var(--t-grand); font-weight: 700; line-height: 1.1;overflow-wrap: normal; }   /* le socle coupe partout : le « € » passait seul à la ligne */
+.widget-chiffre.long { font-size: calc(var(--t-grand) * .85); }
+.widget-chiffre.tres-long { font-size: var(--t-titre); }
 .widget-chiffre small { margin-left: var(--e1); font-size: var(--t-second); font-weight: 400; color: var(--texte-doux); }
 .widget-valeur { font-weight: 600; }
 .widget-sous { color: var(--texte-doux); font-size: var(--t-petit); }

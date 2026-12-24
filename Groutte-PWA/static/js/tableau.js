@@ -9,7 +9,10 @@ export function widget(lien, nomIcone, titre, contenu, { large = false, classe =
     el("span", { class: "widget-titre" }, icone(nomIcone), titre), contenu);
 }
 
-export const chiffre = (valeur, unite) => el("span", { class: "widget-chiffre" }, valeur, unite && el("small", {}, unite));
+/* Un montant s'écrit d'autant plus petit qu'il est long, pour tenir dans un bloc en demi-largeur : `long` dès 100 €,
+   `tres-long` dès 1 000 €. */
+const taille = valeur => ["", " long", " tres-long"][Math.min(2, Math.max(0, String(valeur).length - 7))];
+export const chiffre = (valeur, unite) => el("span", { class: "widget-chiffre" + taille(valeur) }, valeur, unite && el("small", {}, unite));
 export const valeur = texte => el("span", { class: "widget-valeur" }, texte);
 export const sous = texte => el("span", { class: "widget-sous" }, texte);
 export const etat = (texte, classe = "") => el("span", { class: "widget-etat " + classe }, texte);
