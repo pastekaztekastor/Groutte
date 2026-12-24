@@ -77,7 +77,7 @@ Object.assign(extensions.annonces, {
     ["Filtrer par info manquante", [["presence", "Présence non renseignée"], ["lit", "Pas de lit, alors qu'il en restait"], ["literie", "Literie non renseignée"],
       ["fiche", "Fiche incomplète"], ["alcool", "Alcool non coché (pour le SAM)"]]],
   ],
-  pages: [["#pings", "Pings reçus"], ["#presence", "Présence"], ["#lits", "Lits"], ["#repas", "Mes repas"], ["#menu", "Menu"], ["#tournois", "Tournois"],
+  pages: [["#pings", "Pings reçus"], ["#presence", "Présence"], ["#lits", "Lits"], ["#repas", "Mes repas"], ["#menu", "Menu"], ["#tournois", "Tournois"], ["#direct", "Tournois en direct"],
     ["#comptes", "Remboursement"], ["#creances", "Créances gîte et salle"], ["#depenses", "Dépenses"], ["#faq", "FAQ"],
     ["#fiche", "Ma fiche"], ["#rembourser", "Moyen de paiement"], ["#notifications", "Notifications"], ["#forum", "Forum"],
     ["#contact", "Contacter le staff"], ["#carnet", "Carnet d'adresses"]],

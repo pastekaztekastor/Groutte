@@ -1,19 +1,20 @@
 import { app, el, icone, avatar, envoyer, estStaff, notifier, ouvrirModale, pluriel } from "./commun.js";
 
-/* #tournoi/<id> : la page d'un tournoi joué dans l'appli (format dans reglages/tournois.json, calculs dans
-   serveur/competitions.py). Tout le monde lit ; le staff saisit.
+/* #tournoi/<id> : Staff > la saisie d'un tournoi joué dans l'appli (format dans reglages/tournois.json, calculs dans
+   serveur/competitions.py). Tout le monde suit les tournois dans En direct (direct.js).
    - « rondes » (Guilty Gear) : le classement, puis les rencontres ronde par ronde. Toucher un match : ses manches, ses persos.
-   - « scores » (Multijeux) : le classement avec + et -, puis les jeux. #tournoi-jeu/<jeu> : les résultats d'un jeu.
+   - « scores » (Multijeux) : le classement avec + et -, puis les jeux. #tournoi-jeu/<jeu> : les résultats d'un jeu, que tout
+     le monde peut lire.
    W et L (gagné, perdu) : la notation des joueurs, lue en toutes lettres par un lecteur d'écran. */
 
 const tournoi = id => app.etat.tournois.find(t => t.id === id && t.format);
-const donnees = id => app.etat.competitions[id];
+export const donneesTournoi = id => app.etat.competitions[id];
 const tournoiDuJeu = jeu => app.etat.tournois.find(t => t.format === "scores" && t.jeux.some(j => j.id === jeu));
 
 export const tournoisJoues = () => app.etat.tournois.filter(t => t.format);
 export const titreTournoi = id => tournoi(id)?.nom || "Tournoi";
 export const titreJeu = jeu => tournoiDuJeu(jeu)?.jeux.find(j => j.id === jeu).nom || "Jeu";
-export const retourJeu = jeu => ["#tournoi/" + (tournoiDuJeu(jeu)?.id || ""), "Tournoi"];
+export const retourJeu = jeu => estStaff() ? ["#tournoi/" + (tournoiDuJeu(jeu)?.id || ""), "Tournoi"] : ["#direct", "En direct"];
 
 const introuvable = () => [el("p", { class: "doux" }, "Ce tournoi n'existe pas."), el("a", { class: "btn large", href: "#tournois" }, "Voir les tournois")];
 
@@ -47,13 +48,14 @@ const suite = (manches, cote) => el("span", { class: "manches", role: "img", "ar
 function coteMatch(m, cote) {
   return el("span", { class: "cote" + (m.vainqueur === cote ? " vainqueur" : "") },
     el("span", { class: "cote-nom" }, m[cote]),
-    el("span", { class: "cote-detail" }, imagePerso(m["perso_" + cote]), suite(m.manches, cote)));
+    (m.manches.length > 0 || m["perso_" + cote]) && el("span", { class: "cote-detail" }, imagePerso(m["perso_" + cote]), suite(m.manches, cote)));
 }
 
-function ligneMatch(t, m) {
+/* `ouvrir` : ce que fait un toucher (la saisie du staff) ; sans lui, la ligne se lit seulement. */
+export function ligneMatch(m, ouvrir = null) {
   const contenu = [coteMatch(m, "a"), el("span", { class: "doux petit versus" }, "vs"), coteMatch(m, "b")];
-  return estStaff()
-    ? el("button", { type: "button", class: "ligne match", onclick: () => ouvrirMatch(t, m) }, contenu)
+  return ouvrir
+    ? el("button", { type: "button", class: "ligne match", onclick: ouvrir }, contenu)
     : el("div", { class: "ligne match" }, contenu);
 }
 
@@ -61,7 +63,7 @@ function ligneMatch(t, m) {
 const dernierPerso = (matchs, nom) => matchs.flatMap(m => ["a", "b"].filter(c => m[c] === nom).map(c => m["perso_" + c])).filter(Boolean).at(-1) || "";
 
 function ouvrirMatch(t, m) {
-  const { matchs } = donnees(t.id);
+  const { matchs } = donneesTournoi(t.id);
   const f = { manches: [...m.manches], a: m.perso_a || dernierPerso(matchs, m.a), b: m.perso_b || dernierPerso(matchs, m.b) };
   const zone = el("div", { class: "saisie-manches", "aria-live": "polite" });
   const fini = () => ["a", "b"].find(c => f.manches.filter(x => x === c).length >= t.manches_gagnantes);
@@ -103,27 +105,26 @@ function ouvrirValeurs(t, classement) {
 }
 
 function vueRondes(t) {
-  const { tirage, matchs, classement, joueurs, absents } = donnees(t.id);
-  const staff = estStaff();
+  const { tirage, matchs, classement, joueurs, absents } = donneesTournoi(t.id);
   const commences = matchs.filter(m => m.manches.length).length;
   if (!tirage) {
     return [el("p", { class: "doux note" }, `${pluriel(t.inscrits.length, "inscrit")}. Les rencontres apparaîtront ici après le tirage au sort.`),
-      staff && el("button", { class: "btn principal large", type: "button", disabled: t.inscrits.length < 2, onclick: () => tirer(t, 0) }, "Tirer les rencontres au sort"),
-      staff && t.inscrits.length < 2 && el("p", { class: "doux petit note" }, "Il faut au moins deux inscrits."),
+      el("button", { class: "btn principal large", type: "button", disabled: t.inscrits.length < 2, onclick: () => tirer(t, 0) }, "Tirer les rencontres au sort"),
+      t.inscrits.length < 2 && el("p", { class: "doux petit note" }, "Il faut au moins deux inscrits."),
       el("a", { class: "btn large separe", href: "#tournois" }, "Voir les inscriptions")];
   }
   const rondes = [...new Set(matchs.map(m => m.ronde))];
   return [
     el("p", { class: "doux petit note" }, `Tout le monde affronte tout le monde. Le premier à ${pluriel(t.manches_gagnantes, "manche")} remporte le match.`),
-    staff && absents.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), `Inscrits après le tirage, donc sans match : ${absents.join(", ")}. Refais le tirage pour les ajouter.`),
+    absents.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), `Inscrits après le tirage, donc sans match : ${absents.join(", ")}. Refais le tirage pour les ajouter.`),
     tableau(classement, [["W", l => l.victoires, "Victoires"], ["L", l => l.defaites, "Défaites"], ["Pts", l => el("strong", {}, l.points), "Points"]]),
-    staff && el("div", { class: "actions separe" },
+    el("div", { class: "actions separe" },
       el("button", { class: "btn large", type: "button", onclick: () => ouvrirValeurs(t, classement) }, "Régler la valeur des joueurs"),
       el("button", { class: "btn large" + (commences ? " danger" : ""), type: "button", onclick: () => tirer(t, commences) }, "Refaire le tirage au sort")),
     rondes.map(r => {
       const siens = matchs.filter(m => m.ronde === r);
       const exempt = joueurs.find(n => !siens.some(m => m.a === n || m.b === n));
-      return [el("h2", {}, `Ronde ${r}`), el("div", { class: "liste-groupee" }, siens.map(m => ligneMatch(t, m)),
+      return [el("h2", {}, `Ronde ${r}`), el("div", { class: "liste-groupee" }, siens.map(m => ligneMatch(m, () => ouvrirMatch(t, m))),
         exempt && el("div", { class: "ligne doux petit" }, `${exempt} ne joue pas cette ronde`))];
     }),
   ];
@@ -132,13 +133,13 @@ function vueRondes(t) {
 /* --- Scores --------------------------------------------------------------------------------------------------- */
 
 function vueScores(t) {
-  const { classement, jeux } = donnees(t.id);
+  const { classement, jeux } = donneesTournoi(t.id);
   const ajuster = l => [["+", 1, "Ajouter un point à"], ["-", -1, "Retirer un point à"]].map(([signe, delta, texte]) =>
     el("button", { type: "button", class: "bouton-point", "aria-label": `${texte} ${l.nom}`, onclick: () => envoyer("tournois/ajuster", { tournoi: t.id, qui: l.nom, delta }) }, signe === "-" ? "\u2212" : signe));
   return [
     el("p", { class: "doux petit note" }, "À chaque jeu, le 1er gagne 3 points, le 2e 2 points et le 3e 1 point."),
     classement.length
-      ? tableau(classement, [["Pts", l => [el("strong", {}, l.points), l.ajustement !== 0 && el("span", { class: "doux petit ajustement" }, `dont ${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}`)], "Points"]], estStaff() ? ajuster : null)
+      ? tableau(classement, [["Pts", l => [el("strong", {}, l.points), l.ajustement !== 0 && el("span", { class: "doux petit ajustement" }, `dont ${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}`)], "Points"]], ajuster)
       : el("p", { class: "doux note" }, "Personne n'est encore inscrit."),
     el("h2", {}, "Jeux"),
     el("div", { class: "liste-groupee" }, t.jeux.map(j => {
@@ -156,7 +157,7 @@ const SENS = [["bas", "Le plus bas"], ["haut", "Le plus haut"]];
 export function vueJeu(jeu) {
   const t = tournoiDuJeu(jeu);
   if (!t) return introuvable();
-  const { joueurs, jeux } = donnees(t.id);
+  const { joueurs, jeux } = donneesTournoi(t.id);
   const { sens, resultats } = jeux[jeu];
   const staff = estStaff();
   const steam = t.jeux.find(j => j.id === jeu).steam;
@@ -196,7 +197,7 @@ export function vueTournoi(id) {
 }
 
 export function resumeTournoi(t) {
-  const c = donnees(t.id);
+  const c = donneesTournoi(t.id);
   if (t.format === "scores") {
     const faits = Object.values(c.jeux).filter(j => Object.keys(j.resultats).length).length;
     return faits ? `${faits} jeu${faits > 1 ? "x" : ""} sur ${t.jeux.length} avec des résultats` : "Classement et résultats par jeu";

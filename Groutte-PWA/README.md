@@ -78,7 +78,8 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/faq.js`, `static/faq.json` | Comment ça marche : le texte de la FAQ du budget (modifié par le webmaster). |
 | `static/js/gite-salle.js`, `reglages-compta.js`, `reglages-llm.js` | Staff > Gîte et salle, Réglages compta, Réglages LLM. |
 | `static/js/accueil.js`, `bienvenue.js`, `tournois.js` | L'accueil en widgets, le guide de la première connexion, Tournois > Inscription. |
-| `static/js/competitions.js` | Tournois > la page d'un tournoi, et les résultats d'un jeu. |
+| `static/js/direct.js` | Tournois > En direct : les tournois en graphiques, pour tout le monde. |
+| `static/js/competitions.js` | Staff > la saisie d'un tournoi, et les résultats d'un jeu. |
 | `static/icones/persos/` | Les images des persos de Guilty Gear : un fichier `<id>.png` ou `.webp` par perso, avec les identifiants de `reglages/persos.json`. |
 | `tests/` | Les tests de Groutte : `python3 -m unittest discover -s tests` (avec le sous-module `socle/`), sur un projet jetable. Jamais envoyés sur le serveur. |
 | `static/icones/` | Les icônes de Groutte (elles remplacent celles du socle). `test/` et `local/` : `python3 socle/outils/icones_environnements.py` depuis ce dossier. |
