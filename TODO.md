@@ -55,7 +55,7 @@ Fait, testé en local (API et parcours dans Chromium). À faire ou à trancher :
 - [ ] Vérifier les modèles de `llm_modeles` dans `config.json` (gpt-4o-mini et mistral-small-latest sont des choix par défaut, pas vérifiés avec une clé).
 - [x] dans suivi des dépenses sur téléphone, ne garder que les colone de montant et a et mettre le reste en info si on clique sur la ligne
 - [ ] les ticket seron tarpin long prévoir plusieur photo d'un meme ticket. 
-- [ ] Scroll horizontall dans le forum désagrable sur ordi. Soit on met des fleche gauche droit soit pleine lagreur.
+- [x] Scroll horizontall dans le forum désagrable sur ordi. Soit on met des fleche gauche droit soit pleine lagreur.
 - [ ] Faire un bouton de changement de dataset. (avant la page de connection)
 - [ ] Une fois la clée api connecter j'arrive a la tester elle est up sur le site mais l'auto remplissage ne marche pas. Je veux aussi qu'il propose de draft le montant et le titre s'il ne sont pas remplit
 - [ ] Dans "Lits" faire un carouselle qui prend le plan et génè_re des image pour voir qui doirt ou sur le plan a chaque nuit. (mdr c'est inutile donc indispensable)
