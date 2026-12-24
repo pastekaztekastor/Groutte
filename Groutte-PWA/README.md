@@ -35,7 +35,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `passenger_wsgi.py` | Le point d'entrée de Passenger (il doit rester à la racine). | envoyé |
 | `lancer.py` | Lancer l'appli en local. | jamais |
 | `serveur/` | Le code Python de Groutte et `llm-essai.png`. | envoyé |
-| `reglages/` | Ce que le webmaster modifie, versionné : `config.json`, `roles.json`, `tournois.json`, `flairs.json`, `reactions.json`, `requirements.txt`. | envoyé |
+| `reglages/` | Ce que le webmaster modifie, versionné : `config.json`, `roles.json`, `tournois.json`, `persos.json`, `flairs.json`, `reactions.json`, `requirements.txt`. | envoyé |
 | `static/` | La page de Groutte, servie par-dessus celle du socle : `projet.css`, `faq.json`, `js/`, `icones/`. | envoyé |
 | `data/` | Les données, créées par l'appli. | au premier déploiement seulement |
 | `secrets/` | Les clés d'API des LLM, créées par l'appli. | jamais |
@@ -63,6 +63,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/llm.py` | Staff > Réglages LLM et la lecture des tickets : clés dans `secrets/llm.json`, appels à Claude, ChatGPT ou Mistral. |
 | `serveur/taches.py` | Les rappels datés, vérifiés au chargement de l'état au plus toutes les 5 minutes (`data/taches.json`). |
 | `serveur/tournois.py` | Tournois > Inscription : les tournois (`reglages/tournois.json`), les inscriptions et le rôle automatique de chaque tournoi. |
+| `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), résultats par jeu (Multijeux), classements (`data/tournois.json`). |
 | `serveur/euros.py` | Montants en centimes : écriture en euros, lecture d'un montant reçu. |
 | `reglages/config.json` | Titre, préfixe, comptes de départ, régimes, thèmes, catégories de notifications, dates du séjour, heures des repas, Discord de gestion, modèles des LLM. |
 | `static/js/rubriques.js` | **Les écrans de Groutte**, le contenu du panneau, ce qui se relit tout seul. |
@@ -76,6 +77,9 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/faq.js`, `static/faq.json` | Comment ça marche : le texte de la FAQ du budget (modifié par le webmaster). |
 | `static/js/gite-salle.js`, `reglages-compta.js`, `reglages-llm.js` | Staff > Gîte et salle, Réglages compta, Réglages LLM. |
 | `static/js/accueil.js`, `bienvenue.js`, `tournois.js` | L'accueil en widgets, le guide de la première connexion, Tournois > Inscription. |
+| `static/js/competitions.js` | Tournois > la page d'un tournoi, et les résultats d'un jeu. |
+| `static/icones/persos/` | Les images des persos de Guilty Gear : un fichier `<id>.png` ou `.webp` par perso, avec les identifiants de `reglages/persos.json`. |
+| `tests/` | Les tests de Groutte : `python3 -m unittest discover -s tests` (avec le sous-module `socle/`), sur un projet jetable. Jamais envoyés sur le serveur. |
 | `static/icones/` | Les icônes de Groutte (elles remplacent celles du socle). `test/` et `local/` : `python3 socle/outils/icones_environnements.py` depuis ce dossier. |
 
 ---

@@ -5,6 +5,7 @@ socle (état, cartes, annonces, protections, vérifications) est réuni dans bra
 importé ici n'existe pas pour le serveur.
 """
 import branchements  # noqa: F401  (état, cartes, filtres d'annonce, protections, vérifications, GET /api/forum)
+import competitions  # noqa: F401  (routes /api/tournois/tirage, valeur, match, sens, resultat, ajuster)
 import creances  # noqa: F401  (routes /api/creances/...)
 import depenses  # noqa: F401  (routes /api/depenses/...)
 import fiche  # noqa: F401  (route /api/paiement, champs de /api/profil)

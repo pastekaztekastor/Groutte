@@ -26,6 +26,7 @@ import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
 import { vueAccueil } from "./accueil.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueInscription, resumeInscription } from "./tournois.js";
+import { vueTournoi, vueJeu, titreTournoi, titreJeu, retourJeu, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
 
 /* Les écrans de l'appli (ecran), ce que montre le panneau (groupesPanneau), ce qui se relit tout seul (A_RAFRAICHIR).
@@ -105,6 +106,8 @@ export function ecran(rubrique, argument) {
     return { titre: "Dépenses", action: ["fa-ajouter", "Nouvelle dépense", nouvelleDepense], vue: vueDepenses };
   }
   if (rubrique === "tournois") return { titre: "Inscription", vue: vueInscription };
+  if (rubrique === "tournoi" && argument) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument) };
+  if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), vue: () => vueJeu(argument) };
   if (rubrique === "faq") return { titre: "FAQ", vue: () => vueFaq(argument) };
 
   // Staff
@@ -152,6 +155,7 @@ export function groupesPanneau() {
     ] },
     { titre: "Tournois", classe: "groupe-5", entrees: [
       { lien: "#tournois", icone: "fa-tournois", titre: "Inscription", resume: resumeInscription() },
+      ...tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })),
     ] },
     { titre: "Gîte", classe: "groupe-2", entrees: [
       { lien: "#presence", icone: "fa-presence", titre: "Présence", resume: resumePresence() },
