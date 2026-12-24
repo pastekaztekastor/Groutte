@@ -22,7 +22,6 @@ import { vueValidation, vueValidationDepense, titreValidation, resumeValidation,
 import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
-import { telephone } from "./panneau.js";
 import { vueAccueil } from "./accueil.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueTournoi, vueRonde, vueJeu, titreTournoi, titreRonde, titreJeu, retourRonde, retourJeu, detailTournoi, resumeTournoi, tournoisJoues } from "./competitions.js";
@@ -184,13 +183,13 @@ function choisirEcran(rubrique, argument) {
 }
 
 /* Le panneau latéral : des groupes (titre, classe) d'entrées, chacune de sa couleur (projet.css)
-   { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). Sur ordinateur, le groupe
-   Staff passe juste sous Accueil : c'est là que le staff travaille, et en bas il faut défiler pour l'atteindre. */
+   { lien, icone, titre, resume, nouveau }. Une entrée false est ignorée (ex. réservée au staff). Le
+   groupe Staff vient toujours en dernier, après les entrées de tout le monde. */
 export function groupesPanneau() {
   const forum = nombreNouveautes("forum");
   const aValider = enAttente().filter(d => d.auteur !== app.moi).length;
   const tardifs = app.etat.gite.tardifs?.length || 0;
-  const groupes = [
+  return [
     { entrees: [
       { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: "Quoi de neuf, à faire", nouveau: nonLus() },
       { lien: "#argent", icone: "fa-comptes", titre: "Argent", resume: resumeArgent(), nouveau: aConfirmerArgent() },
@@ -212,11 +211,6 @@ export function groupesPanneau() {
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
   ];
-  if (!telephone.matches && estStaff()) {
-    const [accueil, ...reste] = groupes[0].entrees;
-    return [{ entrees: [accueil] }, groupes[1], { entrees: reste }];
-  }
-  return groupes;
 }
 
 /* Relus toutes les 30 s et au retour sur l'appli, en plus de l'état général : les détails chargés à part. */

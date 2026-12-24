@@ -11,7 +11,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 - Le menu a **8 entrées** pour un plouc, à la place de 19.
 
 ## Qui voit, qui agit
-- Tout le monde. Le staff a en plus une carte Staff sur l'Accueil et son propre groupe dans le menu, qui passe juste sous Accueil sur ordinateur.
+- Tout le monde. Le staff a en plus une carte Staff en bas de l'Accueil et son propre groupe en bas du menu, sur téléphone comme sur ordinateur.
 
 ## Écran
 **L'Accueil**, de haut en bas : le compte à rebours, **Quoi de neuf** (le nombre de nouvelles), **À faire**, puis une carte par rubrique.
@@ -43,6 +43,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 
 ## Historique
 - 2026-12-24 : demandé par Mathurin : chaque entrée du menu a sa couleur, reprise sur l'icône des blocs qui y mènent et en trait en haut de ses pages. Tout ce qui est au staff a la même. L'accueil et le forum n'ont pas de trait, et les boutons gardent le thème choisi. Couleurs et règles : `static/projet.css`, « Une couleur par rubrique ».
+- 2026-12-24 : demandé par Mathurin : le staff n'est plus en haut. Son groupe passe en dernier dans le menu, sur ordinateur aussi, et sa carte en dernier sur l'Accueil.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Inscription et connexion](../compte/inscription.md)

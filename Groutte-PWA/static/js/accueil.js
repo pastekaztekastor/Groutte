@@ -81,8 +81,8 @@ export function vueAccueil() {
     compteARebours(),
     nouveautes(),
     aFaire(),
-    estStaff() && staff(),
     widgetArgent(), widgetRepas(),
     widgetLit(), widgetQuiVient(),
-    widgetTournois(widget));
+    widgetTournois(widget),
+    estStaff() && staff());
 }
