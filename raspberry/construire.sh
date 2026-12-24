@@ -100,7 +100,9 @@ if [ -e "$travail/resolv.conf" ] || [ -L "$travail/resolv.conf" ]; then mv "$tra
 rm -rf "$racine"/var/log/*.log "$racine"/var/log/apt/* "$racine"/root/.bash_history
 touch "$racine/var/lib/systemd/timesync/clock"       # au plus tôt, la Raspberry se croit le jour de la fabrication
 for point in dev/pts dev proc sys; do umount "$racine/$point"; done
-fstrim "$racine" 2>/dev/null || true
+# La place libre remplie de zéros, pour que l'image se compresse bien.
+dd if=/dev/zero of="$racine/zeros" bs=4M status=none 2>/dev/null || true
+rm -f "$racine/zeros"
 umount "$racine"
 
 echo "== La partition de démarrage"
@@ -118,4 +120,8 @@ with open(sys.argv[1], "rb") as f, mmap.mmap(f.fileno(), 1 << 30, access=mmap.AC
     if m.find(vide) < 0:
         raise SystemExit("le fichier réservé aux secrets est en morceaux : recommencer")
 PY
-echo "Image prête : $sortie ($(git -C "$ici" rev-parse --short "$version"))"
+# La même image compressée : c'est elle qu'on donne à personnaliser.py.
+# En morceaux de 300 Mo : la bibliothèque du projet refuse les fichiers de plus de 500 Mo.
+xz -6 -T0 -kf "$sortie"
+split -b 300M -a 1 --numeric-suffixes=1 "$sortie.xz" "$sortie.xz."
+echo "Image prête : $sortie.xz ($(git -C "$ici" rev-parse --short "$version"))"

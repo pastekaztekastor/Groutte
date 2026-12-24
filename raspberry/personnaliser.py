@@ -1,6 +1,6 @@
 """Ajoute tes secrets à l'image générique de la carte SD : Wi-Fi, clé SSH, certificat. À lancer sur ton PC.
 
-    python3 raspberry/personnaliser.py groutte-raspberry.img.xz
+    python3 raspberry/personnaliser.py groutte-raspberry.img.xz.1        (l'autre morceau est pris tout seul)
 
 L'image générique n'a aucun secret. Le résultat, dans secrets/raspberry/ (jamais dans git), en a : ne le partage pas.
 Le nom et le mot de passe du Wi-Fi sont demandés une fois, puis gardés dans secrets/raspberry/wifi.json.
@@ -98,6 +98,21 @@ def lire_cle_ssh(chemin):
     raise SystemExit("Aucune clé SSH publique trouvée : donne-la avec --cle-ssh (ou crée-la avec ssh-keygen).")
 
 
+def recoller(premier):
+    """L'image donnée en morceaux (.img.xz.1, .img.xz.2...) : les réunit en un seul fichier, à côté des secrets."""
+    morceaux = []
+    while (suivant := premier.with_suffix(f".{len(morceaux) + 1}")).is_file():
+        morceaux.append(suivant)
+    if len(morceaux) < 2:
+        raise SystemExit(f"Il manque un morceau : mets {premier.with_suffix('.1').name} et {premier.with_suffix('.2').name} dans le même dossier.")
+    entiere = SECRETS / premier.stem
+    with open(entiere, "wb") as sortie:
+        for morceau in morceaux:
+            with open(morceau, "rb") as f:
+                shutil.copyfileobj(f, sortie, 1 << 22)
+    return entiere
+
+
 def ecrire_image(source, cible, plein):
     ouvrir = lzma.open if source.suffix == ".xz" else open
     temporaire = cible.with_suffix(".tmp")
@@ -114,7 +129,7 @@ def ecrire_image(source, cible, plein):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    a.add_argument("image", type=Path, help="l'image générique (.img.xz ou .img)")
+    a.add_argument("image", type=Path, help="l'image générique (.img.xz.1, .img.xz ou .img)")
     a.add_argument("--cle-ssh", type=Path, help="la clé publique autorisée (par défaut : ~/.ssh/id_*.pub)")
     a.add_argument("--certificat", type=Path, default=SECRETS / "certificat.pem")
     a.add_argument("--cle", type=Path, default=SECRETS / "cle.pem")
@@ -127,7 +142,14 @@ def main():
     plein = fichier_plein({"wifi_nom": wifi["nom"], "wifi_mot_de_passe": wifi["mot_de_passe"], "cle_ssh": cle_ssh,
                            "certificat": o.certificat.read_text(), "cle": o.cle.read_text()})
     print("Écriture de l'image (une à trois minutes)...")
-    ecrire_image(o.image, o.sortie, plein)
+    image = recoller(o.image) if o.image.suffix[1:].isdigit() else o.image
+    try:
+        ecrire_image(image, o.sortie, plein)
+    except (lzma.LZMAError, EOFError):
+        raise SystemExit("L'image est incomplète ou abîmée : retélécharge-la.")
+    finally:
+        if image != o.image:
+            image.unlink()
     print(f"Prêt à flasher : {o.sortie}\nCette image contient tes secrets : efface-la une fois la carte faite.")
 
 

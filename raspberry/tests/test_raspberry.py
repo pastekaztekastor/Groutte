@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 RASPBERRY = Path(__file__).resolve().parent.parent
 DONNEES = RASPBERRY / "systeme/usr/local/sbin/groutte-donnees"
@@ -41,6 +42,15 @@ class Secrets(unittest.TestCase):
         contenu = reste[:int(longueur)]
         self.assertEqual(hashlib.sha256(contenu).hexdigest().encode(), empreinte)
         self.assertEqual(json.loads(contenu), secrets)
+
+    def test_recolle_les_morceaux(self):
+        with mock.patch.object(personnaliser, "SECRETS", self.dossier):
+            for numero, contenu in ((1, b"debut"), (2, b"fin")):
+                (self.dossier / f"g.img.xz.{numero}").write_bytes(contenu)
+            self.assertEqual(personnaliser.recoller(self.dossier / "g.img.xz.1").read_bytes(), b"debutfin")
+            (self.dossier / "g.img.xz.2").unlink()
+            with self.assertRaises(SystemExit):
+                personnaliser.recoller(self.dossier / "g.img.xz.1")
 
     def test_refuse_une_autre_image_et_des_secrets_trop_longs(self):
         autre = self.dossier / "autre.img"

@@ -23,10 +23,10 @@ sh raspberry/certificat.sh
 
 Le script affiche un nom (`_acme-challenge.la-groutte...`) et une valeur. Ajoute-les dans cPanel > Zone Editor > champemont.fr, en enregistrement **TXT**, attends une ou deux minutes, puis touche Entrée. Il est valable 90 jours, et il est à la Raspberry seule : la clé du site ne quitte pas l'hébergeur.
 
-**Les secrets dans l'image.** L'image générique `groutte-raspberry.img.xz` ne contient aucun secret.
+**Les secrets dans l'image.** L'image générique ne contient aucun secret. Elle est en deux morceaux, `groutte-raspberry.img.xz.1` et `.2` : télécharge les deux dans le même dossier.
 
 ```
-python3 raspberry/personnaliser.py ~/Téléchargements/groutte-raspberry.img.xz
+python3 raspberry/personnaliser.py ~/Téléchargements/groutte-raspberry.img.xz.1
 ```
 
 Il demande le nom et le mot de passe du Wi-Fi, prend ta clé SSH (`~/.ssh/id_*.pub`), vérifie le certificat, et écrit `secrets/raspberry/a-flasher.img`. Cette image-là a tes secrets : ne la partage pas, et efface-la après.
