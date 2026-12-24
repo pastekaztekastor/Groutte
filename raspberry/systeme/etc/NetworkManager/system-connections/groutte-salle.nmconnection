@@ -1,4 +1,4 @@
-# Le câble réseau, si personne n'a donné d'adresse en 45 secondes : la box de la salle, DHCP coupé. Elle ne fait plus que
+# Le câble réseau, si personne n'a donné d'adresse en deux minutes : la box de la salle, DHCP coupé. Elle ne fait plus que
 # le Wi-Fi, et la Raspberry donne les adresses et les noms.
 [connection]
 id=groutte-salle

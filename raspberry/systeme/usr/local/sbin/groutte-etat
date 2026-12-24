@@ -13,7 +13,7 @@ actif=$(nmcli -t -f NAME con show --active)
 case "$actif" in
 	*groutte-salle*) dire ok "câble : la Raspberry distribue les adresses (box de la salle)" ;;
 	*groutte-maison*) echo "  info    câble : une autre box distribue les adresses. Normal à la maison ; dans la salle, coupe son DHCP" ;;
-	*) echo "  info    câble : rien de branché, ou en cours de connexion (45 secondes)" ;;
+	*) echo "  info    câble : rien de branché, ou en cours de connexion (deux minutes)" ;;
 esac
 si "le nom la-groutte.champemont.fr mène ici" sh -c "dig +short +time=2 +tries=1 @10.28.12.1 la-groutte.champemont.fr | grep -qx 10.28.12.1"
 si "l'appli répond en HTTPS, certificat accepté" curl -sf --max-time 10 --resolve la-groutte.champemont.fr:443:10.28.12.1 https://la-groutte.champemont.fr/api/etat

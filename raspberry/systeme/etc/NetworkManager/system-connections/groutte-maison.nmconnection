@@ -9,7 +9,7 @@ autoconnect-retries=1
 
 [ipv4]
 method=auto
-dhcp-timeout=45
+dhcp-timeout=120
 
 [ipv6]
 method=auto
