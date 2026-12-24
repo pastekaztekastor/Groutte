@@ -1,4 +1,4 @@
-import { app, brouillons, estStaff, compte, tronquer, el, saisie, oublier, texteLisible, modeModeration, boutonIcone, avatar, lienContact, flecheVote, notifier, envoyer, lire, urlApercu, ilYa, pastilleNouveau, afficher, lireLocal, ecrireLocal } from "./commun.js";
+import { app, brouillons, estStaff, compte, tronquer, el, saisie, oublier, texteLisible, qui, modeModeration, boutonIcone, flecheVote, notifier, envoyer, lire, urlApercu, ilYa, pastilleNouveau, afficher, lireLocal, ecrireLocal } from "./commun.js";
 import { barreReactions } from "./reactions.js";
 import { imagesEnAttente, selecteurImages, envoyerImages, galerie } from "./images.js";
 import { texteMentions, suggestionsMentions } from "./mentions.js";
@@ -42,19 +42,18 @@ export function ouvrirCreation() {
   location.hash = "#forum/nouveau";
 }
 
+function fermerCreation() {
+  imagesEnAttente.delete("nouveau");
+  if (history.length > 1) history.back();
+  else location.hash = "#forum";
+}
+
 export function vueForum(id) {
   if (id === "nouveau") return formulaireNouveau();
   return id ? vuePost(id) : vueListe();
 }
 
 /* --- Petits éléments ------------------------------------------------------------------ */
-
-/* Qui a écrit : la photo et le nom. Sans photo, l'initiale seule ne dit pas qui parle (qui(), du socle, ne met le nom
-   qu'au survol, donc jamais sur téléphone). */
-function auteurNomme(nom, lien = false) {
-  return el(lien ? "a" : "span", { class: "qui", href: lien ? lienContact(nom) : null }, avatar(nom, 26),
-    el("strong", {}, nom === app.moi ? "Moi" : nom));
-}
 
 function colorerFlair(e, nom) {
   const f = app.etat.flairs.find(x => x.nom === nom);
@@ -107,7 +106,7 @@ function cartePost(s) {
       el("span", { class: "post-meta petit doux" },
         s.epingle && el("span", { class: "badge" }, "Épinglé"),
         flair(s.flair),
-        s.auteur ? auteurNomme(s.auteur) : "[supprimé]", ilYa(s.cree_le)),
+        s.auteur ? qui(s.auteur) : "[supprimé]", ilYa(s.cree_le)),
       el("strong", { class: "post-titre" }, s.titre),
       s.type === "lien" && s.lien && el("span", { class: "post-domaine petit" }, domaine(s.lien)),
       s.images?.length > 0 && el("span", { class: "vignette-post" },
@@ -119,25 +118,7 @@ function cartePost(s) {
 }
 
 /* Les épinglés en haut, puis selon le tri choisi (égalités : le plus récemment actif d'abord). */
-const TRIS = [["date", "Date"], ["reponses", "Réponses"], ["votes", "Votes"]];
 const CLES_TRI = { date: () => 0, reponses: s => s.nb, votes: s => s.score };
-
-/* Le tri puis les flairs, sur une seule ligne qu'on fait défiler de côté. La page se redessine à chaque choix : on remet
-   la ligne où elle était, sinon le flair choisi au bout sortirait de l'écran. */
-function filtresPosts() {
-  const tri = el("select", { class: "flair tri", "aria-label": "Trier les posts" },
-    TRIS.map(([v, libelle]) => el("option", { value: v, selected: v === triPosts }, "Tri : " + libelle)));
-  tri.onchange = () => { triPosts = tri.value; ecrireLocal("tri-posts", triPosts); afficher(); };
-  const ligne = el("div", { class: "filtre-flairs" }, tri,
-    app.etat.flairs.length > 0 && el("button", { type: "button", class: "flair tous" + (filtreFlair ? "" : " actif"), onclick: () => { filtreFlair = ""; afficher(); } }, "Tous"),
-    app.etat.flairs.map(f => colorerFlair(el("button", {
-      type: "button", class: "flair" + (filtreFlair === f.nom ? " actif" : ""),
-      onclick: () => { filtreFlair = filtreFlair === f.nom ? "" : f.nom; afficher(); },
-    }, f.nom), f.nom)));
-  const position = document.querySelector(".filtre-flairs")?.scrollLeft || 0;   // l'ancienne ligne, encore affichée
-  requestAnimationFrame(() => { ligne.scrollLeft = position; });
-  return ligne;
-}
 
 function vueListe() {
   const cle = CLES_TRI[triPosts] || CLES_TRI.date;
@@ -145,7 +126,16 @@ function vueListe() {
     .filter(s => !filtreFlair || s.flair === filtreFlair)
     .sort((a, b) => (b.epingle - a.epingle) || (cle(b) - cle(a)) || b.activite.localeCompare(a.activite));
   return [
-    filtresPosts(),
+    app.etat.flairs.length > 0 && el("div", { class: "filtre-flairs" },
+      el("button", { type: "button", class: "flair tous" + (filtreFlair ? "" : " actif"), onclick: () => { filtreFlair = ""; afficher(); } }, "Tous"),
+      app.etat.flairs.map(f => colorerFlair(el("button", {
+        type: "button", class: "flair" + (filtreFlair === f.nom ? " actif" : ""),
+        onclick: () => { filtreFlair = filtreFlair === f.nom ? "" : f.nom; afficher(); },
+      }, f.nom), f.nom))),
+    segments([["date", "Date"], ["reponses", "Réponses"], ["votes", "Votes"]], triPosts, v => {
+      triPosts = v;
+      ecrireLocal("tri-posts", v);
+    }),
     posts.length ? el("div", { class: "liste-sujets" }, posts.map(cartePost))
       : el("p", { class: "doux" }, filtreFlair ? "Aucun post avec ce flair." : "Pas encore de post. Lance la discussion !"),
   ];
@@ -193,7 +183,8 @@ function formulaireNouveau() {
   typeNouveau === "lien" && el("label", { class: "champ" }, "Lien", lien),
   el("label", { class: "champ" }, typeNouveau === "texte" ? "Texte" : "Description", suggestionsMentions(corps), corps),
   el("div", { class: "champ" }, "Images (facultatif)", selecteurImages("nouveau", 10)),
-  el("div", { class: "actions" }, publier));
+  el("div", { class: "actions" }, publier,
+    el("button", { class: "btn large", type: "button", onclick: fermerCreation }, "Annuler")));
 }
 
 /* --- Un post et ses commentaires --------------------------------------------------------- */
@@ -286,7 +277,7 @@ function blocPost(s) {
     el("div", { class: "post-meta petit doux" },
       s.epingle && el("span", { class: "badge" }, "Épinglé"),
       flair(s.flair),
-      s.auteur ? auteurNomme(s.auteur, true) : "[supprimé]",
+      s.auteur ? qui(s.auteur, true) : "[supprimé]",
       `${ilYa(s.cree_le)}${s.modifie_le ? " (modifié)" : ""}`,
       outils),
     el("h2", { class: "titre-sujet" }, s.titre));
@@ -331,7 +322,7 @@ function carteCommentaire(s, c) {
   const actif = !c.supprime && edition !== c.id;
   const corps = el("div", { class: "post-corps" },
     el("div", { class: "post-meta petit doux" },
-      c.auteur ? auteurNomme(c.auteur, true) : mentionSupprime(c),
+      c.auteur ? qui(c.auteur, true) : mentionSupprime(c),
       c.auteur && c.auteur === s.auteur && el("span", { class: "badge op" }, "OP"),
       `${ilYa(c.cree_le)}${c.modifie_le ? " (modifié)" : ""}`,
       actif && el("span", { class: "outils" },
@@ -395,7 +386,7 @@ function vuePost(id) {
       // Flèche (et non « + ») pour ne pas confondre avec le « + » des réactions.
       boutonIcone(replie ? "chevron-droite" : "chevron-bas", replie ? "Déplier" : "Replier",
         () => { replie ? replies.delete(c.id) : replies.add(c.id); afficher(); }),
-      c.auteur ? auteurNomme(c.auteur, true) : el("span", { class: "doux" }, mentionSupprime(c)),
+      c.auteur ? qui(c.auteur, true) : el("span", { class: "doux" }, mentionSupprime(c)),
       c.auteur && c.auteur === s.auteur && el("span", { class: "badge op" }, "OP"),
       el("span", { class: "doux" }, ilYa(c.cree_le) + (c.modifie_le ? " (modifié)" : "")),
       replie && el("span", { class: "doux" }, `· ${masques} masqué${masques > 1 ? "s" : ""}`),
@@ -436,7 +427,7 @@ function vuePost(id) {
     return [
       el("a", { class: "contexte petit", href: lienForum(s.id) }, "Post : ", el("strong", {}, s.titre)),
       pere && el("a", { class: "contexte petit", href: lienForum(s.id, pere.id) }, "En réponse à ",
-        pere.auteur ? auteurNomme(pere.auteur) : mentionSupprime(pere), " ", pere.texte && el("span", { class: "doux" }, tronquer(pere.texte, 60))),
+        pere.auteur ? qui(pere.auteur) : mentionSupprime(pere), " ", pere.texte && el("span", { class: "doux" }, tronquer(pere.texte, 60))),
       carteCommentaire(s, c),
       el("div", { class: "entete-commentaires" }, el("h2", {}, `${nb} réponse${nb > 1 ? "s" : ""}`), triage(nb)),
       branche(c.id, 0) || el("p", { class: "doux" }, "Pas encore de réponse."),
