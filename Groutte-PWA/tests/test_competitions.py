@@ -2,25 +2,13 @@
 
     python3 -m unittest discover -s tests        (depuis Groutte-PWA/, avec le sous-module socle/)
 """
-import atexit
 import io
 import json
-import os
 import shutil
-import sys
-import tempfile
 import unittest
 from itertools import combinations
-from pathlib import Path
 
-APPLI = Path(__file__).resolve().parent.parent
-RACINE = Path(tempfile.mkdtemp(prefix="groutte-tests-"))   # jamais le data/ de l'appli
-atexit.register(shutil.rmtree, RACINE, True)
-for dossier in ("reglages", "serveur", "static"):
-    shutil.copytree(APPLI / dossier, RACINE / dossier)
-os.environ["APPLI_RACINE"] = str(RACINE)
-sys.path.insert(0, str(APPLI / "socle" / "serveur"))
-
+from projet_jetable import RACINE  # avant tout import du serveur
 from app import application  # noqa: E402
 import comptes_donnees  # noqa: E402
 import competitions  # noqa: E402

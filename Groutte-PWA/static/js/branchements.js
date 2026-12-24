@@ -38,6 +38,7 @@ Object.assign(extensions.staff.phrases, {
   "compta-repas": l => `a réglé un repas géré (${l.detail})`,
   "compta-cloture": () => "a clôturé les comptes",
   "gite-literie": l => `a réglé la literie du gîte (${l.detail})`,
+  "depense-supprimee": l => `a supprimé une dépense validée de ${l.qui} (${l.detail})`,
   "suivi-effacer": l => `a effacé une dette de ${l.qui} (${l.detail})`,
   "suivi-dette": l => `a créé une dette manuelle de ${l.qui} (${l.detail})`,
   "llm-cle": l => `a posé une clé ${l.detail}`,

@@ -39,6 +39,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/` | La page de Groutte, servie par-dessus celle du socle : `projet.css`, `faq.json`, `js/`, `icones/`. | envoyé |
 | `data/` | Les données, créées par l'appli. | au premier déploiement seulement |
 | `secrets/` | Les clés d'API des LLM, créées par l'appli. | jamais |
+| `tests/` | Les tests (unittest, bibliothèque standard). | jamais |
 | `outils/` | Le faux ticket du test LLM (`ticket-essai.svg`). Les captures et les icônes des environnements sont dans `socle/outils/`. | jamais |
 
 | Fichier | Rôle |
@@ -98,7 +99,7 @@ Les dossiers `web/` à côté sont les racines web des domaines : seulement le `
 En FTP, dans le dossier `app/` de l'environnement visé, envoie :
 - **`passenger_wsgi.py`, `socle/` (sans `socle/exemple/` ni `socle/.git`), `serveur/`, `reglages/` et `static/`**, c'est tout ;
 - jamais `secrets/` : les clés des LLM se posent depuis Staff > Réglages LLM, sur le serveur ;
-- jamais `outils/` ni `lancer.py` ;
+- jamais `outils/`, `tests/` ni `lancer.py` ;
 - `data/` seulement au premier déploiement. **Ne l'écrase jamais ensuite.**
 
 Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et **Restart** après chaque envoi de fichiers Python (y compris une mise à jour du socle). Le guide pas à pas complet est dans `../Nextsession/DEPLOIEMENT.md`.
@@ -108,6 +109,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 ## 4. Tester
 
 - **Toujours sur une copie** : les essais écrivent dans `data/`. Sans `abonnements.json` dans la copie, aucune notification ne part vers les vrais téléphones.
+- **Les tests** : `python3 -m unittest discover -s Groutte-PWA/tests`, depuis la racine du dépôt. Ils ont besoin du socle (sinon ils sont sautés, avec le message), et travaillent dans un dossier temporaire commun (`tests/projet_jetable.py`, à importer en premier), jamais sur `data/`.
 - Captures : `node socle/outils/captures.mjs /tmp/captures 390 sombre Bob:2345 "#fiche" "#carnet"` (serveur sur le port 9124). Sur une copie de données dont on ne connaît pas les codes : `JETON=<un jeton de data/acces.json>`.
 - Le reste (curl, syntaxe, arrêter un serveur) : `socle/README.md`, section 10, et le skill `verifier-rendu`.
 
@@ -129,6 +131,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 - **Le grand livre** (`Compta.obligations`) : parts des dépenses validées, reports, avoirs (trop-payés), manques (après la clôture) et dettes des retardataires. Un remboursement confirmé (ou une grâce) de A à B compte comme une dette de B envers A.
 - **Les dettes** : `dettes_directes()` (par paire, sans compensation, sauf le tampon des retardataires) ou `dettes_minimum()` (le plus gros débiteur paie le plus gros créancier). `dettes()` donne celles du mode actif.
 - **Les parts d'une dépense sont figées à la validation** (`depenses.valider` les enregistre). Avant, `Compta.parts_depense` donne l'aperçu affiché au staff.
+- **Supprimer une dépense validée** (`depenses.supprimer_validee`, staff, jusqu'à la clôture) la retire du fichier : les soldes suivent seuls. `Compta.effets_suppression` traite ce qui était déjà réglé : les dettes effacées sur sa ligne et les grâces en trop passent à l'état `annule`, les vrais remboursements restent et le payeur doit les rendre. Tests : `tests/`.
 - **Les rappels datés** (paiements du gîte, confirmation d'office d'un remboursement) partent au chargement de l'état, sous le verrou, au plus toutes les 5 minutes (`taches.py`). Chaque envoi est noté pour ne jamais partir deux fois.
 - **La clôture des comptes** (Staff > Réglages compta, en retapant CLÔTURER) : `reglages-compta.json > cloture` est respecté partout (plus de dépense, plus de changement de présence ni de repas, les restes deviennent des manques), et chacun reçoit son plan final de virements.
 - **Piège** : dans une action, `nom` est toujours le compte qui agit. Le nom d'une catégorie s'envoie donc sous `libelle`.
