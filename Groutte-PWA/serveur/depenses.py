@@ -13,6 +13,8 @@ data/depenses.json : {"depenses": [{
     "parts": {nom: centimes}   calculées et figées à la validation (compta.py), pour tous les modes
     "etat": "brouillon" | "attente" | "validee", "refus": motif du dernier refus, "valide_le",
     "historique": [{"quand", "par", "action": "envoyee" | "validee" | "refusee", "detail"}],
+    "articles": [{"libelle", "montant", "categorie"}]   les lignes du ticket lu par le LLM, pour les relire une par une ;
+                       seules les `lignes` comptent dans les calculs
     "lu_llm": horodatage de la lecture du ticket par le LLM, ou "" (une seule lecture par dépense : llm.py)}]}
 
 Le gîte et la salle ne passent pas par ici (Créances). Un staff ne valide pas sa propre dépense, sauf s'il est seul.
@@ -40,6 +42,8 @@ from stockage import aujourdhui, ecrire_json, lire_json, maintenant, nouvel_id
 MODES = ("egales", "exacts", "communaute")
 MAX_DEPENSES = 2000
 MAX_LIGNES = 60
+MAX_ARTICLES = 300     # avec MAX_LIBELLE, la demande reste sous la taille maximale d'un envoi (requetes.py)
+MAX_LIBELLE = 60
 
 
 def lire():
@@ -47,7 +51,7 @@ def lire():
     donnees.setdefault("depenses", [])
     for dep in donnees["depenses"]:
         for cle, valeur in (("ticket", ""), ("concernes", []), ("lignes", []), ("parts", {}), ("refus", ""),
-                            ("valide_le", ""), ("historique", []), ("lu_llm", "")):
+                            ("valide_le", ""), ("historique", []), ("articles", []), ("lu_llm", "")):
             dep.setdefault(cle, valeur)
     return donnees
 
@@ -124,6 +128,24 @@ def lire_contenu(d, dep):
             "concernes": concernes, "lignes": lignes}
 
 
+def lire_articles(corps, dep):
+    """Les articles du ticket, relus par l'auteur. Absents de la demande (page pas encore à jour) : ceux d'avant restent."""
+    brut = corps.get("articles")
+    if brut is None:
+        return dep.get("articles", [])
+    if not isinstance(brut, list) or len(brut) > MAX_ARTICLES:
+        raise Refus("articles du ticket invalides")
+    categories = reglages_compta.lire_categories()
+    articles = []
+    for a in brut:
+        if not isinstance(a, dict) or not isinstance(a.get("libelle"), str) or not isinstance(a.get("montant"), int) \
+                or isinstance(a.get("montant"), bool) or abs(a["montant"]) > 10_000_000:   # une remise est négative
+            raise Refus("article du ticket invalide")
+        connue = reglages_compta.categorie(a.get("categorie"), categories)   # effacée depuis la lecture : Non géré, à reclasser
+        articles.append({"libelle": a["libelle"][:MAX_LIBELLE], "montant": a["montant"], "categorie": (connue or reglages_compta.NON_GERE)["id"]})
+    return articles
+
+
 def verifier_envoi(c, dep):
     """Tout ce qui doit être juste avant l'envoi. Renvoie les parts telles qu'elles seraient figées maintenant."""
     if not dep["motif"]:
@@ -163,7 +185,7 @@ def enregistrer(d):
         dep = {"id": nouvel_id(), "auteur": d.nom, "saisie": maintenant(), "ticket": "", "etat": "brouillon",
                "parts": {}, "refus": "", "valide_le": "", "historique": [], "lu_llm": ""}
         donnees["depenses"].append(dep)
-    dep.update(lire_contenu(d, dep))
+    dep.update(lire_contenu(d, dep), articles=lire_articles(d.corps, dep))
     ancien, dep["ticket"] = dep.get("ticket", ""), ticket_valide(d.corps.get("ticket"))
     if d.corps.get("valider"):
         if dep["auteur"] == d.nom:
@@ -323,6 +345,8 @@ def vue(c, nom, staff):
         if not (moi_auteur or concerne or staff):
             continue
         copie = dict(dep)
+        if dep["etat"] != "brouillon":
+            copie.pop("articles", None)   # la relecture ne sert qu'avant l'envoi : l'état général reste léger
         if dep["etat"] == "attente" and staff:
             try:
                 copie["apercu"] = c.parts_depense(dep)

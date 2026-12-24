@@ -227,8 +227,9 @@ def echec_http(code, detail):
 
 
 def interpreter(texte, ids):
-    """La réponse du LLM -> {"date", "motif", "montant", "lignes": [{"categorie", "montant"}], "ecart"} (centimes),
-    les lignes regroupées par catégorie. Lève Illisible si elle n'est pas exploitable."""
+    """La réponse du LLM -> {"date", "motif", "montant", "lignes": [{"categorie", "montant"}], "articles":
+    [{"libelle", "montant", "categorie"}], "ecart"} (centimes) : les articles dans l'ordre du ticket, à relire un par un,
+    et les lignes, qui les regroupent par catégorie. Lève Illisible si elle n'est pas exploitable."""
     texte = re.sub(r"^```(json)?|```$", "", texte.strip()).strip()
     debut, fin = texte.find("{"), texte.rfind("}")
     try:
@@ -237,11 +238,14 @@ def interpreter(texte, ids):
         lignes = donnees["lignes"]
         if not isinstance(lignes, list) or not lignes or total <= 0:
             raise Illisible()
-        parts = {}
+        parts, articles = {}, []
         for l in lignes:
             if l["categorie"] not in ids:
                 raise Illisible()
-            parts[l["categorie"]] = parts.get(l["categorie"], 0) + round(float(l["montant"]) * 100)
+            montant = round(float(l["montant"]) * 100)
+            parts[l["categorie"]] = parts.get(l["categorie"], 0) + montant
+            libelle = l.get("libelle") if isinstance(l.get("libelle"), str) else ""
+            articles.append({"libelle": " ".join(libelle.split())[:depenses.MAX_LIBELLE], "montant": montant, "categorie": l["categorie"]})
     except (ValueError, KeyError, TypeError):
         raise Illisible() from None
     if any(m < 0 for m in parts.values()) or total > 10_000_000:
@@ -254,12 +258,17 @@ def interpreter(texte, ids):
     motif = donnees.get("magasin") if isinstance(donnees.get("magasin"), str) else ""
     return {"date": jour, "motif": " ".join(motif.split())[:120], "montant": total,
             "lignes": [{"categorie": c, "montant": m} for c, m in parts.items() if m > 0],
+            "articles": articles if len(articles) <= depenses.MAX_ARTICLES else [],
             "ecart": total - sum(parts.values())}
 
 
 def remplir_brouillon(dep, lu, categories):
-    """Écrit la lecture dans un brouillon encore vide. Ce que l'auteur a déjà saisi et enregistré n'est jamais remplacé."""
-    if dep["etat"] != "brouillon" or dep["montant"] or dep["lignes"]:
+    """Écrit la lecture dans un brouillon encore vide. Ce que l'auteur a déjà saisi et enregistré n'est jamais remplacé ;
+    les articles sont gardés dans tous les cas, pour la relecture."""
+    if dep["etat"] != "brouillon":
+        return
+    dep["articles"] = lu["articles"]
+    if dep["montant"] or dep["lignes"]:
         return
     noms = {c["id"]: c["nom"] for c in categories}
     dep.update(mode="communaute", concernes=[], montant=lu["montant"], date=lu["date"] or dep["date"],

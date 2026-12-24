@@ -203,7 +203,8 @@
           "court": "Oui : l'appli lit la photo et préremplit la dépense. C'est à toi de vérifier avant d'envoyer.",
           "condition": "llm",
           "detail": [
-            "Les lignes, les montants et une catégorie proposée pour chacune : ce n'est qu'un préremplissage. Tu peux toujours tout saisir à la main."
+            "Les lignes, les montants et une catégorie proposée pour chacune : ce n'est qu'un préremplissage. Tu peux toujours tout saisir à la main.",
+            "Une fois le ticket lu, tu le relis ligne par ligne et tu changes les catégories qui sont fausses."
           ]
         },
         {

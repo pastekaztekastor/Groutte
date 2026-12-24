@@ -57,11 +57,12 @@ function nouveauFormulaire(d) {
       date: d.date, motif: d.motif, montant: d.montant ? enSaisie(d.montant) : "", mode: d.mode, ticket: d.ticket, fichier: null,
       concernes: d.mode === "egales" ? [...d.concernes] : d.mode === "exacts" ? d.lignes.map(l => l.nom) : [app.moi],
       exacts: Object.fromEntries(d.mode === "exacts" ? d.lignes.map(l => [l.nom, enSaisie(l.montant)]) : []),
+      articles: d.articles.map(a => ({ ...a })),
       categories: d.mode === "communaute" ? d.lignes.map(l => ({ categorie: l.categorie, montant: enSaisie(l.montant) })) : [{ categorie: "alimentaire", montant: "" }],
     };
   }
   const premiere = app.etat.categories.categories[0]?.id || "non-gere";
-  return { date: iso(new Date()), motif: "", montant: "", mode: "egales", ticket: "", fichier: null, concernes: [app.moi], exacts: {},
+  return { date: iso(new Date()), motif: "", montant: "", mode: "egales", ticket: "", fichier: null, concernes: [app.moi], exacts: {}, articles: [],
     categories: [{ categorie: premiere, montant: "" }] };
 }
 
@@ -100,15 +101,20 @@ function lignesExactes(f) {
   }));
 }
 
-function lignesCategories(f) {
+/* Le choix d'une catégorie, pour une ligne `l` de la répartition ou un article du ticket. */
+function choixCategorie(l, libelle, change = () => {}) {
   const proposees = app.etat.categories.categories;
+  const choix = el("select", { "aria-label": libelle }, proposees.map(c => el("option", { value: c.id, selected: c.id === l.categorie }, c.nom)),
+    !proposees.some(c => c.id === l.categorie) && el("option", { value: l.categorie, selected: true }, "Catégorie supprimée"));
+  choix.onchange = () => { l.categorie = choix.value; change(); };
+  return choix;
+}
+
+function lignesCategories(f) {
   return el("div", { class: "liste-groupee" }, f.categories.map((l, i) => {
-    const choix = el("select", { "aria-label": "Catégorie" }, proposees.map(c => el("option", { value: c.id, selected: c.id === l.categorie }, c.nom)),
-      !proposees.some(c => c.id === l.categorie) && el("option", { value: l.categorie, selected: true }, "Catégorie supprimée"));
-    choix.onchange = () => { l.categorie = choix.value; };
     const champ = el("input", { inputmode: "decimal", value: l.montant, placeholder: "0,00", "aria-label": "Montant", class: "champ-montant" });
     champ.addEventListener("input", () => { l.montant = champ.value; majTotal(f); });
-    return el("div", { class: "ligne" }, choix, champ, el("span", { class: "doux" }, "€"),
+    return el("div", { class: "ligne" }, choixCategorie(l, "Catégorie"), champ, el("span", { class: "doux" }, "€"),
       f.categories.length > 1 && boutonIcone("fermer", "Retirer cette ligne", () => { f.categories.splice(i, 1); afficher(); }));
   }), el("button", { type: "button", class: "ligne entree", onclick: () => { f.categories.push({ categorie: "non-gere", montant: "" }); afficher(); } },
     el("span", { class: "ligne-texte" }, "Ajouter une catégorie")));
@@ -183,8 +189,9 @@ async function lireTicket(id, f) {
     Object.assign(f, {
       mode: "communaute", montant: enSaisie(lecture.montant), date: lecture.date || f.date, motif: f.motif || lecture.motif,
       categories: lecture.lignes.map(l => ({ categorie: l.categorie, montant: enSaisie(l.montant) })),
+      articles: lecture.articles, relecture: lecture.articles.length > 0, articlesChanges: false,
     });
-    notifier(lecture.ecart ? `Ticket lu, mais les lignes ne tombent pas juste (écart de ${euros(Math.abs(lecture.ecart))}) : vérifie.` : "Ticket lu : vérifie avant d'envoyer.", !lecture.ecart);
+    notifier(lecture.ecart ? `Ticket lu, mais les lignes ne tombent pas juste (écart de ${euros(Math.abs(lecture.ecart))}) : vérifie.` : "Ticket lu : vérifie les catégories.", !lecture.ecart);
   } else {
     f.erreurLecture = erreur.charAt(0).toUpperCase() + erreur.slice(1) + ".";
     notifier(f.erreurLecture);
@@ -194,6 +201,46 @@ async function lireTicket(id, f) {
     if (formulaires.nouvelle === f) delete formulaires.nouvelle;
     if (location.hash === "#depenses/nouvelle") location.replace("#depenses/" + depense);
   }
+}
+
+/* La relecture : une étape à part, ouverte dès que le ticket est lu, et qu'on peut rouvrir depuis la saisie. Chaque article
+   garde sa catégorie ; « C'est bon » en refait les totaux de la répartition. Sans changement de catégorie, la répartition
+   reste telle quelle : elle a pu être corrigée à la main. */
+function totauxArticles(f) {
+  const totaux = new Map();
+  for (const a of f.articles) totaux.set(a.categorie, (totaux.get(a.categorie) || 0) + a.montant);
+  return [...totaux];
+}
+
+const nomCategorie = id => app.etat.categories.categories.find(c => c.id === id)?.nom || "Catégorie supprimée";
+
+function vueRelecture(f) {
+  const totaux = el("div", { class: "liste-groupee", "aria-live": "polite" });
+  const majTotaux = () => totaux.replaceChildren(...totauxArticles(f).map(([id, m]) => el("div", { class: "ligne" },
+    el("span", { class: "ligne-texte" }, nomCategorie(id)), el("span", { class: "ligne-valeur" }, euros(m)))));
+  majTotaux();
+  const fermer = () => { f.relecture = false; afficher(); scrollTo(0, 0); };
+  return [
+    el("h2", {}, "Relis le ticket"),
+    el("p", { class: "doux petit note" }, "Change la catégorie d'un article si elle est fausse. Un achat perso va dans Non géré : il reste à la charge du payeur."),
+    f.ticket && el("button", { type: "button", class: "discret", onclick: () => ouvrirVisionneuse([f.ticket], 0) }, "Voir la photo du ticket"),
+    el("div", { class: "liste-groupee" }, f.articles.map(a => el("div", { class: "ligne" },
+      el("span", { class: "ligne-texte" }, a.libelle || "Article sans nom", el("span", { class: "doux petit" }, euros(a.montant))),
+      choixCategorie(a, `Catégorie de ${a.libelle || "l'article"}`, () => { f.articlesChanges = true; majTotaux(); })))),
+    el("h2", {}, "Total par catégorie"),
+    totaux,
+    el("div", { class: "actions" }, el("button", { class: "btn principal large", type: "button", onclick: () => {
+      if (f.articlesChanges) {
+        const parts = totauxArticles(f);
+        const negatif = parts.find(([, m]) => m < 0);
+        if (negatif) return notifier(`${nomCategorie(negatif[0])} passe sous zéro : mets la remise dans la même catégorie que son article.`);
+        f.mode = "communaute";
+        f.categories = parts.filter(([, m]) => m > 0).map(([categorie, m]) => ({ categorie, montant: enSaisie(m) }));
+        f.articlesChanges = false;
+      }
+      fermer();
+    } }, "C'est bon")),
+  ];
 }
 
 function boutonLecture(d, f) {
@@ -218,6 +265,7 @@ async function sauver(id, f, action) {
   const ticket = await envoyerPhoto(f);
   if (ticket === null) return;
   const corps = { date: f.date, motif: f.motif, montant: montant || 0, mode: f.mode, ticket, envoyer: action === "envoyer", valider: action === "valider" };
+  corps.articles = f.articles;
   if (id) corps.id = id;
   if (f.mode === "egales") corps.concernes = f.concernes;
   else if (f.mode === "exacts") corps.lignes = f.concernes.map(nom => ({ nom, montant: lireEuros(f.exacts[nom]) || 0 }));
@@ -233,6 +281,7 @@ async function sauver(id, f, action) {
 export function vueSaisie(d, pourStaff = false) {
   const id = d?.id || "";
   const f = formulaires[id || "nouvelle"] ??= nouveauFormulaire(d);
+  if (f.relecture) return vueRelecture(f);
   const mode = el("div", { class: "segments segments-trois", role: "radiogroup", "aria-label": "Mode de répartition" },
     Object.entries(MODES).map(([cle, libelle]) => el("button", {
       type: "button", class: f.mode === cle ? "choisi" : "", role: "radio", "aria-checked": String(f.mode === cle),
@@ -252,6 +301,8 @@ export function vueSaisie(d, pourStaff = false) {
     el("h2", {}, "Photo du ticket"),
     choixTicket(f),
     boutonLecture(d, f),
+    f.articles.length > 0 && !f.lecture && el("button", { class: "btn large", type: "button", onclick: () => { f.relecture = true; afficher(); scrollTo(0, 0); } },
+      "Relire le ticket ligne par ligne"),
     el("h2", {}, "Répartition"),
     mode,
     f.mode === "egales" && [el("p", { class: "doux petit note" }, `Le montant est divisé entre les personnes concernées. Les centimes en trop sont pour ${pourStaff ? d.auteur : "toi"}.`), choixPersonnes(f)],

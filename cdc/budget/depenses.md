@@ -66,6 +66,7 @@ Dépenses
   - Cette option n'apparaît que si un LLM est configuré dans [Réglages LLM](../staff/reglages-llm.md).
   - **Une seule lecture réussie par dépense.** Ensuite, le bouton est grisé : « Ce ticket a déjà été lu ». Un échec ne compte pas : le bouton devient « Réessayer la lecture ».
   - Pendant la lecture, l'attente reste affichée sous le bouton. Le résultat est aussi enregistré dans le brouillon, s'il était vide.
+  - **Relire ligne par ligne.** Une fois le ticket lu, une étape montre chaque article avec son montant et sa catégorie, modifiable, et le total par catégorie. « C'est bon » reporte ces totaux dans la répartition. On peut la rouvrir tant que la dépense est en brouillon, y compris le staff qui la complète.
   - Une ligne sous le bouton prévient que la photo est envoyée au fournisseur du LLM.
   - Si le LLM est injoignable (hors ligne, clé refusée), la page le dit et propose la saisie à la main. La dépense reste en brouillon (voir [Réglages LLM](../staff/reglages-llm.md)).
 - **Saisir à la main** : c'est toujours possible.
@@ -91,7 +92,7 @@ Une dépense contient :
 - **les parts de chacun, calculées et enregistrées à la validation** (personne + montant en centimes), pour toutes les dépenses, y compris en mode communauté ;
 - l'état : Brouillon, En attente ou Validée ;
 - le commentaire de refus, s'il y en a un ;
-- si le ticket a déjà été lu par le LLM ;
+- si le ticket a déjà été lu par le LLM, et ses articles (libellé, montant, catégorie). Ils servent à la relecture : seuls les totaux par catégorie comptent dans les calculs ;
 - l'historique : qui a envoyé, validé ou refusé, et quand.
 
 Ce que la dépense lit ailleurs :
