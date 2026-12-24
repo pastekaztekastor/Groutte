@@ -1,6 +1,7 @@
 import { app, el, icone, avatar, compte, envoyer, ouvrirModale, ouvrirFeuille, notifier, dateCourte, ilYa, lienContact, pluriel, saisie, oublier } from "./commun.js";
 import { euros, enSaisie, lireEuros, moyensPaiement, moyenRenseigne, MOYENS } from "./paiement.js";
 import { widget, chiffre, valeur, sous, etat, widgets } from "./tableau.js";
+import { sansInternet } from "./lieu.js";
 import { hebergeurDe, maPart, methode, resumeHebergeur, vueHebergeur } from "./creances.js";
 import { depensesVisibles, mesDepenses, resumeDepenses } from "./depenses.js";
 
@@ -140,6 +141,7 @@ export function vuePayer(nom) {
     el("section", { class: "carte entete-paiement" }, avatar(nom, 48),
       el("div", {}, el("strong", {}, `${euros(x.montant)} à ${nom}`), el("p", { class: "doux petit" }, raisons(x)))),
     el("p", { class: "doux petit note" }, "L'appli ne fait pas de virement : paie avec un de ces moyens, puis dis-le en bas de la page."),
+    sansInternet("Pas d'internet à la salle : PayPal, Lydia, Revolut et ta banque ne s'ouvriront que si ton téléphone capte. Déclare seulement ce qui est vraiment payé."),
     Object.keys(MOYENS).some(m => moyenRenseigne(p, m))
       ? el("div", { class: "moyens" }, moyensPaiement(nom, p, x.montant, `Groutte - ${app.moi}`))
       : el("section", { class: "carte" }, el("p", {}, `${nom} n'a pas dit comment on peut le payer : demande-lui.`),

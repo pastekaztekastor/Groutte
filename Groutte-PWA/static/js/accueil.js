@@ -8,6 +8,7 @@ import { litAPrendre } from "./lits.js";
 import { nonLus } from "./pings.js";
 import { enAttente } from "./validation.js";
 import { widgetTournois } from "./tournois.js";
+import { ligneSalle } from "./lieu.js";
 
 /* # : l'accueil, le tableau de bord de tout le reste : le compte à rebours, quoi de neuf, ce qui m'attend, puis un bloc
    par rubrique, qui s'ouvre sur sa page. Chaque rubrique dessine son bloc ; rien n'est recalculé ici. */
@@ -77,12 +78,12 @@ function staff() {
 }
 
 export function vueAccueil() {
-  return widgets(
+  return [ligneSalle(), widgets(
     compteARebours(),
     nouveautes(),
     aFaire(),
     widgetArgent(), widgetRepas(),
     widgetLit(), widgetQuiVient(),
     widgetTournois(widget),
-    estStaff() && staff());
+    estStaff() && staff())];
 }

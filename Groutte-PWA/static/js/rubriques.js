@@ -1,4 +1,4 @@
-import { app, estStaff, nombreNouveautes, notifier } from "./commun.js";
+import { app, el, estStaff, nombreNouveautes, notifier } from "./commun.js";
 import { vueFiche, titreFiche } from "./fiche.js";
 import { vueRembourser } from "./rembourser.js";
 import { vueNotifications, vueAppli, vueReglages } from "./reglages.js";
@@ -23,6 +23,7 @@ import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
 import { vueAccueil } from "./accueil.js";
+import { aLaSalle, resumeSalle, sansInternet } from "./lieu.js";
 import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueTournoi, vueRonde, vueJeu, titreTournoi, titreRonde, titreJeu, retourRonde, retourJeu, detailTournoi, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
@@ -86,6 +87,11 @@ export function ecran(rubrique, argument) {
   return e;
 }
 
+const vueSansNotifications = () => [
+  sansInternet("Pas de notifications à la salle : il n'y a pas internet. Rien n'est perdu, tout arrive dans Quoi de neuf."),
+  el("a", { class: "btn large", href: "#pings" }, "Quoi de neuf"),
+];
+
 function choisirEcran(rubrique, argument) {
   // Première connexion : le guide remplace tout le site tant qu'il n'est pas fini ou passé (bienvenue.js).
   // Un lien vers une autre page (« Voir les Lits »...) laisse sur l'étape en cours.
@@ -119,7 +125,7 @@ function choisirEcran(rubrique, argument) {
   if (rubrique === "reglages") {
     return argument === "apparence" ? { titre: "Apparence et code", retour: ["#reglages", "Réglages"], vue: vueReglages } : { titre: "Réglages et aide", vue: vueAide };
   }
-  if (rubrique === "notifications") return { titre: "Notifications", retour: ["#reglages", "Réglages"], vue: vueNotifications };
+  if (rubrique === "notifications") return { titre: "Notifications", retour: ["#reglages", "Réglages"], vue: aLaSalle() ? vueSansNotifications : vueNotifications };
   if (rubrique === "appli") return { titre: "Installer l'appli", retour: ["#reglages", "Réglages"], vue: vueAppli };
 
   // Communauté
@@ -195,7 +201,7 @@ export function groupesPanneau() {
   const tardifs = app.etat.gite.tardifs?.length || 0;
   return [
     { entrees: [
-      { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: "Quoi de neuf, à faire", nouveau: nonLus() },
+      { lien: "#", icone: "fa-accueil", titre: "Accueil", resume: resumeSalle() || "Quoi de neuf, à faire", nouveau: nonLus() },
       { lien: "#argent", icone: "fa-comptes", titre: "Argent", resume: resumeArgent(), nouveau: aConfirmerArgent() },
       { lien: "#sejour", icone: "fa-presence", titre: "Mon séjour", resume: resumeSejour() },
       { lien: "#repas", icone: "fa-repas", titre: "Repas", resume: resumeRepas(), nouveau: nombreNouveautes("menu") },

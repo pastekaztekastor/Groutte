@@ -4,9 +4,9 @@ GROUTTE_LIEU=local dans l'environnement du serveur : la salle. Absente, ou toute
 Ce n'est pas l'environnement du socle (environnement.py, d'après l'adresse demandée) : celui-là distingue les essais de la
 production, alors que la salle est bien une vraie appli, avec de vraies données, quelle que soit son adresse.
 
-data/import.json, écrit par le chargement d'une base (Staff) : {"exporte_le": "AAAA-MM-JJTHH:MM:SS", ...}, le moment où ces
-données ont quitté le site en ligne, à l'heure du site (stockage.maintenant). Pas celui du chargement : entre les deux, le
-site a pu changer.
+La date montrée à la salle est celle où les données ont quitté le site en ligne (data/import.json, « exporte_le »,
+écrit à chaque chargement d'une base), pas celle de leur chargement : entre les deux, le site a pu changer, et l'horloge
+de la salle peut se tromper sans internet.
 """
 import os
 from datetime import datetime
@@ -17,6 +17,7 @@ from stockage import DOSSIER_DONNEES, lire_json
 
 LOCAL = os.environ.get("GROUTTE_LIEU", "").strip().lower() == "local"
 IMPORT = DOSSIER_DONNEES / "import.json"
+PAS_INTERNET = "pas d'internet à la salle"
 
 if LOCAL:
     # Sans internet, aucune notification ne peut partir, même si l'adresse est celle de la production. Le socle sait vivre
