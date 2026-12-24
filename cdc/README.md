@@ -160,6 +160,7 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Gîte       | [SAM](gite/sam.md)                                      | 5        |          |
 | Gîte       | [Clés](gite/cles.md)                                    | 5        |          |
 | Staff      | [Checklist d'avancement](staff/checklist.md)            | 5        |          |
+| Staff      | [Exporter et charger la base](staff/echange-base.md)    | 3        | rédigé   |
 | Staff      | [Hors ligne](staff/hors-ligne.md)                       | 5        |          |
 | Budget     | [Flux](budget/flux.md)                                  | 5        |          |
 | Staff      | [Prévisionnel](staff/previsionnel.md)                   | 5        |          |

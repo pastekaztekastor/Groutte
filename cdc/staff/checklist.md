@@ -42,5 +42,5 @@
 - À décrire.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Hors ligne](../staff/hors-ligne.md)
+[Menu](../README.md#les-pages) · [Suivant : Exporter et charger la base](../staff/echange-base.md)
 <!-- /nav -->

@@ -50,6 +50,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/nouveautes.py`, `static/js/nouveautes.js` | Quoi de neuf : « Tout effacer », et une notification lue dès que sa page est vue. |
 | `serveur/donnees.py` | Les chemins des fichiers de données de Groutte, et les flairs et réactions du forum. |
 | `serveur/fiche.py` | Ma fiche (champs de `/api/profil`, régimes, catégories, couchage) et Moyen de paiement (`/api/paiement`, IBAN vérifié...). |
+| `serveur/echange.py` | Staff > Site et salle : exporter la base dans un fichier et charger celle de l'autre serveur ; contrôles, sauvegardes, retour en arrière (`data/echange.json`, `data/import.json`, `data/echange/`). Fiche : `cdc/staff/echange-base.md`. |
 | `serveur/forum.py` | Communauté > Forum, repris de NextSession : posts, commentaires en arbre, votes, réactions, suivi des fils, modération (`data/forum.json`). |
 | `serveur/sejour.py` | Les dates du séjour (`config.json > sejour`) et le modèle de présence : créneaux, nuits, repas, heures des repas. |
 | `serveur/presence.py` | Gîte > Présence : arrivée et départ de chacun (`data/presences.json`). Prévient les hébergeurs, les créanciers d'un retardataire, le staff si la capacité est dépassée. |
@@ -125,6 +126,7 @@ Puis Setup Python App : `reglages/requirements.txt`, « Run Pip Install », et *
 
 ## 5. Pièges propres à Groutte
 
+- **Un changement de format des données** que l'ancien code ne sait plus lire : augmenter `FORMAT` dans `echange.py`, sinon le site et la salle s'échangent une base illisible. Un nouveau fichier de `data/` se range dans `repartition.py`.
 - **`nom` dans une action** est toujours le compte qui agit : le nom d'une catégorie s'envoie donc sous `libelle`, une autre personne sous `qui`.
 - **Un champ ajouté aux comptes** (`inscription_acceptee`) se lit avec `.get()` : les comptes du socle ne l'ont pas tous.
 - **Une adresse supprimée** (`#comptes`, `#lits`...) reste dans `ANCIENNES` (`rubriques.js`) : des notifications déjà reçues y mènent.

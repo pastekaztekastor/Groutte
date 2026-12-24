@@ -46,6 +46,9 @@ Object.assign(extensions.staff.phrases, {
   "llm-actif": l => `a choisi ${l.detail} pour lire les tickets`,
   "llm-retirer": l => `a retiré la clé ${l.detail}`,
   "menu-modifie": l => `a modifié le menu de ${l.qui} (${l.detail})`,
+  "echange-export": () => "a exporté la base",
+  "echange-charge": l => `a chargé une base (${l.detail})`,
+  "echange-retour": l => `a remis les données d'une sauvegarde (${l.detail})`,
   "menu-supprime": l => `a supprimé le menu de ${l.qui} (${l.detail})`,
 });
 
