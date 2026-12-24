@@ -60,12 +60,16 @@ export function ligneMatch(m, ouvrir = null) {
     : el("div", { class: "ligne match" }, contenu);
 }
 
-/* Le dernier perso joué par quelqu'un : proposé d'office à son match suivant. */
+/* Le perso proposé d'office à un match pas encore saisi : le préféré réglé par le staff, sinon le dernier joué. */
 const dernierPerso = (matchs, nom) => matchs.flatMap(m => ["a", "b"].filter(c => m[c] === nom).map(c => m["perso_" + c])).filter(Boolean).at(-1) || "";
 
+const optionsPersos = (vide, choisi) => [el("option", { value: "" }, vide), ...app.etat.persos.map(p => el("option", { value: p.id, selected: p.id === choisi }, p.nom))];
+
 function ouvrirMatch(t, m) {
-  const { matchs } = donneesTournoi(t.id);
-  const f = { manches: [...m.manches], a: m.perso_a || dernierPerso(matchs, m.a), b: m.perso_b || dernierPerso(matchs, m.b) };
+  const { matchs, preferes } = donneesTournoi(t.id);
+  // Un match déjà saisi garde son choix, même « Pas choisi » : le corriger ne doit pas y glisser un perso.
+  const propose = cote => m["perso_" + cote] || (m.manches.length ? "" : preferes[m[cote]] || dernierPerso(matchs, m[cote]));
+  const f = { manches: [...m.manches], a: propose("a"), b: propose("b") };
   const zone = el("div", { class: "saisie-manches", "aria-live": "polite" });
   const fini = () => ["a", "b"].find(c => f.manches.filter(x => x === c).length >= t.manches_gagnantes);
   const bouton = cote => el("button", { type: "button", class: "btn", disabled: Boolean(fini()), onclick: () => { f.manches.push(cote); dessiner(); } }, `${m[cote]} gagne`);
@@ -75,7 +79,7 @@ function ouvrirMatch(t, m) {
     fini() ? el("p", { class: "doux petit" }, `${m[fini()]} remporte le match.`) : el("p", { class: "doux petit" }, `Manche ${f.manches.length + 1} : qui la gagne ? Le premier à ${t.manches_gagnantes} remporte le match.`),
     el("button", { type: "button", class: "discret", disabled: !f.manches.length, onclick: () => { f.manches.pop(); dessiner(); } }, "Annuler la dernière manche"));
   const choix = cote => {
-    const s = el("select", {}, el("option", { value: "" }, "Pas choisi"), app.etat.persos.map(p => el("option", { value: p.id, selected: p.id === f[cote] }, p.nom)));
+    const s = el("select", {}, optionsPersos("Pas choisi", f[cote]));
     s.onchange = () => { f[cote] = s.value; };
     return el("label", { class: "champ" }, `Perso de ${m[cote]}`, s);
   };
@@ -105,6 +109,27 @@ function ouvrirValeurs(t, classement) {
   });
 }
 
+/* Le perso préféré de chacun : présélectionné à la saisie de ses matchs, et modifiable à chaque match. */
+function ouvrirPersos(t) {
+  const { joueurs, preferes } = donneesTournoi(t.id);
+  const champs = [...joueurs].sort((x, y) => x.localeCompare(y)).map(nom => [nom, el("select", {}, optionsPersos("Aucun", preferes[nom]))]);
+  ouvrirModale("Perso préféré des joueurs", [
+    el("p", { class: "doux petit" }, "Il sera présélectionné quand tu saisis un match, et tu peux le changer à chaque match. Les matchs déjà saisis ne changent pas."),
+    champs.map(([nom, champ]) => {
+      const image = el("span", { class: "perso-choisi" });
+      const montrer = () => image.replaceChildren(...[imagePerso(champ.value)].filter(Boolean));
+      champ.onchange = montrer;
+      montrer();
+      return el("label", { class: "ligne choix-perso" }, image, el("span", { class: "ligne-texte" }, nom), champ);
+    }),
+  ], "Enregistrer les persos", async () => {
+    for (const [nom, champ] of champs) {
+      if (champ.value !== (preferes[nom] || "") && !await envoyer("tournois/perso-prefere", { tournoi: t.id, qui: nom, perso: champ.value })) return false;
+    }
+    return true;
+  });
+}
+
 function vueRondes(t) {
   const { tirage, matchs, classement, absents } = donneesTournoi(t.id);
   const commences = matchs.filter(m => m.manches.length).length;
@@ -127,6 +152,7 @@ function vueRondes(t) {
         el("span", { class: "ligne-valeur" }, finis === siens.length ? "terminée" : `${finis} sur ${pluriel(siens.length, "match")}`), icone("chevron-droite"));
     })),
     el("div", { class: "actions separe" },
+      el("button", { class: "btn large", type: "button", onclick: () => ouvrirPersos(t) }, "Perso préféré des joueurs"),
       el("button", { class: "btn large", type: "button", onclick: () => ouvrirValeurs(t, classement) }, "Régler la valeur des joueurs"),
       el("button", { class: "btn large" + (commences ? " danger" : ""), type: "button", onclick: () => tirer(t, commences) }, "Refaire le tirage au sort")),
   ];

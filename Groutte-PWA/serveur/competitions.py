@@ -8,6 +8,7 @@ Le « format » d'un tournoi (reglages/tournois.json) dit comment il se joue ; s
 
 data/tournois.json : {id du tournoi: {
     "joueurs": [noms, dans l'ordre du tirage], "tirage": date, "valeurs": {nom: n},
+    "preferes": {nom: id du perso proposé d'office à la saisie de ses matchs},
     "matchs": [{"id", "ronde", "a", "b", "manches": ["a" | "b", dans l'ordre], "perso_a", "perso_b",
                 "fini": date de la manche décisive, vide avant}],
     "sens": {id du jeu: "bas" | "haut"}, "resultats": {id du jeu: {nom: {"texte", "millis"}}}, "ajustements": {nom: n}}}
@@ -40,7 +41,7 @@ def lire(ident):
     """(toutes les données, celles de ce tournoi, complétées)."""
     donnees = lire_json(TOURNOIS, {})
     t = donnees.setdefault(ident, {})
-    for cle, vide in (("joueurs", list), ("tirage", str), ("valeurs", dict), ("matchs", list),
+    for cle, vide in (("joueurs", list), ("tirage", str), ("valeurs", dict), ("preferes", dict), ("matchs", list),
                       ("sens", dict), ("resultats", dict), ("ajustements", dict)):
         t.setdefault(cle, vide())
     for m in t["matchs"]:
@@ -156,7 +157,7 @@ def vue(config, profils):
             matchs = [dict(m, vainqueur=vainqueur(m, conf["manches_gagnantes"])) for m in t["matchs"]]
             resultat[conf["id"]] = {
                 "tirage": t["tirage"], "joueurs": t["joueurs"], "matchs": matchs,
-                "classement": classement_rondes(t, conf["manches_gagnantes"]),
+                "classement": classement_rondes(t, conf["manches_gagnantes"]), "preferes": t["preferes"],
                 "absents": [n for n in inscrits if n not in t["joueurs"]] if t["tirage"] else [],
             }
         else:
@@ -225,6 +226,21 @@ def regler_valeur(d):
     if type(valeur) is not int or not 0 <= valeur <= VALEUR_MAX:
         raise Refus(f"la valeur est un nombre entier, de 0 à {VALEUR_MAX}")
     t["valeurs"][qui] = valeur
+    ecrire_json(TOURNOIS, donnees)
+
+
+@route("/api/tournois/perso-prefere")
+def regler_perso(d):
+    """Le perso proposé d'office pour `qui` ; vide, il n'en a plus. Les matchs déjà saisis ne changent pas."""
+    _, donnees, t = ouvrir(d, "rondes")
+    qui = joueur(d, t["joueurs"])
+    perso = d.corps.get("perso")
+    if not isinstance(perso, str) or perso not in {"", *(p["id"] for p in persos())}:
+        raise Refus("perso inconnu")
+    if perso:
+        t["preferes"][qui] = perso
+    else:
+        t["preferes"].pop(qui, None)
     ecrire_json(TOURNOIS, donnees)
 
 
@@ -309,7 +325,7 @@ def renommer(ancien, nouveau):
             for cote in ("a", "b"):
                 if m[cote] == ancien:
                     m[cote] = nouveau
-        for par_nom in (t.get("valeurs", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
+        for par_nom in (t.get("valeurs", {}), t.get("preferes", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
             if ancien in par_nom:
                 par_nom[nouveau] = par_nom.pop(ancien)
     if donnees:
