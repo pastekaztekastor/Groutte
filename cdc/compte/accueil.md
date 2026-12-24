@@ -44,6 +44,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 ## Historique
 - 2026-12-24 : demandé par Mathurin : chaque entrée du menu a sa couleur, reprise sur l'icône des blocs qui y mènent et en trait en haut de ses pages. Tout ce qui est au staff a la même. L'accueil et le forum n'ont pas de trait, et les boutons gardent le thème choisi. Couleurs et règles : `static/projet.css`, « Une couleur par rubrique ».
 - 2026-12-24 : demandé par Mathurin : le staff n'est plus en haut. Son groupe passe en dernier dans le menu, sur ordinateur aussi, et sa carte en dernier sur l'Accueil.
+- 2026-12-24 : demandé par Mathurin : des couleurs plus vives. L'icône est sur une pastille pleine, dans le menu et sur les blocs, avec les mêmes teintes en clair et en sombre.
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Inscription et connexion](../compte/inscription.md)
