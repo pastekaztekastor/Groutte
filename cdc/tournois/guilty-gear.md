@@ -43,7 +43,7 @@ Ronde 1 :
 <!-- Chaque bouton ou saisie, et ce qui se passe ensuite. -->
 - **Tirer les rencontres au sort** (staff) : mélange les inscrits et crée toutes les rencontres. Le refaire efface les résultats, après une confirmation.
 - **Régler la valeur des joueurs** (staff) : ce que gagne celui qui bat ce joueur, de 0 à 99.
-- **Toucher un match** (staff) : noter qui gagne chaque manche, l'une après l'autre, et choisir le perso de chacun. Un match en cours s'enregistre aussi. À un match pas encore saisi, le perso préféré du joueur est présélectionné ; sans perso préféré, c'est le dernier qu'il a joué **(choix)**.
+- **Toucher un match** (staff) : noter le score final d'un coup (3-0, 3-1, 3-2), ou qui gagne chaque manche, l'une après l'autre, et choisir le perso de chacun. Un match en cours s'enregistre aussi : la fenêtre et le bouton le disent, avec les manches qui manquent. À un match pas encore saisi, le perso préféré du joueur est présélectionné ; sans perso préféré, c'est le dernier qu'il a joué **(choix)**.
 - **Perso préféré des joueurs** (staff) : un perso par joueur, ou aucun. On peut le changer à tout moment : les matchs déjà saisis ne changent pas.
 
 ## Données
@@ -78,6 +78,7 @@ Ronde 1 :
 - **En cas d'égalité pour la première place**, faut-il un match de départage ?
 
 ## Historique
+- 2026-12-24 : Mathurin avait noté une seule manche par match, en croyant noter le résultat : les boutons disaient « Josh gagne ». Ils disent « Manche pour Josh », le score final se note d'un coup (sans ordre des manches, donc affiché en chiffres), et un match en cours est signalé partout.
 - 2026-12-24 : demandé par Mathurin : un perso préféré par joueur, présélectionné à la saisie. Il se règle et s'affiche dans la page du staff ; la page de tous ne montre que les persos notés dans un match.
 
 <!-- nav -->

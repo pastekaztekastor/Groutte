@@ -70,6 +70,7 @@ Les changements de cette fiche après sa première version, datés (documentatio
 - 2026-12-24 : demandé par Mathurin : le tableau du tournoi (qui a battu qui, ou les points par jeu) a son onglet « Tableau », ouvert à tout le monde, inscrit ou non : dès le tirage pour Guilty Gear, dès le premier inscrit pour le Multijeux (grille vide). La course aux points passe sous le classement ; l'onglet Graphiques disparaît.
 - 2026-12-24 : Mathurin ne trouvait pas les images des persos : elles n'existent qu'une fois un perso choisi par le staff dans un match. La page le dit tant qu'il n'y en a aucun, avant et après le tirage, et l'onglet Matchs montre aussi les trois derniers résultats.
 - 2026-12-24 : demandé par Mathurin : le tableau tient en entier sur un téléphone, avec les photos sans les noms ; toucher une photo ou une case dit de qui il s'agit. Sur ordinateur, il prend toute la largeur, avec les noms. Même mise en forme pour le Multijeux.
+- 2026-12-24 : un match commencé mais pas terminé porte la mention « en cours ».
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : Guilty Gear](../tournois/guilty-gear.md)

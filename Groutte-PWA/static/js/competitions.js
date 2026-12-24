@@ -49,12 +49,13 @@ const suite = (manches, cote) => el("span", { class: "manches", role: "img", "ar
 function coteMatch(m, cote) {
   return el("span", { class: "cote" + (m.vainqueur === cote ? " vainqueur" : "") },
     el("span", { class: "cote-nom" }, m[cote]),
-    (m.manches.length > 0 || m["perso_" + cote]) && el("span", { class: "cote-detail" }, imagePerso(m["perso_" + cote]), suite(m.manches, cote)));
+    (m.manches.length > 0 || m["perso_" + cote]) && el("span", { class: "cote-detail" }, imagePerso(m["perso_" + cote]),
+      m.sans_ordre ? el("span", { class: "manches" }, el("span", { class: m.vainqueur === cote ? "gagnee" : "" }, m.manches.filter(x => x === cote).length)) : suite(m.manches, cote)));
 }
 
 /* `ouvrir` : ce que fait un toucher (la saisie du staff) ; sans lui, la ligne se lit seulement. */
 export function ligneMatch(m, ouvrir = null) {
-  const contenu = [coteMatch(m, "a"), el("span", { class: "doux petit versus" }, "vs"), coteMatch(m, "b")];
+  const contenu = [coteMatch(m, "a"), el("span", { class: "doux petit versus" }, "vs", m.manches.length > 0 && !m.vainqueur && el("span", { class: "en-cours" }, "en cours")), coteMatch(m, "b")];
   return ouvrir
     ? el("button", { type: "button", class: "ligne match", onclick: ouvrir }, contenu)
     : el("div", { class: "ligne match" }, contenu);
@@ -65,27 +66,59 @@ const dernierPerso = (matchs, nom) => matchs.flatMap(m => ["a", "b"].filter(c =>
 
 const optionsPersos = (vide, choisi) => [el("option", { value: "" }, vide), ...app.etat.persos.map(p => el("option", { value: p.id, selected: p.id === choisi }, p.nom))];
 
+/* Où en est un match, en une phrase : un match pas terminé ne compte pas, et on dit ce qu'il manque. */
+function etatMatch(m, manches, aGagner) {
+  const n = { a: manches.filter(x => x === "a").length, b: manches.filter(x => x === "b").length };
+  const v = ["a", "b"].find(c => n[c] >= aGagner);
+  if (v) return el("p", { class: "etat-match fini" }, `Terminé : ${m[v]} gagne ${n[v]}-${n[v === "a" ? "b" : "a"]}.`);
+  if (!manches.length) return el("p", { class: "etat-match" }, `Pas commencé. Il faut ${pluriel(aGagner, "manche")} pour gagner le match.`);
+  return el("p", { class: "etat-match en-cours" }, el("strong", {}, `Pas terminé : ${n.a}-${n.b}.`),
+    ` Pour gagner, il manque ${pluriel(aGagner - n.a, "manche")} à ${m.a}, ou ${aGagner - n.b} à ${m.b}. En attendant, ce match ne compte pas au classement.`);
+}
+
+/* La saisie d'un match : le score final d'un coup, ou les manches une par une (elles gardent leur ordre). */
 function ouvrirMatch(t, m) {
   const { matchs, preferes } = donneesTournoi(t.id);
+  const aGagner = t.manches_gagnantes;
   // Un match déjà saisi garde son choix, même « Pas choisi » : le corriger ne doit pas y glisser un perso.
   const propose = cote => m["perso_" + cote] || (m.manches.length ? "" : preferes[m[cote]] || dernierPerso(matchs, m[cote]));
-  const f = { manches: [...m.manches], a: propose("a"), b: propose("b") };
-  const zone = el("div", { class: "saisie-manches", "aria-live": "polite" });
-  const fini = () => ["a", "b"].find(c => f.manches.filter(x => x === c).length >= t.manches_gagnantes);
-  const bouton = cote => el("button", { type: "button", class: "btn", disabled: Boolean(fini()), onclick: () => { f.manches.push(cote); dessiner(); } }, `${m[cote]} gagne`);
-  const dessiner = () => zone.replaceChildren(
-    ...["a", "b"].map(c => el("div", { class: "rangee" }, el("strong", {}, m[c]), f.manches.length ? suite(f.manches, c) : el("span", { class: "doux" }, "Aucune manche"))),
-    el("div", { class: "deux-boutons" }, bouton("a"), bouton("b")),
-    fini() ? el("p", { class: "doux petit" }, `${m[fini()]} remporte le match.`) : el("p", { class: "doux petit" }, `Manche ${f.manches.length + 1} : qui la gagne ? Le premier à ${t.manches_gagnantes} remporte le match.`),
-    el("button", { type: "button", class: "discret", disabled: !f.manches.length, onclick: () => { f.manches.pop(); dessiner(); } }, "Annuler la dernière manche"));
+  const f = { manches: [...m.manches], sansOrdre: m.sans_ordre, a: propose("a"), b: propose("b") };
+  const zone = el("div", { class: "saisie-manches" });
+  const compte = cote => f.manches.filter(x => x === cote).length;
+  const fini = () => ["a", "b"].find(c => compte(c) >= aGagner);
+  const autre = cote => cote === "a" ? "b" : "a";
+  // Le score d'un coup : les manches du perdant d'abord, puisque la dernière est toujours au gagnant.
+  const poser = (cote, perdues) => { f.manches = [...Array(perdues).fill(autre(cote)), ...Array(aGagner).fill(cote)]; f.sansOrdre = perdues > 0; dessiner(); };   // à 3-0, l'ordre est connu
+  const score = (cote, perdues) => {
+    const choisi = fini() === cote && compte(autre(cote)) === perdues;
+    return el("button", { type: "button", class: "btn petit-bouton" + (choisi ? " principal" : ""), "aria-pressed": String(choisi), "aria-label": `${m[cote]} gagne ${aGagner}-${perdues}`,
+      onclick: () => poser(cote, perdues) }, `${aGagner}-${perdues}`);
+  };
+  const manche = cote => el("button", { type: "button", class: "btn", disabled: Boolean(fini()), onclick: () => { f.manches.push(cote); dessiner(); } }, `Manche pour ${m[cote]}`);
+  const dessiner = () => {
+    zone.replaceChildren(
+      el("div", { "aria-live": "polite" }, etatMatch(m, f.manches, aGagner)),
+      el("h3", {}, "Le score final"),
+      ...["a", "b"].map(c => el("div", { class: "score-final" }, el("span", {}, el("strong", {}, m[c]), " gagne"), el("span", { class: "scores" }, Array.from({ length: aGagner }, (_, i) => score(c, i))))),
+      el("h3", {}, "Ou manche par manche"),
+      ...["a", "b"].map(c => el("div", { class: "rangee" }, el("strong", {}, m[c]), !f.manches.length ? el("span", { class: "doux" }, "Aucune manche") : f.sansOrdre ? el("span", { class: "manches" }, compte(c)) : suite(f.manches, c))),
+      el("div", { class: "deux-boutons" }, manche("a"), manche("b")),
+      el("button", { type: "button", class: "discret", disabled: !f.manches.length, onclick: () => {
+        if (f.sansOrdre) f.manches = []; else f.manches.pop();   // sans ordre connu, il n'y a pas de « dernière » manche
+        f.sansOrdre = false;
+        dessiner();
+      } }, f.sansOrdre ? "Effacer le score" : "Annuler la dernière manche"));
+    const valider = document.querySelector("#modale button[type=submit]");
+    if (valider) valider.textContent = fini() ? "Enregistrer le résultat" : f.manches.length ? "Enregistrer, match en cours" : "Enregistrer";
+  };
   const choix = cote => {
     const s = el("select", {}, optionsPersos("Pas choisi", f[cote]));
     s.onchange = () => { f[cote] = s.value; };
     return el("label", { class: "champ" }, `Perso de ${m[cote]}`, s);
   };
-  dessiner();
-  ouvrirModale(`${m.a} vs ${m.b}`, [zone, choix("a"), choix("b")], "Enregistrer le match",
-    () => envoyer("tournois/match", { tournoi: t.id, match: m.id, manches: f.manches, perso_a: f.a, perso_b: f.b }));
+  ouvrirModale(`${m.a} vs ${m.b}`, [zone, choix("a"), choix("b")], "Enregistrer",
+    () => envoyer("tournois/match", { tournoi: t.id, match: m.id, manches: f.manches, sans_ordre: Boolean(f.sansOrdre), perso_a: f.a, perso_b: f.b }));
+  dessiner();   // après l'ouverture : le bouton du bas dit si le match est terminé
 }
 
 async function tirer(t, joues) {
@@ -144,12 +177,14 @@ function vueRondes(t) {
     el("p", { class: "doux petit note" }, `Tout le monde affronte tout le monde. Le premier à ${pluriel(t.manches_gagnantes, "manche")} remporte le match.`),
     absents.length > 0 && el("p", { class: "alerte-ligne" }, icone("info"), `Inscrits après le tirage, donc sans match : ${absents.join(", ")}. Refais le tirage pour les ajouter.`),
     tableau(classement, [["W", l => l.victoires, "Victoires"], ["L", l => l.defaites, "Défaites"], ["Pts", l => el("strong", {}, l.points), "Points"]]),
+    matchs.some(m => m.manches.length && !m.vainqueur) && el("p", { class: "doux petit note" }, `Un match compte quand un joueur a gagné ${pluriel(t.manches_gagnantes, "manche")}. Les matchs en cours ne donnent pas encore de points.`),
     el("h2", {}, "Rondes"),
     el("div", { class: "liste-groupee" }, rondes.map(r => {
       const siens = matchs.filter(m => m.ronde === r);
       const finis = siens.filter(m => m.vainqueur).length;
+      const enCours = siens.filter(m => m.manches.length && !m.vainqueur).length;
       return el("a", { class: "ligne", href: `#tournoi-ronde/${t.id}-${r}` }, el("span", { class: "ligne-texte" }, `Ronde ${r}`),
-        el("span", { class: "ligne-valeur" }, finis === siens.length ? "terminée" : `${finis} sur ${pluriel(siens.length, "match")}`), icone("chevron-droite"));
+        el("span", { class: "ligne-valeur" }, finis === siens.length ? "terminée" : `${finis} sur ${pluriel(siens.length, "match")}${enCours ? `, ${enCours} en cours` : ""}`), icone("chevron-droite"));
     })),
     el("div", { class: "actions separe" },
       el("button", { class: "btn large", type: "button", onclick: () => ouvrirPersos(t) }, "Perso préféré des joueurs"),

@@ -24,7 +24,7 @@ class PersoPrefere(unittest.TestCase):
         stockage.DOSSIER_DONNEES.mkdir(parents=True)
         # Un tirage d'avant cette option : pas de clé « preferes ».
         self.match = {"id": "m1", "ronde": 1, "a": "Bob", "b": "Chloé", "manches": ["a", "a", "a"], "perso_a": "may",
-                      "perso_b": "", "fini": "2026-12-24T20:00:00"}
+                      "perso_b": "", "fini": "2026-12-24T20:00:00", "sans_ordre": False}
         stockage.ecrire_json(TOURNOIS, {TOURNOI: {"joueurs": ["Bob", "Chloé"], "tirage": "2026-12-24T19:00:00", "matchs": [self.match]}})
 
     def regler(self, qui, perso, staff=True):

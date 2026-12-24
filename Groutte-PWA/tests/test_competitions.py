@@ -102,6 +102,15 @@ class Actions(unittest.TestCase):
         c = self.agir("tirage", tournoi=GG, effacer=True)["competitions"][GG]
         self.assertFalse(any(x["manches"] for x in c["matchs"]))
 
+    def test_score_final_sans_ordre(self):
+        """Le score noté d'un coup compte comme un match terminé, et l'appli sait que l'ordre des manches est inconnu."""
+        m = self.agir("tirage", tournoi=GG)["competitions"][GG]["matchs"][0]
+        saisie = {"tournoi": GG, "match": m["id"], "perso_a": "", "perso_b": "", "sans_ordre": True}
+        c = self.agir("match", **saisie, manches=list("baaa"))["competitions"][GG]
+        self.assertEqual((c["matchs"][0]["vainqueur"], c["matchs"][0]["sans_ordre"], c["classement"][0]["nom"]), ("a", True, m["a"]))
+        c = self.agir("match", **saisie, manches=list("b"))["competitions"][GG]   # pas un score final
+        self.assertEqual((c["matchs"][0]["vainqueur"], c["matchs"][0]["sans_ordre"], c["classement"][0]["points"]), ("", False, 0))
+
     def test_un_tirage_sans_heure_de_fin_se_lit_toujours(self):
         """Les tirages d'avant la page En direct n'ont pas « fini » dans leurs matchs."""
         self.agir("tirage", tournoi=GG)

@@ -408,6 +408,16 @@ a.widget:active { background: var(--surface-2); }
 .saisie-manches { display: grid; gap: var(--e2); margin-bottom: var(--e3); }
 .saisie-manches p { margin: 0; }
 .saisie-manches .discret { justify-self: start; }
+.saisie-manches h3 { margin: var(--e2) 0 0; font-size: var(--t-petit); font-weight: 600; color: var(--texte-doux); }
+.etat-match { padding: var(--e2) var(--e3); border-radius: var(--r-petit); background: var(--surface-2); font-size: var(--t-second); }
+.etat-match.fini { background: var(--vert-fond); color: var(--vert-texte); font-weight: 600; }
+.etat-match.en-cours { background: var(--or-fond); }
+.score-final { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.score-final > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.score-final .scores { display: flex; flex: none; gap: var(--e2); }
+.score-final .btn { min-width: 56px; min-height: var(--cible); font-variant-numeric: tabular-nums; }
+.versus { display: grid; justify-items: center; }
+.versus .en-cours { font-size: var(--t-mini); white-space: nowrap; }
 .deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .deux-boutons .btn { min-width: 0; overflow-wrap: anywhere; }
 .jeu-resume, .resultat-jeu .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
