@@ -3,6 +3,7 @@ en plus, les cartes des comptes, les filtres d'annonce, la protection des héber
 après chaque action et au chargement, l'inscription tardive, et le détail d'un fil du forum.
 """
 import comptes_donnees as cd
+import competitions
 import compta
 import creances
 import depenses
@@ -52,6 +53,8 @@ def vue_groutte(nom, config, est_staff):
         "roles": cd.lire_roles() + tournois.roles(),
         "regimes": regimes_proposes(config),
         "tournois": tournois.vue(profils),   # Tournois > Inscription : [{..., "inscrits": [noms]}]
+        "competitions": competitions.vue(config, profils),   # une page par tournoi : rencontres, résultats, classement
+        "persos": competitions.persos(),
         "discord_gestion": config.get("discord_gestion", ""),
         "forum": forum.resumes(forum.lire_forum(), nom),
         "flairs": lire_flairs(),

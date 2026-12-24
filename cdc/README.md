@@ -142,6 +142,8 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Staff      | [Annonces](staff/annonces.md)                           | 3        | validé   |
 | Communauté | [Pings reçus](communaute/pings.md)                      | 3        | validé   |
 | Communauté | [Messages](communaute/messages.md)                      | 4        |          |
+| Tournois   | [Guilty Gear](tournois/guilty-gear.md)                  | 4        | rédigé   |
+| Tournois   | [Multijeux](tournois/multijeux.md)                      | 4        | rédigé   |
 | Tournois   | [Jeux](tournois/jeux.md)                                | 4        |          |
 | Tournois   | [Planning](tournois/planning.md)                        | 4        |          |
 | Tournois   | [Règlements](tournois/reglements.md)                    | 4        |          |

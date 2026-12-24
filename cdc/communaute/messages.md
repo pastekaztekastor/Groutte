@@ -43,5 +43,5 @@
 - Seulement entre deux personnes, ou aussi des groupes ?
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Jeux](../tournois/jeux.md)
+[Menu](../README.md#les-pages) · [Suivant : Guilty Gear](../tournois/guilty-gear.md)
 <!-- /nav -->
