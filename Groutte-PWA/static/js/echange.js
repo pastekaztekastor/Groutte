@@ -135,7 +135,7 @@ export function vueEchange() {
       el("label", { class: "btn large" + (occupe ? " occupe" : "") }, "Choisir le fichier", entree)),
     sauvegardes.length > 0 && [
       el("h2", {}, "Revenir en arrière"),
-      el("div", { class: "liste-groupee" }, sauvegardes.slice(0, 5).map(s => el("div", { class: "ligne" },
+      el("div", { class: "liste-groupee" }, sauvegardes.slice(0, 8).map(s => el("div", { class: "ligne" },
         el("span", { class: "ligne-texte" }, quand(s.quand), el("span", { class: "doux petit" }, `${s.motif}, par ${s.par}`)),
         el("button", { class: "btn petit-bouton", type: "button", disabled: occupe, onclick: () => revenir(s) }, "Revenir")))),
     ],

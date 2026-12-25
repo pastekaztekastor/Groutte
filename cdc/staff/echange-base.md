@@ -13,7 +13,7 @@
 
 ## Hors périmètre
 - Ce que chaque serveur possède et peut modifier : c'est la répartition (`serveur/repartition.py`).
-- Une synchronisation automatique : les deux serveurs ne se parlent jamais.
+- Ce que les téléphones apportent tout seuls à la salle : [Mise à jour par les téléphones](relais.md). Le premier chargement se fait toujours ici, à la main.
 
 ## Qui voit, qui agit
 - **Le staff seul.**
@@ -70,5 +70,5 @@
 - 24/12/2026 : première version.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Hors ligne](../staff/hors-ligne.md)
+[Menu](../README.md#les-pages) · [Suivant : Mise à jour par les téléphones](../staff/relais.md)
 <!-- /nav -->

@@ -51,6 +51,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/nouveautes.py`, `static/js/nouveautes.js` | Quoi de neuf : « Tout effacer », et une notification lue dès que sa page est vue. |
 | `serveur/donnees.py` | Les chemins des fichiers de données de Groutte, et les flairs et réactions du forum. |
 | `serveur/fiche.py` | Ma fiche (champs de `/api/profil`, régimes, catégories, couchage) et Moyen de paiement (`/api/paiement`, IBAN vérifié...). |
+| `serveur/relais.py` | Les téléphones portent la base du site à la salle, dans un paquet chiffré qu'ils ne lisent pas ; bouton pour couper (`data/relais.json`). Page : `static/js/relais.js`. Fiche : `cdc/staff/relais.md`. |
 | `serveur/echange.py` | Staff > Site et salle : exporter la base dans un fichier et charger celle de l'autre serveur ; contrôles, sauvegardes, retour en arrière (`data/echange.json`, `data/import.json`, `data/echange/`). Fiche : `cdc/staff/echange-base.md`. |
 | `serveur/forum.py` | Communauté > Forum, repris de NextSession : posts, commentaires en arbre, votes, réactions, suivi des fils, modération (`data/forum.json`). |
 | `serveur/sejour.py` | Les dates du séjour (`config.json > sejour`) et le modèle de présence : créneaux, nuits, repas, heures des repas. |

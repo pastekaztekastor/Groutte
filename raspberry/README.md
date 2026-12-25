@@ -81,7 +81,9 @@ La Raspberry attend deux minutes qu'une box lui donne une adresse. Personne ne r
 
 **Ce qui se modifie dans la salle : les tournois, et rien d'autre.** Le reste s'y lit seulement, et se modifie sur le site, avec du réseau.
 
-**Rapporter une base plus récente du dehors**, autant de fois que tu veux :
+**La salle suit le site toute seule** : un téléphone qui ouvre l'appli avec du réseau emporte les données, et les dépose quand il ouvre l'appli sur le Wi-Fi de la salle. Il faut avoir chargé une première base à la main. Staff > Site et salle dit ce que porte le téléphone, et permet de couper.
+
+**En secours, rapporter une base à la main**, autant de fois que tu veux :
 
 1. Dehors, avec du réseau et **hors du Wi-Fi de la salle** : sur le site, Staff > Site et salle > Exporter la base.
 2. Dans la salle, sur son Wi-Fi : la même page > Charger une base, **sans cocher « Tout remplacer »**. Tout est mis à jour, sauf les tournois : les scores saisis sur place restent.
