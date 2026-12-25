@@ -29,6 +29,7 @@ import { vueBienvenue, titreBienvenue } from "./bienvenue.js";
 import { vueTournoi, vueRonde, vueJeu, titreTournoi, titreRonde, titreJeu, retourRonde, retourJeu, detailTournoi, resumeTournoi, tournoisJoues } from "./competitions.js";
 import "./branchements.js";   // les réglages de Groutte dans la page commune (socle)
 import "./horloge.js";   // sur la Raspberry de la salle : lui donner l'heure
+import "./relais.js";   // porter à la salle les données du site
 
 /* Les écrans de l'appli (ecran), ce que montre le panneau (groupesPanneau), ce qui se relit tout seul (A_RAFRAICHIR).
    Le reste (main.js, panneau.js) est générique.

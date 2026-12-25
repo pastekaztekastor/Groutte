@@ -1,13 +1,14 @@
 """Staff > Site et salle : exporter la base dans un fichier, et charger celle de l'autre serveur.
 
 Le site en ligne et le serveur de la salle (lieu.py) ne se parlent jamais : un staff exporte d'un côté, transporte le
-fichier, et le charge de l'autre. Ce que chacun possède, et le mélange des deux, c'est repartition.py ; ici, le fichier,
+fichier, et le charge de l'autre. Du site vers la salle, les téléphones le font aussi tout seuls (relais.py). Ce que chacun possède, et le mélange des deux, c'est repartition.py ; ici, le fichier,
 ses contrôles, la sauvegarde, l'écriture et le retour en arrière.
 
 Le fichier est un zip :
     manifeste.json      {"type", "format", "id", "origine": "site" | "local", "provenance" (en clair), "installation",
                          "pour": installation dont venaient les données de la salle, ou "", "numero", "exporte_le", "par",
-                         "fichiers": {nom dans le zip: {"octets", "sha256"}}}
+                         "fichiers": {nom dans le zip: {"octets", "sha256"}},
+                         "cle": du site seulement, la clé qui protège ce que portent les téléphones (relais.py)}
     donnees/<nom>.json  les fichiers de repartition.FICHIERS
     medias/<nom>        les photos que ces données citent, du site vers la salle seulement (la salle n'en reçoit aucune)
 Il contient les fiches de chacun et les empreintes des codes. Un code n'a que 4 chiffres : son empreinte se retrouve en
@@ -22,10 +23,11 @@ Un chargement passe en entier ou ne change rien : tout est contrôlé avant, une
 compte est recalculé ; à la moindre erreur, la sauvegarde revient. Le serveur coupé en pleine écriture laisse
 data/echange/en-cours.json, et la sauvegarde revient au démarrage suivant (reparer).
 
-- data/echange.json : {"installation", "racine", "numero"}. Une copie de data/ dans un autre dossier (le site de test) se
+- data/echange.json : {"installation", "racine", "numero", "cle" (sur le site)}. Une copie de data/ dans un autre dossier (le site de test) se
   voit à « racine » : elle prend une nouvelle installation.
 - data/import.json : le dernier chargement, {"id", "installation", "numero", "origine", "provenance", "exporte_le",
   "charge_le", "par"}. Lu aussi par lieu.py, pour la date affichée à la salle.
+- data/relais.json : ce que ce serveur sait du transport par les téléphones (relais.py). Il ne voyage pas.
 - data/echange/ : l'export préparé et le fichier reçu (effacés après une heure), et sauvegardes/, les dernières.
 
 Le fichier voyage par morceaux, dans les deux sens : ni l'hébergeur ni la mémoire du serveur ne limitent alors sa taille.
@@ -63,14 +65,16 @@ TYPE = "groutte-base"
 FORMAT = 1                      # à augmenter quand les données ne se lisent plus avec l'ancien code : l'autre serveur refuse
 SUIVI = DOSSIER_DONNEES / "echange.json"
 IMPORT = lieu.IMPORT
+RELAIS = DOSSIER_DONNEES / "relais.json"
 DOSSIER = DOSSIER_DONNEES / "echange"
 SAUVEGARDES = DOSSIER / "sauvegardes"
 EN_COURS = DOSSIER / "en-cours.json"
-JAMAIS = {"acces.json", "abonnements.json", "vapid.json", "secrets.json", "echange.json", "import.json"}
+JAMAIS = {"acces.json", "abonnements.json", "vapid.json", "secrets.json", "echange.json", "import.json", "relais.json"}
 MORCEAU = 4_000_000             # octets par morceau, dans les deux sens
 TAILLE_MAX = 1_000_000_000      # le fichier entier
 JSON_MAX = 50_000_000           # un fichier de données
 SAUVEGARDES_MAX = 10
+SAUVEGARDES_AUTO_MAX = 3        # celles des chargements par les téléphones, à part : elles ne chassent pas les autres
 DUREE_TEMPORAIRE = 3600
 IDENT = re.compile(r"[0-9a-f]{16}")
 NOM_SAUVEGARDE = re.compile(r"\d{6}")   # un numéro, pas une date : l'horloge de la salle peut reculer
@@ -104,6 +108,17 @@ def _suivi():
     if not suivi.get("installation") or suivi.get("racine") != str(RACINE):
         suivi = {"installation": secrets.token_hex(8), "racine": str(RACINE), "numero": 0}
         ecrire_json(SUIVI, suivi)
+    if not lieu.LOCAL and not suivi.get("cle"):
+        suivi["cle"] = secrets.token_hex(32)
+        ecrire_json(SUIVI, suivi)
+    return suivi
+
+
+def _numero_suivant():
+    """Sous le verrou : (ce serveur, avec son nouveau numéro d'export)."""
+    suivi = _suivi()
+    suivi["numero"] += 1
+    ecrire_json(SUIVI, suivi)
     return suivi
 
 
@@ -167,6 +182,11 @@ def _ecrire_zip(chemin, manifeste, donnees, photos):
         archive.writestr("manifeste.json", json.dumps(manifeste, ensure_ascii=False))
 
 
+def _manifeste(suivi, ident, d_ou, exporte_le, par, pour=""):
+    return {"type": TYPE, "format": FORMAT, "id": ident, "origine": origine_ici(), "provenance": d_ou, "installation": suivi["installation"],
+            "pour": pour, "numero": suivi["numero"], "exporte_le": exporte_le, "par": par, "fichiers": {}}
+
+
 @route("/api/echange/preparer", sans_verrou=True)
 def preparer(d):
     """Prépare le fichier et renvoie de quoi le télécharger. Les données sont lues d'un coup, sous le verrou ; les photos,
@@ -177,9 +197,7 @@ def preparer(d):
     with verrou():
         _reparer()
         _nettoyer()
-        suivi = _suivi()
-        suivi["numero"] += 1
-        ecrire_json(SUIVI, suivi)
+        suivi = _numero_suivant()
         donnees = _donnees_ici()
         dernier = dernier_chargement()
         noter(d, "echange-export")
@@ -187,11 +205,9 @@ def preparer(d):
         raise Refus("il n'y a encore rien à exporter")
     donnees = repartition.alleger(donnees, origine_ici())
     exporte_le = maintenant()
-    manifeste = {
-        "type": TYPE, "format": FORMAT, "id": ident, "origine": origine_ici(), "provenance": provenance(d.environ),
-        "installation": suivi["installation"], "pour": dernier["installation"] if lieu.LOCAL and dernier else "",
-        "numero": suivi["numero"], "exporte_le": exporte_le, "par": d.nom, "fichiers": {},
-    }
+    manifeste = _manifeste(suivi, ident, provenance(d.environ), exporte_le, d.nom, dernier["installation"] if lieu.LOCAL and dernier else "")
+    if not lieu.LOCAL:
+        manifeste["cle"] = suivi["cle"]
     chemin = DOSSIER / f"export-{ident}.zip"
     try:
         _ecrire_zip(chemin, manifeste, donnees, [] if lieu.LOCAL else _medias_cites(donnees))
@@ -229,13 +245,14 @@ def _recu(ident):
 @route("/api/echange/morceau")
 def morceau(d):
     """Ajoute au fichier reçu un morceau que /api/televerser vient de ranger dans les médias. `position` : les octets déjà
-    envoyés, pour ne jamais coller deux fois le même morceau ni en sauter un."""
+    envoyés, pour ne jamais coller deux fois le même morceau ni en sauter un. `transfert` désigne le fichier
+    reçu : pas `envoi`, que le socle garde pour les actions renvoyées par un téléphone (envois.py)."""
     nom, position = d.corps.get("fichier"), d.corps.get("position")
     # L'extension empêche de désigner une vraie photo, que cette action ferait disparaître.
     fichier = medias.chemin(nom) if isinstance(nom, str) and nom.endswith(".morceau") else None
     try:
         d.exiger_staff()
-        chemin = _recu(_identifiant(d.corps, "envoi"))
+        chemin = _recu(_identifiant(d.corps, "transfert"))
         if not fichier or type(position) is not int:
             raise Refus("morceau introuvable : recommence")
         DOSSIER.mkdir(parents=True, exist_ok=True)
@@ -330,8 +347,13 @@ def _ouvrir(ident):
     chemin = _recu(ident)
     if not chemin.is_file():
         raise Refus("ce fichier n'est plus sur le serveur : recommence")
+    return ouvrir_zip(chemin)
+
+
+def ouvrir_zip(source):
+    """(manifeste, données) d'un zip (son chemin, ou un fichier en mémoire), contrôlé en entier."""
     try:
-        with zipfile.ZipFile(chemin) as archive:
+        with zipfile.ZipFile(source) as archive:
             m, donnees = _lire_archive(archive)
     except Refus:
         raise
@@ -406,7 +428,7 @@ def _changements(avant, apres):
 def controler(d):
     """Contrôle le fichier reçu et dit ce qui changerait, sans rien changer. `remplacer` : la salle repart du fichier."""
     d.exiger_staff()
-    ident = _identifiant(d.corps, "envoi")
+    ident = _identifiant(d.corps, "transfert")
     try:
         m, recu = _ouvrir(ident)
         with verrou():
@@ -418,7 +440,7 @@ def controler(d):
         raise
     photos = [n for n in m["fichiers"] if n.startswith("medias/") and not (medias.MEDIAS / n[len("medias/"):]).is_file()]
     return {"echange_controle": {
-        "envoi": ident, "provenance": m["provenance"], "exporte_le": m["exporte_le"], "par": m["par"],
+        "transfert": ident, "provenance": m["provenance"], "exporte_le": m["exporte_le"], "par": m["par"],
         "complet": complet, "changements": _changements(avant, apres), "photos": len([p for p in photos if "-a." not in p]),
         "avertissements": _avertissements(m, avant, recu, complet)}}
 
@@ -435,7 +457,7 @@ def _graver(*chemins):
             os.close(descripteur)
 
 
-def _sauvegarder(par, motif):
+def _sauvegarder(par, motif, auto=False):
     """Copie les données qu'un chargement peut changer. Renvoie le nom de la sauvegarde. Les photos n'y sont pas : un
     chargement en ajoute, sans jamais en changer ni en supprimer."""
     nom = f"{int((_liste_sauvegardes() or [0])[0]) + 1:06d}"
@@ -450,8 +472,8 @@ def _sauvegarder(par, motif):
             presents.append(fichier)
         else:
             absents.append(fichier)
-    ecrire_json(dossier / "sauvegarde.json", {"quand": maintenant(), "par": par, "motif": motif, "fichiers": presents,
-                                              "absents": absents})
+    ecrire_json(dossier / "sauvegarde.json", {"quand": maintenant(), "par": par, "motif": motif, "auto": auto,
+                                              "fichiers": presents, "absents": absents})
     _graver(*(dossier / f for f in (*presents, "sauvegarde.json")))
     dossier.rename(SAUVEGARDES / nom)   # sous son vrai nom seulement une fois entière
     _graver(SAUVEGARDES / nom)
@@ -487,19 +509,27 @@ def reparer(config=None):
             _reparer()
 
 
-def _appliquer(d, motif, ecrire):
-    """Sous le verrou : sauvegarde, écrit, puis recalcule l'état de chaque compte. Tout passe, ou rien n'a changé."""
+def _verifier_staff(config, par, auto):
+    if auto:   # personne ne charge : il suffit que quelqu'un puisse encore ouvrir cette page
+        if not any(cd.est_staff(config, nom) for nom in cd.noms_actifs(config)):
+            raise Refus("ces données n'ont aucun compte staff. Rien n'a changé")
+    elif not cd.est_staff(config, par):
+        raise Refus("ton compte n'est pas staff dans ces données : connecte-toi avec un compte qui l'est. Rien n'a changé")
+
+
+def _appliquer(config, par, motif, ecrire, auto=False):
+    """Sous le verrou : sauvegarde, écrit, puis recalcule l'état de chaque compte. Tout passe, ou rien n'a changé.
+    `auto` : apporté par un téléphone, sans que personne l'ait demandé."""
     try:
-        sauvegarde = _sauvegarder(d.nom, motif)
+        sauvegarde = _sauvegarder(par, motif, auto)
         ecrire_json(EN_COURS, {"sauvegarde": sauvegarde})
         _graver(EN_COURS)
     except OSError:
         raise Refus("la sauvegarde d'avant chargement n'a pas pu se faire (plus de place ?) : rien n'a changé")
     try:
         ecrire()
-        if not cd.est_staff(d.config, d.nom):
-            raise Refus("ton compte n'est pas staff dans ces données : connecte-toi avec un compte qui l'est. Rien n'a changé")
-        for nom in cd.noms_actifs(d.config):
+        _verifier_staff(config, par, auto)
+        for nom in cd.noms_actifs(config):
             etat(nom)
         _graver(*(f for f in (DOSSIER_DONNEES / n for n in (*_fichiers(), IMPORT.name)) if f.is_file()))
     except BaseException as erreur:
@@ -511,8 +541,27 @@ def _appliquer(d, motif, ecrire):
         traceback.print_exc(file=sys.stderr)
         raise Refus("ces données font planter l'appli : tout a été remis comme avant")
     medias.supprimer_fichier(EN_COURS)
-    for ancienne in _liste_sauvegardes()[SAUVEGARDES_MAX:]:
+    meme_sorte = [s for s in _liste_sauvegardes() if bool(lire_json(SAUVEGARDES / s / "sauvegarde.json", {}).get("auto")) == auto]
+    for ancienne in meme_sorte[SAUVEGARDES_AUTO_MAX if auto else SAUVEGARDES_MAX:]:
         shutil.rmtree(SAUVEGARDES / ancienne, ignore_errors=True)
+
+
+def ecrire_base(config, par, m, apres, auto=False):
+    """Sous le verrou : met en place la base calculée, et note d'où elle vient."""
+    def ecrire():
+        for nom in _fichiers():
+            if nom in apres:
+                ecrire_json(DOSSIER_DONNEES / nom, apres[nom])
+            else:
+                medias.supprimer_fichier(DOSSIER_DONNEES / nom)
+        ecrire_json(IMPORT, {**{cle: m[cle] for cle in ("id", "installation", "numero", "origine", "provenance", "exporte_le")},
+                             "charge_le": maintenant(), "par": par})
+
+    _appliquer(config, par, f"avant le chargement de la base ({m['provenance']})", ecrire, auto)
+
+
+def _regler_relais(**valeurs):
+    ecrire_json(RELAIS, {**lire_json(RELAIS, {}), **valeurs})
 
 
 def _extraire_photos(ident, m):
@@ -549,7 +598,7 @@ def _deconnecter(config, sauf=None):
 def charger(d):
     """Charge le fichier contrôlé. `confirme` : la personne a vu les avertissements."""
     d.exiger_staff()
-    ident = _identifiant(d.corps, "envoi")
+    ident = _identifiant(d.corps, "transfert")
     remplacer = d.corps.get("remplacer") is True
     m, recu = _ouvrir(ident)
     _extraire_photos(ident, m)
@@ -561,17 +610,13 @@ def charger(d):
         avertissements = _avertissements(m, avant, recu, complet)
         if avertissements and d.corps.get("confirme") is not True:
             raise Refus("confirme d'abord : " + avertissements[0])
-
-        def ecrire():
-            for nom in _fichiers():
-                if nom in apres:
-                    ecrire_json(DOSSIER_DONNEES / nom, apres[nom])
-                else:
-                    medias.supprimer_fichier(DOSSIER_DONNEES / nom)
-            ecrire_json(IMPORT, {**{cle: m[cle] for cle in ("id", "installation", "numero", "origine", "provenance", "exporte_le")},
-                                 "charge_le": maintenant(), "par": d.nom})
-
-        _appliquer(d, f"avant le chargement de la base ({m['provenance']})", ecrire)
+        ecrire_base(d.config, d.nom, m, apres)
+        if lieu.LOCAL:
+            # Une base plus ancienne, chargée exprès : le prochain téléphone la remplacerait. Une plus récente lève cette coupure.
+            recul = bool(dernier) and dernier["installation"] == m["installation"] and m["numero"] < dernier["numero"]
+            coupe = lire_json(RELAIS, {}).get("coupe", False)
+            _regler_relais(cle=m.get("cle", ""), installation=m["installation"], photos={}, echec=None,
+                           coupe=coupe or "retour" if recul else coupe is True)
         # Avant le premier chargement, les comptes de départ ont un code connu de tous : leurs connexions ne valent rien.
         neuf = complet and (not dernier or dernier["installation"] != m["installation"])
         _deconnecter(d.config, d.jeton if neuf else None)
@@ -590,7 +635,9 @@ def revenir(d):
         if nom not in _liste_sauvegardes():
             raise Refus("cette sauvegarde n'existe plus")
         quand = lire_json(SAUVEGARDES / nom / "sauvegarde.json", {})["quand"]
-        _appliquer(d, "avant un retour en arrière", lambda: _restaurer(nom))
+        _appliquer(d.config, d.nom, "avant un retour en arrière", lambda: _restaurer(nom))
+        if lieu.LOCAL:
+            _regler_relais(coupe=lire_json(RELAIS, {}).get("coupe") or "retour")   # sinon, le prochain téléphone le déferait
         _deconnecter(d.config)
         noter(d, "echange-retour", detail=quand[:16].replace("T", " "))
 

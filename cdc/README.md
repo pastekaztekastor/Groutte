@@ -163,6 +163,7 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Staff      | [Checklist d'avancement](staff/checklist.md)            | 5        |          |
 | Staff      | [Site et salle](staff/site-et-salle.md)                 | 3        | rédigé   |
 | Staff      | [Exporter et charger la base](staff/echange-base.md)    | 3        | rédigé   |
+| Staff      | [Mise à jour par les téléphones](staff/relais.md)       | 3        | rédigé   |
 | Staff      | [Hors ligne](staff/hors-ligne.md)                       | 3        | rédigé   |
 | Budget     | [Flux](budget/flux.md)                                  | 5        |          |
 | Staff      | [Prévisionnel](staff/previsionnel.md)                   | 5        |          |

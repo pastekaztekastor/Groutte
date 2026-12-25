@@ -45,17 +45,17 @@ const enregistrer = () => telechargerFichier("", pret.name, pret);
 /* --- Charger ---------------------------------------------------------------------------------------------- */
 
 async function envoyerFichier(fichier) {
-  const envoi = [...crypto.getRandomValues(new Uint8Array(8))].map(o => o.toString(16).padStart(2, "0")).join("");
+  const transfert = [...crypto.getRandomValues(new Uint8Array(8))].map(o => o.toString(16).padStart(2, "0")).join("");
   const { morceau } = app.etat.echange;
   try {
     if (!fichier.size) { notifier("Ce fichier est vide."); return; }
     for (let position = 0; position < fichier.size; position += morceau) {
       avancer("Envoi du fichier", position / fichier.size);
       if (!await televerser({ type: "fichier", nom_fichier: "base.morceau" }, fichier.slice(position, position + morceau))) return;
-      if (!await envoyer("echange/morceau", { envoi, position, fichier: app.etat.televerse })) return;
+      if (!await envoyer("echange/morceau", { transfert, position, fichier: app.etat.televerse })) return;
     }
     avancer("Contrôle du fichier", 1);
-    if (await envoyer("echange/controler", { envoi, remplacer })) confirmer(app.etat.echange_controle, remplacer);
+    if (await envoyer("echange/controler", { transfert, remplacer })) confirmer(app.etat.echange_controle, remplacer);
   } finally {
     avancer("");
   }
@@ -81,7 +81,7 @@ function confirmer(c, tout) {
       : el("p", {}, "Rien : ces données sont déjà là."),
     el("p", { class: "doux petit" }, "Une sauvegarde est faite juste avant. Tu pourras revenir en arrière depuis cette page."),
   ], avertissements.length ? "Charger quand même" : "Charger", async () => {
-    if (!await envoyer("echange/charger", { envoi: c.envoi, remplacer: tout, confirme: true })) return false;
+    if (!await envoyer("echange/charger", { transfert: c.transfert, remplacer: tout, confirme: true })) return false;
     remplacer = false;
     afficher();
     notifier("Base chargée.", true);
@@ -135,7 +135,7 @@ export function vueEchange() {
       el("label", { class: "btn large" + (occupe ? " occupe" : "") }, "Choisir le fichier", entree)),
     sauvegardes.length > 0 && [
       el("h2", {}, "Revenir en arrière"),
-      el("div", { class: "liste-groupee" }, sauvegardes.slice(0, 5).map(s => el("div", { class: "ligne" },
+      el("div", { class: "liste-groupee" }, sauvegardes.slice(0, 8).map(s => el("div", { class: "ligne" },
         el("span", { class: "ligne-texte" }, quand(s.quand), el("span", { class: "doux petit" }, `${s.motif}, par ${s.par}`)),
         el("button", { class: "btn petit-bouton", type: "button", disabled: occupe, onclick: () => revenir(s) }, "Revenir")))),
     ],

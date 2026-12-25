@@ -51,6 +51,7 @@ Object.assign(extensions.staff.phrases, {
   "menu-modifie": l => `a modifié le menu de ${l.qui} (${l.detail})`,
   "echange-export": () => "a exporté la base",
   "echange-charge": l => `a chargé une base (${l.detail})`,
+  "echange-relais": l => `a ${l.detail} la mise à jour par les téléphones`,
   "echange-retour": l => `a remis les données d'une sauvegarde (${l.detail})`,
   "menu-supprime": l => `a supprimé le menu de ${l.qui} (${l.detail})`,
 });

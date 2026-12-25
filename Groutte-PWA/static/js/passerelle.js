@@ -1,5 +1,6 @@
 import { app, el, icone, envoyer, ouvrirModale, notifier, dateCourte } from "./commun.js";
 import { vueEchange } from "./echange.js";
+import { vueRelais } from "./relais.js";
 
 /* #passerelle : Staff > Site et salle. Le partage des données entre le site et le serveur local de la salle, qui n'a pas
    internet : chaque type de données se modifie d'un seul côté (repartition.py). Et la mention, en haut des autres pages,
@@ -47,7 +48,7 @@ export function vuePasserelle() {
   const p = app.etat.partage;
   const lieux = { site: "Sur le site", local: "Dans la salle" };
   return [
-    el("p", { class: "doux petit note" }, "La salle a son propre serveur, sans internet. Chaque chose se modifie d'un seul côté, et la base passe de l'un à l'autre à la main."),
+    el("p", { class: "doux petit note" }, "La salle a son propre serveur, sans internet. Chaque chose se modifie d'un seul côté. Les téléphones apportent à la salle les données du site ; le retour se fait à la main."),
     el("h2", {}, "Le partage"),
     el("div", { class: "liste-groupee" },
       el("div", { class: "ligne" }, el("span", { class: "ligne-texte" }, p.actif ? "Démarré" : "Arrêté",
@@ -59,6 +60,7 @@ export function vuePasserelle() {
     el("h2", {}, p.actif ? "Qui modifie quoi" : "Une fois le partage démarré"),
     el("div", { class: "liste-groupee" }, p.domaines.map(d => el("div", { class: "ligne" },
       el("span", { class: "ligne-texte" }, d.nom[0].toUpperCase() + d.nom.slice(1), el("span", { class: "doux petit" }, lieux[d.lieu]))))),
+    vueRelais(),
     vueEchange(),
   ];
 }

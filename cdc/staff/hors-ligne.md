@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Exporter et charger la base](../staff/echange-base.md) · [Menu](../README.md#les-pages)
+[Précédent : Mise à jour par les téléphones](../staff/relais.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Staff > Hors ligne
