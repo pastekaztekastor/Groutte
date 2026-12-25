@@ -1,0 +1,10 @@
+[Unit]
+Description=Groutte : rallume le Wi-Fi de la Raspberry si la box choisie est introuvable
+After=NetworkManager.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/sbin/groutte-reseau demarrage
+
+[Install]
+WantedBy=multi-user.target

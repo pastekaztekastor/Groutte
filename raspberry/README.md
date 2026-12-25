@@ -59,6 +59,15 @@ Une fois son DHCP coupé, la box ne donne plus d'adresse : pour revoir ses régl
 
 La Raspberry attend deux minutes qu'une box lui donne une adresse. Personne ne répond : elle les distribue elle-même. Quelqu'un répond (ta box de maison) : elle s'y connecte comme un simple ordinateur, et `ssh groutte@groutte.local` marche.
 
+**Choisir qui fait le Wi-Fi.** Au départ, la Raspberry fait le sien, et une box branchée marche en plus. Pour passer à la box seule, ou revenir : l'icône « Bascule Raspberry » du PC, ou `ssh -t groutte@10.28.12.1 ./bascule.sh`. Le choix reste après un redémarrage.
+
+- Vers la box : elle est vérifiée d'abord (câble branché, DHCP coupé, appli joignable). Sinon c'est refusé, et rien n'a changé.
+- Si ton PC est sur le Wi-Fi qui s'éteint, la connexion se coupe. C'est normal, la bascule finit seule : passe sur l'autre Wi-Fi et relance pour voir le résultat.
+- Si la box choisie est absente au démarrage, le Wi-Fi de la Raspberry se rallume au bout de trois minutes. Si la box tombe en panne en route, débranche son câble et redémarre la Raspberry.
+- Chez toi, avec ta box normale, la bascule vers la box est refusée : c'est voulu, elle distribue encore les adresses.
+
+Sur une carte déjà flashée sans cette bascule : `sh poser-bascule.sh`, une fois, avec la Raspberry allumée. Il pose aussi l'icône.
+
 > Ne laisse pas la Raspberry branchée par câble à ta box de maison pendant que celle-ci redémarre : si la box met plus de deux minutes à répondre, la Raspberry prend sa place.
 
 **L'appli a changé depuis ?** `sh raspberry/mettre-a-jour.sh` envoie la version commitée, sans refaire la carte ni toucher aux données (`groutte.local` à la fin si elle est sur la box de la maison).
@@ -118,10 +127,11 @@ Depuis le PC, connecté au Wi-Fi de la Raspberry ou à la box : `ssh groutte@10.
 | Commande | Résultat attendu |
 | --- | --- |
 | `sudo groutte-etat` | que des `ok`, et des `info`. Chaque `SOUCI` dit ce qui manque. |
+| `./bascule.sh` | qui fait le Wi-Fi, et le menu pour en changer |
 | `date` | la bonne heure, à la minute près |
 | `systemctl is-active groutte-appli nginx NetworkManager` | trois fois `active` |
 | `sudo journalctl -u groutte-appli -n 30` | pas de `Traceback`. S'il y en a un, l'appli plante : `sudo systemctl restart groutte-appli`. |
-| `nmcli con show --active` | `groutte-wifi`, et `groutte-salle` si la box est branchée (`groutte-maison` : le DHCP de la box est resté allumé) |
+| `nmcli con show --active` | `groutte-wifi` (sauf si la box est choisie), et `groutte-salle` si la box est branchée (`groutte-maison` : le DHCP de la box est resté allumé) |
 | `sudo systemctl restart NetworkManager` | relance le Wi-Fi et la box. Le SSH se coupe : reconnecte-toi après une minute. |
 | `ls /srv/groutte/sauvegardes` | des dossiers numérotés, le dernier de moins de 10 minutes si on se sert de l'appli |
 | `sudo reboot` | revient seul en deux minutes. À préférer au débranchement. |
@@ -151,6 +161,7 @@ sudo systemctl start groutte-appli
 | `personnaliser.py` | Écrit les secrets dans l'image, à une place réservée, sans droits d'administrateur. |
 | `certificat.sh` | Le certificat Let's Encrypt de la Raspberry. |
 | `empaqueter.sh`, `mettre-a-jour.sh` | L'archive du code commité, et son envoi à une Raspberry déjà en marche. |
+| `poser-bascule.sh`, `bascule-pc.sh` | La bascule du Wi-Fi sur une carte déjà en marche, et son icône sur le PC. |
 | `systeme/` | Les fichiers posés tels quels sur la carte. |
 | `tests/` | `python3 -m unittest discover -s raspberry/tests` |
 
