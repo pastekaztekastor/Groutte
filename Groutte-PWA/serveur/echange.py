@@ -229,13 +229,14 @@ def _recu(ident):
 @route("/api/echange/morceau")
 def morceau(d):
     """Ajoute au fichier reçu un morceau que /api/televerser vient de ranger dans les médias. `position` : les octets déjà
-    envoyés, pour ne jamais coller deux fois le même morceau ni en sauter un."""
+    envoyés, pour ne jamais coller deux fois le même morceau ni en sauter un. `transfert` désigne le fichier
+    reçu : pas `envoi`, que le socle garde pour les actions renvoyées par un téléphone (envois.py)."""
     nom, position = d.corps.get("fichier"), d.corps.get("position")
     # L'extension empêche de désigner une vraie photo, que cette action ferait disparaître.
     fichier = medias.chemin(nom) if isinstance(nom, str) and nom.endswith(".morceau") else None
     try:
         d.exiger_staff()
-        chemin = _recu(_identifiant(d.corps, "envoi"))
+        chemin = _recu(_identifiant(d.corps, "transfert"))
         if not fichier or type(position) is not int:
             raise Refus("morceau introuvable : recommence")
         DOSSIER.mkdir(parents=True, exist_ok=True)
@@ -406,7 +407,7 @@ def _changements(avant, apres):
 def controler(d):
     """Contrôle le fichier reçu et dit ce qui changerait, sans rien changer. `remplacer` : la salle repart du fichier."""
     d.exiger_staff()
-    ident = _identifiant(d.corps, "envoi")
+    ident = _identifiant(d.corps, "transfert")
     try:
         m, recu = _ouvrir(ident)
         with verrou():
@@ -418,7 +419,7 @@ def controler(d):
         raise
     photos = [n for n in m["fichiers"] if n.startswith("medias/") and not (medias.MEDIAS / n[len("medias/"):]).is_file()]
     return {"echange_controle": {
-        "envoi": ident, "provenance": m["provenance"], "exporte_le": m["exporte_le"], "par": m["par"],
+        "transfert": ident, "provenance": m["provenance"], "exporte_le": m["exporte_le"], "par": m["par"],
         "complet": complet, "changements": _changements(avant, apres), "photos": len([p for p in photos if "-a." not in p]),
         "avertissements": _avertissements(m, avant, recu, complet)}}
 
@@ -549,7 +550,7 @@ def _deconnecter(config, sauf=None):
 def charger(d):
     """Charge le fichier contrôlé. `confirme` : la personne a vu les avertissements."""
     d.exiger_staff()
-    ident = _identifiant(d.corps, "envoi")
+    ident = _identifiant(d.corps, "transfert")
     remplacer = d.corps.get("remplacer") is True
     m, recu = _ouvrir(ident)
     _extraire_photos(ident, m)

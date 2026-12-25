@@ -32,7 +32,7 @@ if RACINE.resolve() not in DATA.resolve().parents:
 
 FICHIERS = ("comptes.json", "profils.json", "forum.json", "depenses.json", "tournois.json")
 PHOTO, APERCU, ORPHELINE = "a" * 16 + ".png", "a" * 16 + "-a.jpg", "b" * 16 + ".png"
-ENVOI = "c" * 16
+TRANSFERT = "c" * 16
 
 
 def fusionner(ici, recu, origine):
@@ -119,16 +119,16 @@ class Echange(unittest.TestCase):
         for position in range(0, len(octets), pas):
             nom = f"{position:016x}.morceau"
             (medias.MEDIAS / nom).write_bytes(octets[position:position + pas])
-            echange.morceau(self.demande(envoi=ENVOI, position=position, fichier=nom))
+            echange.morceau(self.demande(transfert=TRANSFERT, position=position, fichier=nom))
         self.assertEqual(list(medias.MEDIAS.glob("*.morceau")), [])
 
     def controler(self, octets, **corps):
         self.envoyer(octets)
-        return echange.controler(self.demande(envoi=ENVOI, **corps))["echange_controle"]
+        return echange.controler(self.demande(transfert=TRANSFERT, **corps))["echange_controle"]
 
     def charger(self, octets, **corps):
         self.envoyer(octets)
-        echange.charger(self.demande(envoi=ENVOI, **corps))
+        echange.charger(self.demande(transfert=TRANSFERT, **corps))
 
     def aller(self):
         with self.sur("site"):
@@ -275,6 +275,31 @@ class Echange(unittest.TestCase):
             self.assertEqual(lire("profils.json")["Zoe"]["tournois"], ["gg"])
             self.assertEqual((lire("depenses.json"), lire("repas.json")), ({"depenses": [], "suite": 1}, repas))
 
+    def test_charger_par_le_vrai_chemin(self):
+        """Avec les requêtes que fait la page : le socle lit aussi le corps d'une action, avant elle."""
+        with self.sur("site"):
+            base = self.exporter()
+
+        def requete(chemin, octets, parametres=""):
+            statuts = []
+            reponse = b"".join(app.application({
+                "REQUEST_METHOD": "POST", "PATH_INFO": "/api/" + chemin, "QUERY_STRING": parametres, "CONTENT_LENGTH": str(len(octets)),
+                "wsgi.input": io.BytesIO(octets), "HTTP_X_JETON": "le-mien", "HTTP_HOST": "la-groutte.fr"}, lambda s, e: statuts.append(s)))
+            self.assertEqual(statuts, ["200 OK"], reponse.decode()[:300])
+            return json.loads(reponse)
+
+        def agir(chemin, **corps):
+            return requete(chemin, json.dumps({"nom": "Mathurin", **corps}).encode())
+
+        with self.sur("salle"):
+            self.poser("comptes.json", comptes(Mathurin=True))
+            self.poser("acces.json", {"jetons": {"le-mien": "Mathurin"}})
+            fichier = requete("televerser", base, "nom=Mathurin&type=fichier&nom_fichier=base.morceau")["televerse"]
+            agir("echange/morceau", transfert=TRANSFERT, position=0, fichier=fichier)
+            resume = agir("echange/controler", transfert=TRANSFERT, remplacer=False)["echange_controle"]
+            self.assertEqual(agir("echange/charger", transfert=resume["transfert"], confirme=True)["echange"]["dernier"]["provenance"], "le site")
+            self.assertEqual(lire("forum.json")["sujets"][0]["titre"], "Plan")
+
     # --- Ce qui est refusé ---
 
     def test_mauvais_sens(self):
@@ -338,15 +363,15 @@ class Echange(unittest.TestCase):
         with self.sur("salle"):
             for action in (echange.preparer, echange.morceau, echange.controler, echange.charger, echange.revenir):
                 with self.assertRaisesRegex(Refus, "staff"):
-                    action(self.demande("Bob", envoi=ENVOI, position=0, fichier="x", sauvegarde="x"))
+                    action(self.demande("Bob", transfert=TRANSFERT, position=0, fichier="x", sauvegarde="x"))
             with self.assertRaisesRegex(Refus, "staff"):
-                echange.partie("Bob", {"id": ENVOI, "rang": "0"}.get)
+                echange.partie("Bob", {"id": TRANSFERT, "rang": "0"}.get)
             self.assertEqual(echange.vue("Bob", {}, False), {})
 
     def test_morceau_ne_touche_pas_aux_photos(self):
         with self.sur("site"):
             with self.assertRaises(Refus):
-                echange.morceau(self.demande(envoi=ENVOI, position=0, fichier=PHOTO))
+                echange.morceau(self.demande(transfert=TRANSFERT, position=0, fichier=PHOTO))
             self.assertTrue((medias.MEDIAS / PHOTO).is_file())
 
     def test_plus_ancien_demande_une_confirmation(self):
