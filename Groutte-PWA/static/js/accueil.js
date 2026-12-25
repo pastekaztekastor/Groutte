@@ -1,6 +1,7 @@
 import { app, el, icone, compte, estStaff, nombreNouveautes, jourCourt, pluriel, iso } from "./commun.js";
 import { presenceDe, nuitsDe } from "./sejour.js";
 import { widget, chiffre, sous, widgets } from "./tableau.js";
+import { depensesGardees } from "./depenses.js";
 import { afaireArgent, aConfirmerArgent, widgetArgent } from "./argent.js";
 import { widgetLit, widgetQuiVient } from "./mon-sejour.js";
 import { widgetRepas } from "./repas.js";
@@ -56,6 +57,7 @@ function aFaire() {
     nuits > 0 && (m.matelas == null || m.duvets == null) && ["#sejour/affaires", "Dire ce que j'apporte pour dormir"],
     (!m.prenom || !m.telephone) && ["#fiche", "Compléter ma fiche"],
     ...app.etat.depenses.filter(d => d.auteur === app.moi && d.etat === "brouillon" && d.refus).map(d => ["#depenses/" + d.id, `Corriger « ${d.motif || "sans motif"} »`]),
+    ...depensesGardees().filter(x => x.erreur).map(x => ["#depenses/tel-" + x.id, `Corriger « ${x.corps.motif || "sans motif"} », pas encore partie`]),
     sansMoyen && ["#rembourser", "Dire comment me payer"],
   ].filter(Boolean);
   return el("section", { class: "widget large widget-liste" },

@@ -65,7 +65,7 @@ Celles créées dans la salle y restent, dans Quoi de neuf : elles ne partent pa
 - **Renommer un compte** : refusé des deux côtés pendant le partage, un nom est écrit partout.
 - **Un code oublié dans la salle** : il ne peut pas y être remis à zéro.
 - **Une inscription sur le site pendant le partage** : le compte existe dans la salle après la copie suivante. Elle peut alors s'inscrire à un tournoi, et son inscription revient sur le site.
-- **Dans la salle, un repas, une date ou une dépense** ne se saisit pas : il faut du réseau, ou attendre le retour.
+- **Dans la salle, un repas ou une date** ne se saisit pas : il faut du réseau, ou attendre le retour. Une nouvelle dépense, si : elle attend sur le téléphone et part vers le site (voir [Dépenses](../budget/depenses.md)).
 - **Les repas sont figés quand ils commencent** : un repas pas décoché à temps, faute de réseau, reste compté.
 - **La salle avant son premier chargement** n'est pas bridée ; chargée sans partage démarré, elle ne modifie rien.
 - **Après l'arrêt sur le site**, la salle ne le sait pas et accepte encore des saisies : elles seront refusées par le site.

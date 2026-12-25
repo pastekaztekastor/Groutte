@@ -29,6 +29,7 @@ Le brouillon d'origine, avec toutes les questions et réponses, est dans [archiv
   - Les comptes sont dans un fichier JSON de `data/`, qu'on peut aussi modifier à la main.
 - **Quand une règle n'est pas encore tranchée, c'est un réglage du staff** : répartition de la salle, mode de remboursement, LLM.
 - **Il n'y a pas de réseau utilisable sur place** : pas d'internet et une 4G trop faible. Une Raspberry Pi y sert l'appli à la même adresse que le site : voir [Hors ligne](staff/hors-ligne.md) et [Site et salle](staff/site-et-salle.md).
+  - **Ailleurs, l'appli s'ouvre sur les dernières données reçues**, avec leur date. Rien ne s'y modifie sans réseau, sauf une nouvelle [dépense](budget/depenses.md), qui attend sur le téléphone. Il faut avoir ouvert l'appli une fois avec du réseau après chaque mise en ligne.
 - **Hors de l'outil** : le nettoyage de fin de séjour.
 
 ## Périmètre
