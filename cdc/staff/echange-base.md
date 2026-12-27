@@ -24,7 +24,7 @@
 3. **Revenir en arrière** : les 5 dernières sauvegardes.
 
 ## Actions
-- **Exporter** : le fichier se prépare, puis se télécharge. Sur téléphone, un second toucher sur « Enregistrer le fichier » peut être nécessaire.
+- **Exporter** : le fichier se prépare, puis se télécharge. Sur téléphone, un second toucher sur « Enregistrer l'export de 21 h 08 » peut être nécessaire.
 - **Choisir le fichier** : il est envoyé et contrôlé en entier. Une fenêtre dit d'où il vient, de quand il date et ce qui va changer (ajouts, modifiés, retirés). **Rien ne change avant « Charger ».**
 - **Revenir** : remet les données d'une sauvegarde, après confirmation. L'état actuel est sauvegardé avant.
 - L'export, le chargement et le retour sont notés dans le journal du staff.

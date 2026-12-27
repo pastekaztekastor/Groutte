@@ -41,6 +41,8 @@ async function exporter() {
 }
 
 const enregistrer = () => telechargerFichier("", pret.name, pret);
+/* L'heure est dans le nom du fichier : un export resté là n'a pas ce qui a été saisi depuis. */
+const heureExport = () => pret.name.match(/(\d+h\d+)\.zip$/)[1].replace("h", " h ");
 
 /* --- Charger ---------------------------------------------------------------------------------------------- */
 
@@ -121,7 +123,7 @@ export function vueEchange() {
       el("p", { class: "doux petit" }, local ? "Garde ce fichier pour toi : il contient des données des ploucs."
         : "Garde ce fichier pour toi : il contient les fiches, l'argent, et de quoi retrouver les codes de tout le monde."),
       pret ? el("div", { class: "actions" },
-        el("button", { class: "btn principal large", type: "button", onclick: enregistrer }, `Enregistrer le fichier (${taille(pret.size)})`),
+        el("button", { class: "btn principal large", type: "button", onclick: enregistrer }, `Enregistrer l'export de ${heureExport()} (${taille(pret.size)})`),
         el("button", { class: "btn large", type: "button", disabled: occupe, onclick: exporter }, "Refaire un export"))
         : el("button", { class: "btn principal large", type: "button", disabled: occupe, onclick: exporter }, "Exporter la base")),
     el("h2", {}, "Charger une base"),
