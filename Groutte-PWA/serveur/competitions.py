@@ -3,8 +3,10 @@
 Le « format » d'un tournoi (reglages/tournois.json) dit comment il se joue ; sans format, il n'a que son inscription.
 - « rondes » (Guilty Gear) : tous contre tous. Le tirage au sort fait les rencontres ; un match se gagne en
   « manches_gagnantes » manches. Battre quelqu'un rapporte sa valeur (1 par défaut).
-- « scores » (Multijeux) : un résultat par joueur et par jeu. Les trois meilleurs prennent 3, 2 et 1 points, et le staff
-  ajoute ou retire des points à la main.
+- « scores » (Multijeux) : plusieurs jeux, que le staff ajoute et retire. Chacun a son « mode » :
+  « score », un résultat par joueur (temps, points) ; « duel », des matchs avec un gagnant et un perdant, classés par une
+  note Elo propre au jeu ; « equipe », la même chose entre équipes. Un jeu rapporte d'autant plus qu'il a de joueurs
+  (points_place), et le staff ajoute ou retire des points à la main.
 
 data/tournois.json : {id du tournoi: {
     "joueurs": [noms, dans l'ordre du tirage], "tirage": date, "valeurs": {nom: n},
@@ -12,7 +14,10 @@ data/tournois.json : {id du tournoi: {
     "matchs": [{"id", "ronde", "a", "b", "manches": ["a" | "b", dans l'ordre], "perso_a", "perso_b",
                 "fini": date de la manche décisive, vide avant,
                 "sans_ordre": true si seul le score final a été noté : l'ordre des manches n'est alors pas connu}],
-    "sens": {id du jeu: "bas" | "haut"}, "resultats": {id du jeu: {nom: {"texte", "millis"}}}, "ajustements": {nom: n}}}
+    "sens": {id du jeu: "bas" | "haut"}, "resultats": {id du jeu: {nom: {"texte", "millis"}}}, "ajustements": {nom: n},
+    "jeux": {id du jeu: {"nom", "steam", "mode", "retire"}, ce que le staff a changé ou ajouté (tournois.jeux_du_staff)},
+    "equipes": {id du jeu: [{"id", "nom": vide si elle n'en a pas, "membres": [noms]}]},
+    "duels": {id du jeu: [{"id", "gagnant", "perdant": des noms, ou des id d'équipes, "quand"}, dans l'ordre joué]}}}
 Les points ne sont jamais enregistrés : ils se recalculent (classement_rondes, classement_scores).
 """
 import json
@@ -29,7 +34,10 @@ from stockage import PROFILS, REGLAGES, STATIQUE_PROJET, ecrire_json, lire_json,
 
 FICHIER_PERSOS = REGLAGES / "persos.json"
 ICONES_PERSOS = STATIQUE_PROJET / "icones" / "persos"
-POINTS = (3, 2, 1)       # Multijeux : le 1er, le 2e et le 3e de chaque jeu
+ELO_DEPART = 1000
+ELO_PAS = 32             # ce qu'un match déplace au plus
+JEUX_MAX = 40
+MEMBRES_MAX = 20
 VALEUR_MAX = 99
 AJUSTEMENT_MAX = 999
 # Un score (« 12 500 »), des secondes (« 83,5 ») ou un temps (« 1:23,45 », « 1:02:03 »).
@@ -43,7 +51,8 @@ def lire(ident):
     donnees = lire_json(TOURNOIS, {})
     t = donnees.setdefault(ident, {})
     for cle, vide in (("joueurs", list), ("tirage", str), ("valeurs", dict), ("preferes", dict), ("matchs", list),
-                      ("sens", dict), ("resultats", dict), ("ajustements", dict)):
+                      ("sens", dict), ("resultats", dict), ("ajustements", dict),
+                      ("jeux", dict), ("equipes", dict), ("duels", dict)):
         t.setdefault(cle, vide())
     for m in t["matchs"]:
         m.setdefault("fini", "")   # les tirages d'avant la page En direct ne l'ont pas
@@ -120,28 +129,84 @@ def lire_resultat(texte):
     return secondes * 1000 + int((decimales or "").ljust(3, "0"))
 
 
+def points_place(rang, nb_joueurs):
+    """Le barème du Multijeux, tout entier ici : le 1er prend autant de points que le jeu a de joueurs, puis un de moins
+    par place. Le changer demande de changer aussi les textes de regles-tournois.js et de competitions.js."""
+    return max(0, nb_joueurs - rang + 1)
+
+
 def points_jeu(resultats, sens):
-    """{nom: {"rang", "points"}} pour un jeu. Des ex æquo ont le même rang et les mêmes points, et le rang suivant est
-    sauté (deux premiers : 3 points chacun, puis un troisième)."""
+    """{nom: {"rang", "points"}} pour un jeu à score. Des ex æquo ont le même rang et les mêmes points, et le rang suivant
+    est sauté."""
     valeurs = [r["millis"] for r in resultats.values()]
     detail = {}
     for nom, r in resultats.items():
         rang = 1 + sum(1 for v in valeurs if (v > r["millis"] if sens == "haut" else v < r["millis"]))
-        detail[nom] = {"rang": rang, "points": POINTS[rang - 1] if rang <= len(POINTS) else 0}
+        detail[nom] = {"rang": rang, "points": points_place(rang, len(valeurs))}
+    return detail
+
+
+def nom_equipe(equipe):
+    return equipe["nom"] or " et ".join(filter(None, [", ".join(equipe["membres"][:-1]), equipe["membres"][-1]]))
+
+
+def classement_elo(duels):
+    """[{"id", "elo", "victoires", "defaites", "rang"}], du meilleur au moins bon : ceux qui ont joué au moins un match.
+    Elo : battre plus fort que soi rapporte plus, et le perdant perd ce que le gagnant prend. Les matchs comptent dans
+    l'ordre. La note est arrondie avant de classer : deux notes affichées égales donnent le même rang."""
+    lignes = {}
+    for m in duels:
+        gagnant, perdant = (lignes.setdefault(m[c], {"id": m[c], "nom": m[c], "elo": ELO_DEPART, "victoires": 0, "defaites": 0})
+                            for c in ("gagnant", "perdant"))
+        gain = ELO_PAS * (1 - 1 / (1 + 10 ** ((perdant["elo"] - gagnant["elo"]) / 400)))
+        gagnant["elo"] += gain
+        perdant["elo"] -= gain
+        gagnant["victoires"] += 1
+        perdant["defaites"] += 1
+    for l in lignes.values():
+        l["elo"] = round(l["elo"])
+    return classer(list(lignes.values()), ("elo",))
+
+
+def detail_jeu(t, jeu):
+    """Un jeu du Multijeux. Dans tous les modes, « resultats » : {nom: {"rang", "points", "texte"}} pour chaque personne
+    qui y a joué. Un duel ajoute « classement » et « duels » ; par équipe, aussi « equipes ». En équipe, on compte les
+    personnes, pas les équipes, et chaque membre prend les points de son équipe."""
+    ident, mode = jeu["id"], jeu["mode"]
+    if mode == "score":
+        resultats, sens = t["resultats"].get(ident, {}), t["sens"].get(ident, "bas")
+        detail = points_jeu(resultats, sens)
+        return {"mode": mode, "sens": sens, "resultats": {n: dict(detail[n], texte=r["texte"]) for n, r in resultats.items()}}
+    duels = t["duels"].get(ident, [])
+    classement = classement_elo(duels)
+    equipes = {e["id"]: e for e in t["equipes"].get(ident, [])} if mode == "equipe" else {}
+    for l in classement:
+        l["membres"] = equipes[l["id"]]["membres"] if equipes else [l["id"]]
+        l["nom"] = nom_equipe(equipes[l["id"]]) if equipes else l["id"]
+    classement.sort(key=lambda l: (l["rang"], l["nom"].casefold()))
+    nb = sum(len(l["membres"]) for l in classement)
+    resultats = {}
+    for l in classement:
+        l["points"] = points_place(l["rang"], nb)
+        for n in l["membres"]:
+            resultats[n] = {"rang": l["rang"], "points": l["points"], "texte": f"{l['nom']}, Elo {l['elo']}" if equipes else f"Elo {l['elo']}"}
+    detail = {"mode": mode, "resultats": resultats, "classement": classement, "duels": duels}
+    if mode == "equipe":
+        detail["equipes"] = [dict(e, titre=nom_equipe(e)) for e in equipes.values()]
     return detail
 
 
 def classement_scores(t, joueurs, jeux):
     lignes = {n: {"nom": n, "points": t["ajustements"].get(n, 0), "ajustement": t["ajustements"].get(n, 0)} for n in joueurs}
     for jeu in jeux:
-        for nom, p in points_jeu(t["resultats"].get(jeu, {}), t["sens"].get(jeu, "bas")).items():
+        for nom, p in detail_jeu(t, jeu)["resultats"].items():
             lignes[nom]["points"] += p["points"]
     return classer(list(lignes.values()), ("points",))
 
 
 def joueurs_scores(t, inscrits, jeux):
     """Les inscrits, et ceux qui se sont désinscrits avec un résultat ou des points : rien ne disparaît en silence."""
-    return sorted({*inscrits, *t["ajustements"], *(n for j in jeux for n in t["resultats"].get(j, {}))}, key=str.casefold)
+    return sorted({*inscrits, *t["ajustements"], *(n for j in jeux for n in detail_jeu(t, j)["resultats"])}, key=str.casefold)
 
 
 # --- Ce que voit chaque compte ------------------------------------------------------------------------
@@ -163,14 +228,9 @@ def vue(config, profils):
                 "absents": [n for n in inscrits if n not in t["joueurs"]] if t["tirage"] else [],
             }
         else:
-            ids = [j["id"] for j in conf["jeux"]]
-            joueurs = joueurs_scores(t, inscrits, ids)
-            jeux = {}
-            for j in ids:
-                resultats, sens = t["resultats"].get(j, {}), t["sens"].get(j, "bas")
-                detail = points_jeu(resultats, sens)
-                jeux[j] = {"sens": sens, "resultats": {n: dict(detail[n], texte=r["texte"]) for n, r in resultats.items()}}
-            resultat[conf["id"]] = {"joueurs": joueurs, "jeux": jeux, "classement": classement_scores(t, joueurs, ids)}
+            joueurs = joueurs_scores(t, inscrits, conf["jeux"])
+            resultat[conf["id"]] = {"joueurs": joueurs, "jeux": {j["id"]: detail_jeu(t, j) for j in conf["jeux"]},
+                                    "classement": classement_scores(t, joueurs, conf["jeux"])}
     return resultat
 
 
@@ -192,11 +252,29 @@ def joueur(d, noms):
     return qui
 
 
-def jeu_demande(d, conf):
-    ident = d.corps.get("jeu")
-    if not any(j["id"] == ident for j in conf["jeux"]):
+def jeu_demande(d, conf, *modes):
+    """L'id du jeu demandé. `modes` : ceux où l'action a un sens (tous, sans précision)."""
+    jeu = next((j for j in conf["jeux"] if j["id"] == d.corps.get("jeu")), None)
+    if not jeu:
         raise Refus("jeu inconnu")
-    return ident
+    if modes and jeu["mode"] not in modes:
+        raise Refus("ce jeu ne se joue pas comme ça : la page a changé, relis-la")
+    return jeu["id"]
+
+
+def joueurs_du_tournoi(conf, t):
+    return joueurs_scores(t, tournois.inscrits(lire_json(PROFILS, {}), [conf])[conf["id"]], conf["jeux"])
+
+
+def titre_demande(d, maxi, vide_permis=False):
+    """Le nom d'un jeu ou d'une équipe. Dans la requête c'est « titre » : « nom » est toujours le compte qui agit."""
+    titre = d.corps.get("titre")
+    titre = " ".join(titre.split()) if isinstance(titre, str) else ""
+    if not titre and not vide_permis:
+        raise Refus("il manque un nom")
+    if len(titre) > maxi:
+        raise Refus(f"le nom est trop long, {maxi} caractères au plus")
+    return titre
 
 
 @route("/api/tournois/tirage")
@@ -273,7 +351,7 @@ def saisir_match(d):
 def regler_sens(d):
     """Ce qui gagne à ce jeu : la valeur la plus basse (un temps) ou la plus haute (un score)."""
     conf, donnees, t = ouvrir(d, "scores")
-    jeu = jeu_demande(d, conf)
+    jeu = jeu_demande(d, conf, "score")
     if d.corps.get("sens") not in ("bas", "haut"):
         raise Refus("sens invalide")
     t["sens"][jeu] = d.corps["sens"]
@@ -284,9 +362,8 @@ def regler_sens(d):
 def saisir_resultat(d):
     """Le résultat de `qui` à un jeu ; vide, il est retiré."""
     conf, donnees, t = ouvrir(d, "scores")
-    jeu = jeu_demande(d, conf)
-    inscrits = tournois.inscrits(lire_json(PROFILS, {}), [conf])[conf["id"]]
-    qui = joueur(d, joueurs_scores(t, inscrits, [j["id"] for j in conf["jeux"]]))
+    jeu = jeu_demande(d, conf, "score")
+    qui = joueur(d, joueurs_du_tournoi(conf, t))
     texte = d.corps.get("valeur")
     if not isinstance(texte, str) or len(texte) > 30:
         raise Refus("résultat invalide")
@@ -303,8 +380,7 @@ def saisir_resultat(d):
 def ajuster(d):
     """Ajoute (`delta` : 1) ou retire (-1) un point à la main."""
     conf, donnees, t = ouvrir(d, "scores")
-    inscrits = tournois.inscrits(lire_json(PROFILS, {}), [conf])[conf["id"]]
-    qui = joueur(d, joueurs_scores(t, inscrits, [j["id"] for j in conf["jeux"]]))
+    qui = joueur(d, joueurs_du_tournoi(conf, t))
     delta = d.corps.get("delta")
     if type(delta) is not int or delta not in (1, -1):
         raise Refus("ajustement invalide")
@@ -318,6 +394,119 @@ def ajuster(d):
     ecrire_json(TOURNOIS, donnees)
 
 
+@route("/api/tournois/jeu")
+def enregistrer_jeu(d):
+    """Ajoute un jeu, ou modifie `jeu`. Un jeu déjà joué garde son mode : ses résultats n'auraient plus de sens."""
+    conf, donnees, t = ouvrir(d, "scores")
+    ancien = next(j for j in conf["jeux"] if j["id"] == jeu_demande(d, conf)) if d.corps.get("jeu") else None
+    titre, mode, sens, steam = titre_demande(d, 40), d.corps.get("mode"), d.corps.get("sens", "bas"), d.corps.get("steam", "")
+    if mode not in tournois.MODES or sens not in ("bas", "haut"):
+        raise Refus("choisis comment ce jeu se joue")
+    steam = steam.strip() if isinstance(steam, str) else ""
+    if steam and (not steam.startswith(tournois.STEAM) or len(steam) > 300):
+        raise Refus(f"le lien doit commencer par {tournois.STEAM}")
+    for j in conf["jeux"] + conf["retires"]:
+        if j["nom"].casefold() == titre.casefold() and j is not ancien:
+            raise Refus("ce jeu est dans les jeux retirés : remets-le" if j["retire"] else "ce jeu existe déjà")
+    if ancien and mode != ancien["mode"] and joue(t, ancien["id"]):
+        raise Refus("ce jeu a déjà des résultats ou des équipes : il garde sa façon de jouer")
+    if not ancien and len(conf["jeux"]) >= JEUX_MAX:
+        raise Refus(f"{JEUX_MAX} jeux au plus")
+    ident = ancien["id"] if ancien else nouvel_id()
+    t["jeux"][ident] = {"nom": titre, "steam": steam, "mode": mode, "retire": False}
+    if mode == "score":
+        t["sens"][ident] = sens
+    ecrire_json(TOURNOIS, donnees)
+
+
+def joue(t, jeu):
+    return any(t[cle].get(jeu) for cle in ("resultats", "duels", "equipes"))
+
+
+@route("/api/tournois/jeu-retirer")
+def retirer_jeu(d):
+    """Met un jeu de côté : il ne compte plus, mais ses résultats restent. `remettre` : true le fait revenir."""
+    conf, donnees, t = ouvrir(d, "scores")
+    remettre = d.corps.get("remettre") is True
+    liste = conf["retires"] if remettre else conf["jeux"]
+    jeu = jeu_demande(d, dict(conf, jeux=liste))
+    if not remettre and not joue(t, jeu) and next(j["ajoute"] for j in liste if j["id"] == jeu):
+        t["jeux"].pop(jeu, None)   # ajouté par erreur, jamais joué : rien à garder
+        t["sens"].pop(jeu, None)
+    else:
+        t["jeux"].setdefault(jeu, {})["retire"] = not remettre
+    ecrire_json(TOURNOIS, donnees)
+
+
+@route("/api/tournois/equipe")
+def enregistrer_equipe(d):
+    """Ajoute une équipe à un jeu, ou modifie `equipe`. Son nom est facultatif : sans lui, on lit ses membres."""
+    conf, donnees, t = ouvrir(d, "scores")
+    jeu = jeu_demande(d, conf, "equipe")
+    equipes = t["equipes"].setdefault(jeu, [])
+    ident = d.corps.get("equipe")
+    equipe = next((e for e in equipes if e["id"] == ident), None)
+    if ident and not equipe:
+        raise Refus("cette équipe n'existe plus")
+    titre, membres = titre_demande(d, 30, vide_permis=True), d.corps.get("membres")
+    permis = {*joueurs_du_tournoi(conf, t), *(equipe["membres"] if equipe else ())}   # un désinscrit reste dans son équipe
+    if not isinstance(membres, list) or not membres or len(membres) > MEMBRES_MAX or any(not isinstance(n, str) or n not in permis for n in membres):
+        raise Refus("choisis les membres parmi les inscrits au tournoi")
+    membres = sorted(set(membres), key=str.casefold)
+    pris = sorted({n for e in equipes if e is not equipe for n in e["membres"]} & set(membres))
+    if pris:
+        raise Refus(f"déjà dans une autre équipe de ce jeu : {', '.join(pris)}")
+    if titre and any(e is not equipe and e["nom"].casefold() == titre.casefold() for e in equipes):
+        raise Refus("une autre équipe porte déjà ce nom")
+    if equipe:
+        equipe.update(nom=titre, membres=membres)
+    else:
+        equipes.append({"id": nouvel_id(), "nom": titre, "membres": membres})
+    ecrire_json(TOURNOIS, donnees)
+
+
+@route("/api/tournois/equipe-retirer")
+def retirer_equipe(d):
+    conf, donnees, t = ouvrir(d, "scores")
+    jeu, ident = jeu_demande(d, conf, "equipe"), d.corps.get("equipe")
+    if any(ident in (m["gagnant"], m["perdant"]) for m in t["duels"].get(jeu, [])):
+        raise Refus("cette équipe a joué : supprime d'abord ses matchs")
+    t["equipes"][jeu] = [e for e in t["equipes"].get(jeu, []) if e["id"] != ident]
+    ecrire_json(TOURNOIS, donnees)
+
+
+@route("/api/tournois/duel")
+def saisir_duel(d):
+    """Note un match (`gagnant`, `perdant`), ou corrige `duel` : il garde sa place, puisque l'Elo dépend de l'ordre."""
+    conf, donnees, t = ouvrir(d, "scores")
+    jeu = jeu_demande(d, conf, "duel", "equipe")
+    duels, ident = t["duels"].setdefault(jeu, []), d.corps.get("duel")
+    duel = next((m for m in duels if m["id"] == ident), None)
+    if ident and not duel:
+        raise Refus("ce match n'existe plus")
+    mode = next(j["mode"] for j in conf["jeux"] if j["id"] == jeu)
+    permis = ({e["id"] for e in t["equipes"].get(jeu, [])} if mode == "equipe"
+              else {*joueurs_du_tournoi(conf, t), *([duel["gagnant"], duel["perdant"]] if duel else [])})
+    camps = {c: d.corps.get(c) for c in ("gagnant", "perdant")}
+    if any(not isinstance(c, str) or c not in permis for c in camps.values()):
+        raise Refus("choisis qui a gagné et qui a perdu")
+    if camps["gagnant"] == camps["perdant"]:
+        raise Refus("le gagnant et le perdant sont les mêmes")
+    if duel:
+        duel.update(camps)
+    else:
+        duels.append({"id": nouvel_id(), **camps, "quand": maintenant()})
+    ecrire_json(TOURNOIS, donnees)
+
+
+@route("/api/tournois/duel-retirer")
+def retirer_duel(d):
+    conf, donnees, t = ouvrir(d, "scores")
+    jeu = jeu_demande(d, conf, "duel", "equipe")
+    t["duels"][jeu] = [m for m in t["duels"].get(jeu, []) if m["id"] != d.corps.get("duel")]
+    ecrire_json(TOURNOIS, donnees)
+
+
 @cd.renommage
 def renommer(ancien, nouveau):
     """Tournoi par tournoi, et seulement là où il y a des noms : un compte peut s'appeler comme un jeu ou une clé."""
@@ -328,6 +517,12 @@ def renommer(ancien, nouveau):
             for cote in ("a", "b"):
                 if m[cote] == ancien:
                     m[cote] = nouveau
+        for e in (e for liste in t.get("equipes", {}).values() for e in liste):
+            e["membres"] = [nouveau if n == ancien else n for n in e["membres"]]
+        for m in (m for jeu, liste in t.get("duels", {}).items() if not t.get("equipes", {}).get(jeu) for m in liste):
+            for camp in ("gagnant", "perdant"):   # par équipe, ce sont des id d'équipes
+                if m[camp] == ancien:
+                    m[camp] = nouveau
         for par_nom in (t.get("valeurs", {}), t.get("preferes", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
             if ancien in par_nom:
                 par_nom[nouveau] = par_nom.pop(ancien)

@@ -1,5 +1,5 @@
 import { app, el, avatar, compte, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
-import { donneesTournoi, ligneMatch } from "./competitions.js";
+import { donneesTournoi, ligneMatch, valeurJeu } from "./competitions.js";
 
 /* #tournois/<id> : un tournoi suivi en direct, en graphiques, pour tout le monde. Une page courte par question : les
    matchs, le classement, les graphiques, les infos. Rien ne se saisit ici : le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
@@ -205,24 +205,27 @@ function pagesRondes(t) {
 
 function pagesScores(t) {
   const { classement, jeux, joueurs } = donneesTournoi(t.id);
-  const faits = t.jeux.reduce((n, j) => n + Object.keys(jeux[j.id].resultats).length, 0);
+  const faits = t.jeux.filter(j => Object.keys(jeux[j.id].resultats).length).length;
   if (!joueurs.length) return [];
   const ajustes = classement.some(l => l.ajustement);
-  const detail = l => `${pluriel(t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length, "résultat")} sur ${t.jeux.length}`;
+  const detail = l => {
+    const n = t.jeux.filter(j => jeux[j.id].resultats[l.nom]).length;
+    return `${n} jeu${n > 1 ? "x" : ""} sur ${t.jeux.length}`;
+  };
   const cellule = (j, nom) => {
     const r = jeux[j.id].resultats[nom];
-    return r ? el("td", { class: "points-" + r.points, "data-lecture": `${nom}, ${j.nom} : ${r.texte}, ${pluriel(r.points, "point")}` }, r.points)
+    return r ? el("td", { class: r.rang <= 3 ? "rang-" + r.rang : "", "data-lecture": `${nom}, ${j.nom} : ${r.texte}, ${pluriel(r.points, "point")}` }, r.points)
       : el("td", { "aria-label": "pas joué", "data-lecture": `${nom}, ${j.nom} : pas encore joué` }, "\u00b7");
   };
   return [
-    faits > 0 && ["classement", "Classement", () => [avancement(faits, joueurs.length * t.jeux.length, "résultats saisis"), el("div", { class: "separe" }, barres(classement, detail))]],
+    faits > 0 && ["classement", "Classement", () => [avancement(faits, t.jeux.length, "jeux commencés"), el("div", { class: "separe" }, barres(classement, detail))]],
     ["jeux", "Tableau", () => [
       tableauCroise(t.id, el("tr", {}, el("td", {}), t.jeux.map(j => el("th", { scope: "col", class: "nom-jeu" }, el("span", {}, j.nom))), ajustes && el("th", { scope: "col", class: "nom-jeu" }, el("span", {}, "Bonus"))),
         classement.map(l => el("tr", { class: l.nom === app.moi ? "moi" : "" }, el("th", { scope: "row" }, pion(l.nom, classement.map(x => x.nom))), t.jeux.map(j => cellule(j, l.nom)),
           ajustes && el("td", {}, l.ajustement ? `${l.ajustement > 0 ? "+" : "\u2212"}${Math.abs(l.ajustement)}` : ""))), t.jeux.length),
-      el("p", { class: "doux petit note" }, "Un point au milieu : pas encore joué."),
+      el("p", { class: "doux petit note" }, "En couleur : les trois premiers du jeu. Un point au milieu : pas encore joué."),
       el("div", { class: "liste-groupee" }, t.jeux.map(j => el("a", { class: "ligne", href: "#tournoi-jeu/" + encodeURIComponent(j.id) },
-        el("span", { class: "ligne-texte jeu-resume" }, j.nom), icone("chevron-droite")))),
+        el("span", { class: "ligne-texte jeu-resume" }, j.nom, el("span", { class: "doux petit" }, valeurJeu(jeux[j.id]))), icone("chevron-droite")))),
     ]],
   ].filter(Boolean);
 }

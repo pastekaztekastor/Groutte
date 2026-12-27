@@ -19,17 +19,20 @@ function reglesRondes(t, d) {
   ];
 }
 
-/* Un résultat par jeu : [[titre, texte]]. */
+/* Plusieurs jeux, chacun à sa façon : [[titre, texte]]. */
 function reglesScores(t, d) {
-  const hauts = t.jeux.filter(j => d.jeux[j.id].sens === "haut").map(j => j.nom);
-  const bas = t.jeux.filter(j => d.jeux[j.id].sens !== "haut").map(j => j.nom);
+  const noms = garder => t.jeux.filter(garder).map(j => j.nom);
+  const hauts = noms(j => j.mode === "score" && d.jeux[j.id].sens === "haut"), bas = noms(j => j.mode === "score" && d.jeux[j.id].sens !== "haut");
+  const duels = noms(j => j.mode === "duel"), equipes = noms(j => j.mode === "equipe");
   return [
-    ["Quand tu veux", `Il y a ${t.jeux.length} jeu${t.jeux.length > 1 ? "x" : ""}, à faire dans l'ordre que tu veux. Tu as un résultat par jeu : un temps ou un score.`],
-    ["Les points", "À chaque jeu, le 1er prend 3 points, le 2e en prend 2 et le 3e en prend 1. Les suivants n'en ont pas. Ces points peuvent changer tant que tout le monde n'a pas joué."],
-    ["Qui gagne un jeu", [bas.length && `Le résultat le plus bas : ${enumerer(bas)}.`, hauts.length && `Le résultat le plus haut : ${enumerer(hauts)}.`].filter(Boolean).join(" ")],
+    ["Quand tu veux", `Il y a ${t.jeux.length} jeu${t.jeux.length > 1 ? "x" : ""}. Tu joues à ceux que tu veux, dans l'ordre que tu veux.`],
+    ["Les points", "Le 1er d'un jeu prend autant de points que le jeu a de joueurs, puis c'est un point de moins par place. À 8 joueurs : 8, 7, 6, jusqu'à 1. Plus il y a de monde sur un jeu, plus il rapporte, et ça bouge tant que tout le monde n'a pas joué."],
+    (hauts.length || bas.length) && ["Les jeux à score", [`Tu as un résultat par jeu : un temps ou un score.`, hauts.length && `Le plus haut gagne : ${enumerer(hauts)}.`, bas.length && `Le plus bas gagne : ${enumerer(bas)}.`].filter(Boolean).join(" ")],
+    duels.length && ["Les jeux en un contre un", `${enumerer(duels)}. Chaque match a un gagnant et un perdant. Le classement du jeu suit une note, l'Elo : tout le monde part de 1000, et battre plus fort que soi rapporte plus.`],
+    equipes.length && ["Les jeux par équipe", `${enumerer(equipes)}. Pareil, mais la note est celle de l'équipe. Chaque membre prend les points de son équipe, et on compte les joueurs, pas les équipes.`],
     ["À égalité", "Vous avez le même rang et les mêmes points, et le rang suivant est sauté : après deux premiers, on est 3e."],
     ["Le classement", "Le total de tes points sur tous les jeux. Le staff peut en ajouter ou en retirer à la main."],
-  ];
+  ].filter(Boolean);
 }
 
 export function vueRegles(t) {

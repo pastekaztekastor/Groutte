@@ -181,6 +181,9 @@ def noms_cites(base):
         noms |= {m["auteur"], *m.get("inscrits", [])}
     for t in base.get("tournois.json", {}).values():
         noms |= {*t.get("joueurs", []), *t.get("ajustements", {}), *(n for r in t.get("resultats", {}).values() for n in r)}
+        equipes = t.get("equipes", {})
+        noms |= {n for liste in equipes.values() for e in liste for n in e["membres"]}
+        noms |= {n for jeu, liste in t.get("duels", {}).items() if not equipes.get(jeu) for m in liste for n in (m["gagnant"], m["perdant"])}
     return noms
 
 

@@ -71,7 +71,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/taches.py` | Les rappels datés, vérifiés au chargement de l'état au plus toutes les 5 minutes (`data/taches.json`). |
 | `serveur/repartition.py`, `static/js/passerelle.js` | Staff > Site et salle : ce qui se modifie sur le site ou sur le serveur local de la salle (`reglages/partage.json`, `data/partage.json`), le refus de l'autre côté, et la réunion de deux bases. Une nouvelle action s'y range dans `ACTIONS`, un nouveau fichier de `data/` dans `FICHIERS_DE`. |
 | `serveur/tournois.py` | Tournois > Inscription : les tournois (`reglages/tournois.json`), les inscriptions et le rôle automatique de chaque tournoi. |
-| `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), résultats par jeu (Multijeux), classements (`data/tournois.json`). |
+| `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), jeux du Multijeux (ajout, score, un contre un, équipes, Elo) et leur barème, classements (`data/tournois.json`). |
 | `serveur/euros.py` | Montants en centimes : écriture en euros, lecture d'un montant reçu. |
 | `reglages/config.json` | Titre, préfixe, comptes de départ, régimes, thèmes, catégories de notifications, dates du séjour, heures des repas, Discord de gestion, modèles des LLM. |
 | `static/js/rubriques.js` | **Les écrans de Groutte**, le contenu du panneau, ce qui se relit tout seul. |

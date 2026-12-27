@@ -12,6 +12,7 @@ from projet_jetable import RACINE  # avant tout import du serveur
 from app import application  # noqa: E402
 import comptes_donnees  # noqa: E402
 import competitions  # noqa: E402
+import repartition  # noqa: E402
 from requetes import Refus  # noqa: E402
 
 GG, MULTI = "lebigtournoi-gg", "grouttemaxxing"
@@ -60,8 +61,30 @@ class Calculs(unittest.TestCase):
     def test_points_dans_les_deux_sens_et_ex_aequo(self):
         r = {n: {"millis": v} for n, v in (("A", 10), ("B", 20), ("C", 20), ("D", 30), ("E", 40))}
         points = lambda sens: {n: p["points"] for n, p in competitions.points_jeu(r, sens).items()}  # noqa: E731
-        self.assertEqual(points("bas"), {"A": 3, "B": 2, "C": 2, "D": 0, "E": 0})
-        self.assertEqual(points("haut"), {"E": 3, "D": 2, "B": 1, "C": 1, "A": 0})
+        self.assertEqual(points("bas"), {"A": 5, "B": 4, "C": 4, "D": 2, "E": 1})
+        self.assertEqual(points("haut"), {"E": 5, "D": 4, "B": 3, "C": 3, "A": 1})
+
+    def test_le_premier_prend_autant_de_points_que_de_joueurs(self):
+        """L'exemple de Mathurin : 8, 3 et 14 joueurs, donc 8, 3 et 14 points au premier."""
+        for n in (8, 3, 14):
+            r = {f"J{i}": {"millis": i} for i in range(n)}
+            self.assertEqual([p["points"] for p in competitions.points_jeu(r, "bas").values()], list(range(n, 0, -1)))
+
+    def test_elo(self):
+        duel = lambda gagnant, perdant: {"gagnant": gagnant, "perdant": perdant}  # noqa: E731
+        lire = lambda duels: [(l["id"], l["elo"], l["rang"]) for l in competitions.classement_elo(duels)]  # noqa: E731
+        self.assertEqual(lire([duel("A", "B")]), [("A", 1016, 1), ("B", 984, 2)])
+        self.assertEqual(lire([duel("A", "B"), duel("C", "D")]), [("A", 1016, 1), ("C", 1016, 1), ("B", 984, 3), ("D", 984, 3)])
+        # Battre A, déjà gagnant, rapporte plus que battre un débutant.
+        self.assertEqual(lire([duel("A", "B"), duel("C", "A")])[0], ("C", 1017, 1))
+
+    def test_par_equipe_on_compte_les_personnes(self):
+        t = {"equipes": {"foot": [{"id": "e1", "nom": "", "membres": ["A", "B", "C"]}, {"id": "e2", "nom": "Duo", "membres": ["D", "E"]},
+                                  {"id": "e3", "nom": "Banc", "membres": ["F"]}]},
+             "duels": {"foot": [{"id": "m", "gagnant": "e2", "perdant": "e1"}]}}
+        d = competitions.detail_jeu(t, {"id": "foot", "mode": "equipe"})
+        self.assertEqual({n: r["points"] for n, r in d["resultats"].items()}, {"D": 5, "E": 5, "A": 4, "B": 4, "C": 4})   # F n'a pas joué
+        self.assertEqual([l["nom"] for l in d["classement"]], ["Duo", "A, B et C"])
 
 
 class Actions(unittest.TestCase):
@@ -81,7 +104,7 @@ class Actions(unittest.TestCase):
         return reponse
 
     def test_reserve_au_staff(self):
-        for action in ("tirage", "valeur", "match", "sens", "resultat", "ajuster"):
+        for action in ("tirage", "valeur", "match", "sens", "resultat", "ajuster", "jeu", "jeu-retirer", "equipe", "equipe-retirer", "duel", "duel-retirer"):
             self.agir(action, "Josh", 403, tournoi=GG)
 
     def test_un_match_du_tirage_au_classement(self):
@@ -137,6 +160,70 @@ class Actions(unittest.TestCase):
         self.assertNotIn("Zoe", c["jeux"]["delta"]["resultats"])
         self.agir("resultat", attendu=400, **jeu, qui="Mathurin", valeur="3")   # pas inscrit
         self.agir("resultat", attendu=400, **jeu, qui="Zoe", valeur="vite")
+
+    def ajouter_jeu(self, titre, mode, **corps):
+        etat = self.agir("jeu", tournoi=MULTI, titre=titre, mode=mode, **corps)
+        return next(j["id"] for t in etat["tournois"] if t["id"] == MULTI for j in t["jeux"] if j["nom"] == titre)
+
+    def test_ajouter_modifier_et_retirer_un_jeu(self):
+        jeux = lambda etat, cle="jeux": [j["nom"] for t in etat["tournois"] if t["id"] == MULTI for j in t[cle]]  # noqa: E731
+        ident = self.ajouter_jeu("Tétris", "score", sens="haut")
+        self.agir("jeu", attendu=400, tournoi=MULTI, titre="tétris", mode="score")
+        self.agir("jeu", attendu=400, tournoi=MULTI, titre="", mode="score")
+        self.agir("jeu", attendu=400, tournoi=MULTI, titre="Autre", mode="belote")
+        self.agir("jeu", attendu=400, tournoi=MULTI, titre="Autre", mode="score", steam="javascript:alert(1)")
+        self.agir("resultat", tournoi=MULTI, jeu=ident, qui="Josh", valeur="10")
+        self.agir("duel", attendu=400, tournoi=MULTI, jeu=ident, gagnant="Josh", perdant="Zoe")   # pas ce mode
+        self.agir("jeu", attendu=400, tournoi=MULTI, jeu=ident, titre="Tétris", mode="duel")      # déjà joué
+        etat = self.agir("jeu", tournoi=MULTI, jeu=ident, titre="Tetris 99", mode="score", sens="haut")
+        self.assertEqual(etat["competitions"][MULTI]["jeux"][ident]["resultats"]["Josh"]["points"], 1)
+        etat = self.agir("jeu-retirer", tournoi=MULTI, jeu=ident)
+        self.assertEqual((jeux(etat, "retires"), etat["competitions"][MULTI]["classement"][0]["points"]), (["Tetris 99"], 0))
+        etat = self.agir("jeu-retirer", tournoi=MULTI, jeu=ident, remettre=True)
+        self.assertEqual((jeux(etat, "retires"), etat["competitions"][MULTI]["classement"][0]["points"]), ([], 1))
+        # Un jeu du dépôt se retire aussi ; un jeu ajouté et jamais joué disparaît pour de bon.
+        self.assertEqual(jeux(self.agir("jeu-retirer", tournoi=MULTI, jeu="delta"), "retires"), ["Delta"])
+        etat = self.agir("jeu-retirer", tournoi=MULTI, jeu=self.ajouter_jeu("Erreur", "duel"))
+        self.assertNotIn("Erreur", jeux(etat) + jeux(etat, "retires"))
+
+    def test_un_contre_un(self):
+        jeu = {"tournoi": MULTI, "jeu": self.ajouter_jeu("Tekken", "duel")}
+        self.agir("duel", attendu=400, **jeu, gagnant="Josh", perdant="Josh")
+        self.agir("duel", attendu=400, **jeu, gagnant="Josh", perdant="Mathurin")   # pas inscrit
+        self.agir("duel", **jeu, gagnant="Josh", perdant="Elvis")
+        c = self.agir("duel", **jeu, gagnant="Zoe", perdant="Josh")["competitions"][MULTI]
+        d = c["jeux"][jeu["jeu"]]
+        self.assertEqual({n: r["points"] for n, r in d["resultats"].items()}, {"Zoe": 3, "Josh": 2, "Elvis": 1})
+        premier = d["duels"][0]["id"]
+        d = self.agir("duel", **jeu, duel=premier, gagnant="Elvis", perdant="Josh")["competitions"][MULTI]["jeux"][jeu["jeu"]]
+        self.assertEqual((d["duels"][0]["id"], d["duels"][0]["gagnant"], len(d["duels"])), (premier, "Elvis", 2))
+        self.agir("inscription", "Zoe", tournoi=MULTI, inscrit=False)
+        c = self.agir("duel-retirer", **jeu, duel=premier)["competitions"][MULTI]
+        self.assertIn("Zoe", c["joueurs"])   # désinscrite, elle garde ses matchs
+        self.assertEqual(len(c["jeux"][jeu["jeu"]]["duels"]), 1)
+
+    def test_par_equipe(self):
+        jeu = {"tournoi": MULTI, "jeu": self.ajouter_jeu("Babyfoot", "equipe")}
+        self.agir("equipe", **jeu, titre="", membres=["Josh", "Elvis"])
+        self.agir("equipe", attendu=400, **jeu, titre="Solo", membres=["Zoe", "Josh"])   # Josh est déjà pris
+        self.agir("equipe", attendu=400, **jeu, titre="Vide", membres=[])
+        d = self.agir("equipe", **jeu, titre="Solo", membres=["Zoe"])["competitions"][MULTI]["jeux"][jeu["jeu"]]
+        a, b = (e["id"] for e in d["equipes"])
+        c = self.agir("duel", **jeu, gagnant=a, perdant=b)["competitions"][MULTI]
+        self.assertEqual([(l["nom"], l["points"]) for l in c["classement"]], [("Elvis", 3), ("Josh", 3), ("Zoe", 2)])
+        self.agir("equipe-retirer", attendu=400, **jeu, equipe=a)
+        d = self.agir("equipe", **jeu, equipe=a, titre="Duo", membres=["Elvis"])["competitions"][MULTI]["jeux"][jeu["jeu"]]
+        self.assertEqual({n: r["points"] for n, r in d["resultats"].items()}, {"Elvis": 2, "Zoe": 1})
+
+    def test_renommer_dans_les_matchs_et_les_equipes(self):
+        duel, equipe = self.ajouter_jeu("Tekken", "duel"), self.ajouter_jeu("Babyfoot", "equipe")
+        self.agir("duel", tournoi=MULTI, jeu=duel, gagnant="Josh", perdant="Elvis")
+        self.agir("equipe", tournoi=MULTI, jeu=equipe, titre="", membres=["Josh", "Zoe"])
+        fichier = RACINE / "data" / "tournois.json"
+        cites = repartition.noms_cites({"tournois.json": json.loads(fichier.read_text(encoding="utf-8"))})
+        self.assertEqual(cites, {"Josh", "Elvis", "Zoe"})   # la salle ne doit pas ramener un nom inconnu du site
+        competitions.renommer("Josh", "Joshua B")
+        self.assertNotIn('"Josh"', fichier.read_text(encoding="utf-8"))
 
     def test_renommer_un_joueur(self):
         self.agir("tirage", tournoi=GG)

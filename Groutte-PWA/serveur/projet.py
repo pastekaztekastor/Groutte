@@ -6,7 +6,7 @@ importé ici n'existe pas pour le serveur.
 """
 import argent  # noqa: F401  (routes /api/argent/...)
 import branchements  # noqa: F401  (état, cartes, filtres d'annonce, protections, vérifications, GET /api/forum)
-import competitions  # noqa: F401  (routes /api/tournois/tirage, valeur, match, sens, resultat, ajuster)
+import competitions  # noqa: F401  (routes /api/tournois/tirage, valeur, match, sens, resultat, ajuster, jeu, equipe, duel)
 import creances  # noqa: F401  (routes /api/creances/...)
 import depenses  # noqa: F401  (routes /api/depenses/...)
 import echange  # noqa: F401  (routes /api/echange/... : exporter et charger la base)

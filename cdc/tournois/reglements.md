@@ -16,7 +16,7 @@
 <!-- Ce qu'on voit, de haut en bas. Un croquis ASCII est bienvenu. -->
 - **« Comment ça se joue »** (`#tournoi-regles/<id>`), ouverte depuis la carte du tournoi et depuis ses infos : quelques titres, une ou deux phrases chacun.
 - **Guilty Gear** : tous contre tous, les rencontres, un match, les points, le classement.
-- **Multijeux** : quand jouer, les points, qui gagne un jeu, l'égalité, le classement.
+- **Multijeux** : quand jouer, les points, les jeux à score, en un contre un et par équipe, l'égalité, le classement.
 - **King of Fighters** : « Le déroulement de ce tournoi reste à venir », sans page.
 
 ## Actions

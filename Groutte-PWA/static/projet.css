@@ -377,7 +377,7 @@ a.widget:active { background: var(--surface-2); }
 .classement table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .classement thead th { padding: var(--e1); white-space: nowrap; overflow-wrap: normal; font-size: var(--t-petit); font-weight: 600; color: var(--texte-doux); }
 .classement tbody tr { border-top: .5px solid var(--separateur); }
-.classement td { padding: var(--e2) var(--e1); text-align: center; }
+.classement td { padding: var(--e2) var(--e1); text-align: center; white-space: nowrap; }   /* un nombre ne se coupe pas */
 .classement .joueur { width: 100%; padding: var(--e2) var(--e1); text-align: left; font-weight: 400; }
 .classement .moi .joueur { font-weight: 600; }
 .classement .rang { color: var(--texte-doux); }
@@ -425,6 +425,8 @@ a.widget:active { background: var(--surface-2); }
 .deux-boutons .btn { min-width: 0; overflow-wrap: anywhere; }
 .jeu-resume, .resultat-jeu .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 
+.membres-equipe { margin: 0 0 var(--e3); padding: 0; border: none; }
+
 /* --- Tournois > En direct (direct.js) : une seule teinte (--c11, lisible avec tous les thèmes), les autres en gris -------- */
 .tournoi-direct + .tournoi-direct { margin-top: var(--e8); }
 .tournoi-direct > h2 { margin: var(--e4) 0 var(--e3); padding: 0; font-size: var(--t-titre); font-weight: 600; text-transform: none; letter-spacing: normal; color: var(--texte); }
@@ -471,9 +473,9 @@ a.widget:active { background: var(--surface-2); }
 .croise .pion .avatar { max-width: 100%; }
 .croise .nom-joueur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .croise .moi .nom-joueur { font-weight: 700; }
-.croise td:is(.gagne, .points-3) { background: var(--c9); color: var(--sur-c); font-weight: 600; }
-.croise td.points-2 { background: var(--c5); color: var(--texte); }
-.croise td.points-1 { background: var(--c3); color: var(--texte); }
+.croise td:is(.gagne, .rang-1) { background: var(--c9); color: var(--sur-c); font-weight: 600; }
+.croise td.rang-2 { background: var(--c5); color: var(--texte); }
+.croise td.rang-3 { background: var(--c3); color: var(--texte); }
 .croise .nom-jeu { padding-bottom: var(--e1); color: var(--texte-doux); vertical-align: bottom; }
 @media (max-width: 999px) {   /* tablette comprise : le menu y prend déjà 320 px */
   .croise .nom-joueur { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
