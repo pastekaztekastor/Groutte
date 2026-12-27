@@ -61,3 +61,7 @@ python3 -I "$ici/reseau.py" "$connexions" "${1:-}"
 nmcli con reload
 echo
 echo "Prêt, rien n'est allumé. Pour essayer 15 minutes : sudo groutte-salle essai"
+if [ -t 0 ]; then
+	read -r -p "Lancer cet essai maintenant ? Le PC quitte son Wi-Fi 15 minutes, puis y revient seul. [o/N] " reponse
+	case "$reponse" in [oOyY]*) rm -f "$archive"; exec /usr/local/bin/groutte-salle essai ;; esac
+fi
