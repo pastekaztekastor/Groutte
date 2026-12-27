@@ -28,9 +28,9 @@ Demandée par Mathurin le 24/12/2026 : une page avec des graphiques pour suivre 
 6. Toutes les rencontres, ronde par ronde, repliées.
 
 **Multijeux**
-1. L'avancement : les résultats saisis sur le total.
+1. L'avancement : les jeux commencés sur le total.
 2. Le classement en barres.
-3. **Les points jeu par jeu** : un tableau joueurs × jeux, plus foncé quand il y a plus de points.
+3. **Les points jeu par jeu** : un tableau joueurs × jeux, les trois premiers de chaque jeu en couleur.
 4. Les jeux, avec un lien vers leurs résultats.
 
 ## Actions

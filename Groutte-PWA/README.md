@@ -71,7 +71,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/taches.py` | Les rappels datés, vérifiés au chargement de l'état au plus toutes les 5 minutes (`data/taches.json`). |
 | `serveur/repartition.py`, `static/js/passerelle.js` | Staff > Site et salle : ce qui se modifie sur le site ou sur le serveur local de la salle (`reglages/partage.json`, `data/partage.json`), le refus de l'autre côté, et la réunion de deux bases. Une nouvelle action s'y range dans `ACTIONS`, un nouveau fichier de `data/` dans `FICHIERS_DE`. |
 | `serveur/tournois.py` | Tournois > Inscription : les tournois (`reglages/tournois.json`), les inscriptions et le rôle automatique de chaque tournoi. |
-| `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear), résultats par jeu (Multijeux), classements (`data/tournois.json`). |
+| `serveur/competitions.py` | Tournois > la page d'un tournoi : tirage et matchs (Guilty Gear, et Dragon Ball par équipes fixes), jeux du Multijeux (ajout, score, un contre un, équipes, Elo) et leur barème, classements (`data/tournois.json`). |
 | `serveur/euros.py` | Montants en centimes : écriture en euros, lecture d'un montant reçu. |
 | `reglages/config.json` | Titre, préfixe, comptes de départ, régimes, thèmes, catégories de notifications, dates du séjour, heures des repas, Discord de gestion, modèles des LLM. |
 | `static/js/rubriques.js` | **Les écrans de Groutte**, le contenu du panneau, ce qui se relit tout seul. |
@@ -92,7 +92,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `static/js/tournois.js` | Tournois : la liste et la page d'un tournoi. |
 | `static/js/direct.js` | Les onglets d'un tournoi en cours : matchs, classement, graphiques, rondes. |
 | `static/js/competitions.js` | Staff > la saisie d'un tournoi, et les résultats d'un jeu. |
-| `static/icones/persos/` | Les images des persos de Guilty Gear : un fichier `<id>.png` ou `.webp` par perso, avec les identifiants de `reglages/persos.json`. |
+| `static/icones/persos/` | Les images des persos des tournois (Dragon Ball n'en a pas encore) : un fichier `<id>.png` ou `.webp` par perso, avec les identifiants de `reglages/persos.json`. |
 | `tests/` | Les tests de Groutte : `python3 -m unittest discover -s tests` (avec le sous-module `socle/`), sur un projet jetable. Jamais envoyés sur le serveur. |
 | `static/icones/` | Les icônes de Groutte (elles remplacent celles du socle). `test/` et `local/` : `python3 socle/outils/icones_environnements.py` depuis ce dossier. |
 
