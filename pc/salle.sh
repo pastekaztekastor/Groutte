@@ -5,7 +5,7 @@
 #     sudo groutte-salle wifi              le PC crée le Wi-Fi de la salle, jusqu'à « arreter », même après un redémarrage
 #     sudo groutte-salle box               pareil, avec le Wi-Fi d'une box (DHCP coupé) reliée par câble
 #     sudo groutte-salle arreter           redevient un PC normal
-#     sudo groutte-salle etat              tout va bien ?
+#     groutte-salle etat                   tout va bien ? (sans sudo)
 set -u
 nom=la-groutte.champemont.fr
 adresse=10.28.12.1
@@ -99,6 +99,7 @@ box() {
 	echo "Le PC sert la box : connecte les téléphones au Wi-Fi de la box, puis https://$nom"
 }
 
+certificat() { echo | openssl s_client -connect 127.0.0.1:443 -servername "$nom" 2>/dev/null | openssl x509 -noout "$@" 2>/dev/null; }
 souci=0
 si() { local texte=$1; shift; if "$@" >/dev/null 2>&1; then echo "  ok      $texte"; else echo "  SOUCI   $texte"; souci=1; fi; }
 nom_mene_ici() { python3 -I /usr/local/lib/groutte/demander-nom.py "$1" "$nom" "$adresse"; }
@@ -117,7 +118,8 @@ etat() {
 		si "un réseau de la salle est allumé" false
 	fi
 	si "l'appli répond en HTTPS, certificat accepté" curl -sf --max-time 10 --resolve "$nom:443:127.0.0.1" "https://$nom/api/etat"
-	si "certificat valable encore 10 jours ($(openssl x509 -in /etc/groutte/tls/chaine.pem -noout -enddate 2>/dev/null | cut -d= -f2))" openssl x509 -in /etc/groutte/tls/chaine.pem -noout -checkend 864000
+	fin_cert=$(certificat -enddate | cut -d= -f2)
+	si "certificat valable encore 10 jours (${fin_cert:-aucun})" sh -c "echo | openssl s_client -connect 127.0.0.1:443 -servername $nom 2>/dev/null | openssl x509 -noout -checkend 864000"
 	si "le PC est branché au secteur" secteur
 	if systemctl is-active -q groutte-retour.timer; then echo "  info    essai en cours : retour automatique bientôt"
 	elif systemctl is-enabled -q groutte-salle.target 2>/dev/null; then echo "  info    la salle revient seule après un redémarrage"; fi
@@ -125,7 +127,7 @@ etat() {
 	exit $souci
 }
 
-[ "$(id -u)" = 0 ] || fin "Avec sudo : sudo groutte-salle ${1:-etat}"
+[ "$(id -u)" = 0 ] || [ "${1:-}" = etat ] || fin "Avec sudo : sudo groutte-salle ${1:-etat}"
 case "${1:-}" in
 	essai)
 		minutes=${2:-15}
