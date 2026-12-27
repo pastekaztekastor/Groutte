@@ -92,6 +92,8 @@ Le PC ne s'endort pas tant que la salle est allumée, même capot fermé. L'écr
 
 **Ce qui se modifie dans la salle : les tournois, et rien d'autre.** Le reste s'y lit, et se modifie sur le site avec du réseau.
 
+**Le staff et l'argent : sur le site, avec du réseau.** Valider les tickets, saisir une dépense et suivre les comptes à jour se font là-bas. Dans la salle, l'argent se consulte seulement, tel qu'il était au dernier passage d'un téléphone.
+
 `groutte-salle etat` dit combien de téléphones sont connectés.
 
 ## 4. Échanger la base entre le site et la salle
