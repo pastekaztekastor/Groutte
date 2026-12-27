@@ -30,7 +30,7 @@ sudo bash ~/Documents/4-Projets/Groutte-salle/pc/installer.sh
 groutte-salle versions
 ```
 
-La version prévue ce soir du 27 décembre est `08cae9106fa6`.
+La version prévue ce soir du 27 décembre est `9e138460c69f`.
 
 3. **Charge la base** : voir la partie 4.
 4. **Vérifie** : `groutte-salle etat` ne montre que des `ok` et des `info`. Dans l'appli, l'accueil dit « Serveur de la salle », et « Tournoi Dragon Ball » est dans Tournois.
