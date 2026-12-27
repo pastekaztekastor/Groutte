@@ -30,6 +30,8 @@ sudo bash ~/Documents/4-Projets/Groutte-salle/pc/installer.sh
 groutte-salle versions
 ```
 
+La version prévue ce soir du 27 décembre est `08cae9106fa6`.
+
 3. **Charge la base** : voir la partie 4.
 4. **Vérifie** : `groutte-salle etat` ne montre que des `ok` et des `info`. Dans l'appli, l'accueil dit « Serveur de la salle », et « Tournoi Dragon Ball » est dans Tournois.
 5. **Emporte** le PC, son chargeur, une rallonge, les étiquettes, et une clé USB avec le fichier de la base.
@@ -78,7 +80,7 @@ Tout se passe dans l'appli, avec un compte staff : **Staff > Site et salle**. Su
 
 1. Éteins la salle (`sudo groutte-salle arreter`) pour que le navigateur du PC voie le vrai site.
 2. Sur le site : Staff > Site et salle > **Démarrer**. La fenêtre nomme ceux qui ont encore un code provisoire. Ils ne pourront pas entrer dans la salle : fais-leur changer leur code sur le site **avant** d'exporter.
-3. Même page : **Exporter la base**. Si la page montre déjà « Enregistrer le fichier », touche **Refaire un export**, sinon tu reprends l'ancien fichier. Garde ce `.zip` pour toi, il contient les fiches et l'argent. Mets-en une copie sur une clé USB.
+3. Même page : **Exporter la base**. Puis touche **Enregistrer l'export de…**, avec l'heure du fichier. Si ce bouton est déjà là en arrivant, touche d'abord **Refaire un export**, sinon tu reprends l'ancien fichier. Garde ce `.zip` pour toi, il contient les fiches et l'argent. Mets-en une copie sur une clé USB.
 4. Allume la salle (`sudo groutte-salle wifi`) et ouvre https://la-groutte.champemont.fr sur ce PC. Compte Mathurin, code `0000`, choisis un code, puis « Passer le guide ».
 5. Staff > Site et salle > Charger une base > **Choisir le fichier**, sans rien cocher. « TOUT SERA REMPLACÉ » est normal **cette seule fois**. Si on te dit que le partage n'était pas démarré, annule et reprends à l'étape 2.
 6. Vérifie : l'accueil dit « Serveur de la salle » avec la date de l'export, Site et salle dit « Démarré », Tournois montre Dragon Ball et le tirage de Guilty Gear.
