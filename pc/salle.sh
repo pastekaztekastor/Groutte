@@ -45,13 +45,14 @@ retour() {
 	systemctl stop groutte-salle.target
 	rm -f "$dns"
 	sed -i '/# groutte-salle$/d' /etc/hosts
-	# Le réseau d'avant, s'il est là ; sinon NetworkManager choisit parmi ceux qu'il connaît.
+	# Le réseau d'avant, s'il est là ; sinon NetworkManager choisit parmi ceux qu'il connaît. Pas de « nmcli dev connect » :
+	# loin de tout réseau connu, il rallumerait celui de la salle.
 	for quoi in wifi cable; do
 		d=$($quoi)
 		avant=$(cat "$memoire/$quoi" 2>/dev/null)
 		[ -n "$d" ] || continue
 		nmcli dev set "$d" autoconnect yes
-		[ -z "$avant" ] || actif "$avant" || nmcli -w 40 con up "$avant" >/dev/null 2>&1 || nmcli -w 40 dev connect "$d" >/dev/null 2>&1
+		[ -z "$avant" ] || actif "$avant" || nmcli -w 40 con up "$avant" >/dev/null 2>&1
 	done
 	rm -f "$memoire/wifi" "$memoire/cable"
 }
