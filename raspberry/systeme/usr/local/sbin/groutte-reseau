@@ -1,0 +1,101 @@
+#!/bin/bash
+# Qui fait le Wi-Fi de la salle : la Raspberry, ou une box reliée par câble (dont le DHCP est coupé).
+#     sudo groutte-reseau           dit ce qui est choisi
+#     sudo groutte-reseau box       la box : le Wi-Fi de la Raspberry s'éteint
+#     sudo groutte-reseau wifi      la Raspberry : son Wi-Fi se rallume
+# Le choix est l'allumage automatique du profil groutte-wifi, que NetworkManager garde d'un démarrage à l'autre.
+# Le Wi-Fi ne s'éteint qu'une fois la box vérifiée : un refus ne coupe donc personne.
+set -u
+adresse=10.28.12.1
+site=la-groutte.champemont.fr
+journal=/var/log/groutte-bascule.log
+resultat=/run/groutte-bascule.code
+
+choix() { if [ "$(nmcli -g connection.autoconnect con show groutte-wifi 2>/dev/null)" = no ]; then echo box; else echo wifi; fi; }
+allume() { nmcli -t -f NAME con show --active | grep -qx "$1"; }
+relie() { [ "$(cat /sys/class/net/eth0/carrier 2>/dev/null)" = 1 ]; }
+finir() { echo "$2"; echo "$1" > "$resultat"; exit "$1"; }
+
+dire() {
+	if [ "$(choix)" = wifi ]; then
+		echo "Choisi : le Wi-Fi de la Raspberry"
+		allume groutte-wifi || echo "ATTENTION : il est éteint. Relance la bascule vers « wifi »."
+	else
+		echo "Choisi : la box"
+		allume groutte-wifi && echo "ATTENTION : box introuvable au démarrage, le Wi-Fi de la Raspberry est allumé en secours."
+	fi
+	if ! relie; then echo "Câble : rien au bout"
+	elif allume groutte-salle; then echo "Câble : la Raspberry distribue les adresses"
+	elif allume groutte-maison; then echo "Câble : une box distribue les adresses (normal à la maison, à couper dans la salle)"
+	else echo "Câble : branché, connexion en cours (deux minutes au plus)"
+	fi
+}
+
+repond() {      # l'appli et son nom, comme un téléphone derrière la box les demande
+	dig +short +time=2 +tries=1 @10.28.13.1 "$site" | grep -qx "$adresse" &&
+		curl -skf --max-time 10 -o /dev/null --resolve "$site:443:$adresse" "https://$site/api/etat"
+}
+
+allumer_wifi() { nmcli con modify groutte-wifi connection.autoconnect yes; nmcli -w 60 con up groutte-wifi >/dev/null; }
+
+vers_box() {
+	echo "Je cherche la box au bout du câble..."
+	for _ in 1 2 3 4 5; do relie && break; sleep 2; done
+	relie || finir 1 "REFUSÉ, rien n'a changé : aucune box au bout du câble. Allume-la, et relie la Raspberry à un port LAN."
+	# Une demande d'adresse pour voir, sans rien régler : la réponse vient d'un DHCP resté allumé.
+	if busybox udhcpc -i eth0 -n -q -f -t 4 -T 2 -s /bin/true >/dev/null 2>&1; then
+		finir 1 "REFUSÉ, rien n'a changé : la box distribue encore les adresses. Coupe son serveur DHCP, sinon les téléphones ne trouveront pas l'appli."
+	fi
+	allume groutte-salle || nmcli -w 30 con up groutte-salle >/dev/null
+	for _ in 1 2 3 4 5 6; do repond && break; sleep 3; done
+	repond || finir 1 "REFUSÉ, le Wi-Fi de la Raspberry reste allumé : l'appli ne répond pas par le câble. Regarde : sudo groutte-etat"
+	echo "La box est prête. Le Wi-Fi de la Raspberry s'éteint dans 5 secondes : passe sur celui de la box."
+	sleep 5
+	nmcli con modify groutte-wifi connection.autoconnect no
+	! allume groutte-wifi || nmcli -w 30 con down groutte-wifi >/dev/null
+	sync
+	sleep 3
+	if ! relie || ! repond; then
+		allumer_wifi
+		sync
+		finir 1 "RATÉ : l'appli ne répondait plus par la box. Le Wi-Fi de la Raspberry est rallumé."
+	fi
+	finir 0 "FAIT : la box fait le Wi-Fi, même après un redémarrage."
+}
+
+vers_wifi() {
+	echo "J'allume le Wi-Fi de la Raspberry..."
+	allume groutte-wifi && nmcli con modify groutte-wifi connection.autoconnect yes || allumer_wifi || { sleep 5; allumer_wifi; }
+	sync
+	allume groutte-wifi || finir 1 "RATÉ : le Wi-Fi ne s'allume pas. Redémarre la Raspberry (sudo reboot). La box, elle, marche toujours."
+	finir 0 "FAIT : la Raspberry fait son Wi-Fi, même après un redémarrage. Tu peux débrancher la box."
+}
+
+demarrage() {   # la box est choisie, mais absente : sans ce secours, plus personne n'atteindrait la Raspberry
+	[ "$(choix)" = box ] || exit 0
+	for _ in $(seq 36); do relie && exit 0; sleep 5; done
+	echo "Pas de box au bout de trois minutes : Wi-Fi de la Raspberry allumé en secours"
+	nmcli -w 60 con up groutte-wifi
+}
+
+[ "$(id -u)" = 0 ] || { echo "à lancer avec sudo" >&2; exit 1; }
+case "${1:-}" in
+	"") dire ;;
+	demarrage) demarrage ;;
+	box | wifi)
+		nmcli con show groutte-wifi >/dev/null 2>&1 || { echo "Aucun Wi-Fi n'est réglé sur cette carte : rien à basculer." >&2; exit 1; }
+		if [ "${GROUTTE_DETACHE:-}" = 1 ]; then "vers_$1"; fi
+		# La bascule peut couper la connexion SSH qui la lance : elle tourne à part, et va au bout toute seule.
+		systemctl is-active -q groutte-bascule && { echo "Une bascule est déjà en cours." >&2; exit 1; }
+		rm -f "$resultat"
+		: > "$journal"
+		systemd-run --quiet --collect --unit=groutte-bascule --setenv=GROUTTE_DETACHE=1 \
+			-p "StandardOutput=append:$journal" -p StandardError=journal "$0" "$1" || exit 1
+		tail -n +1 -f "$journal" &
+		suivi=$!
+		while systemctl is-active -q groutte-bascule; do sleep 1; done
+		sleep 1
+		kill "$suivi"
+		exit "$(cat "$resultat" 2>/dev/null || echo 1)" ;;
+	*) sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

@@ -67,7 +67,7 @@ dans usermod -p '*' groutte                    # aucun mot de passe ne va : la c
 dans useradd -r -d /srv/groutte -s /usr/sbin/nologin appli
 cp -r --no-preserve=ownership "$ici/systeme/." "$racine/"
 chmod -R u=rwX,go=rX "$racine/etc/nginx" "$racine/etc/systemd/system"
-chmod 755 "$racine"/usr/local/sbin/groutte-*
+chmod 755 "$racine"/usr/local/sbin/groutte-* "$racine/home/groutte/bascule.sh"
 chmod 440 "$racine/etc/sudoers.d/groutte"
 chmod 600 "$racine"/etc/NetworkManager/system-connections/*
 dans visudo -cq
@@ -84,7 +84,7 @@ touch "$racine/etc/cloud/cloud-init.disabled"
 rm -f "$racine/etc/ssh/sshd_config.d/rename_user.conf"      # « aucun utilisateur n'est réglé », affiché à chaque connexion
 dans systemctl mask userconfig.service sshswitch.service apt-daily.timer apt-daily-upgrade.timer man-db.timer \
 	NetworkManager-wait-online.service rpi-eeprom-update.service bluetooth.service
-dans systemctl enable ssh.service nginx.service nftables.service groutte-secrets.service groutte-adresse.service groutte-appli.service \
+dans systemctl enable ssh.service nginx.service nftables.service groutte-secrets.service groutte-adresse.service groutte-reseau.service groutte-appli.service \
 	groutte-sauvegarde.timer groutte-heure.path
 
 echo "== L'appli"
