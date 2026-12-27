@@ -6,10 +6,17 @@
 #     sudo groutte-salle box               pareil, avec le Wi-Fi d'une box (DHCP coupé) reliée par câble
 #     sudo groutte-salle arreter           redevient un PC normal
 #     groutte-salle etat                   tout va bien ? (sans sudo)
+#     sudo groutte-salle relancer          relance l'appli, sans couper le Wi-Fi
+#     sudo groutte-salle connexion         nom, mot de passe et QR code du Wi-Fi
+#     sudo groutte-salle copie             copie des données, plus un fichier dans ~/Groutte-copies
+#     sudo groutte-salle copies            les copies existantes
+#     sudo groutte-salle revenir NUMERO    remet une de ces copies
+#     groutte-salle journal                les derniers messages de l'appli (sans sudo)
 set -u
 nom=la-groutte.champemont.fr
 adresse=10.28.12.1
 memoire=/var/lib/groutte
+sauvegardes=/srv/groutte/sauvegardes
 dns=/etc/NetworkManager/dnsmasq-shared.d/groutte.conf
 hosts="$adresse $nom # groutte-salle"
 
@@ -105,7 +112,7 @@ si() { local texte=$1; shift; if "$@" >/dev/null 2>&1; then echo "  ok      $tex
 nom_mene_ici() { python3 -I /usr/local/lib/groutte/demander-nom.py "$1" "$nom" "$adresse"; }
 secteur() { grep -qx 1 /sys/class/power_supply/A*/online; }
 etat() {
-	echo "La Groutte, $(date '+%A %d %B %Y, %H:%M'), code $(cat /srv/groutte/app/VERSION)"
+	echo "La Groutte, $(date '+%A %d %B %Y, %H:%M'), code $(cat /srv/groutte/app/VERSION 2>/dev/null || echo "pas installé")"
 	for s in groutte-appli groutte-nginx groutte-pare-feu groutte-veille groutte-sauvegarde.timer NetworkManager; do si "$s tourne" systemctl is-active "$s"; done
 	if actif groutte-wifi; then
 		si "le Wi-Fi du PC est allumé" true
@@ -127,7 +134,53 @@ etat() {
 	exit $souci
 }
 
-[ "$(id -u)" = 0 ] || [ "${1:-}" = etat ] || fin "Avec sudo : sudo groutte-salle ${1:-etat}"
+relancer() {
+	systemctl is-active -q groutte-salle.target || fin "La salle est arrêtée : sudo groutte-salle wifi"
+	systemctl restart groutte-appli groutte-nginx
+	appli_prete || fin "L'appli ne répond pas : groutte-salle journal"
+	echo "L'appli est relancée et répond."
+}
+
+connexion() {
+	ssid=$(nmcli -e no -g 802-11-wireless.ssid con show groutte-wifi)
+	mdp=$(nmcli -e no -s -g 802-11-wireless-security.psk con show groutte-wifi)
+	proteger() { printf '%s' "$1" | sed 's/[\\;,:"]/\\&/g'; }
+	echo "Wi-Fi : $ssid"; echo "Mot de passe : $mdp"; echo "Appli : https://$nom"
+	if command -v qrencode >/dev/null; then echo "À scanner pour se connecter au Wi-Fi :"; qrencode -t ansiutf8 "WIFI:T:WPA;S:$(proteger "$ssid");P:$(proteger "$mdp");;"; fi
+}
+
+copies() { find "$sauvegardes" -mindepth 1 -maxdepth 1 -name '[0-9]*_*' ! -name '*.tmp' -printf '%f\n' 2>/dev/null | sort; }
+
+copie() {
+	systemctl start groutte-sauvegarde.service || fin "La copie a échoué : journalctl -u groutte-sauvegarde -n 20"
+	derniere=$(copies | tail -1)
+	[ -n "$derniere" ] || fin "Aucune donnée à copier."
+	qui=${SUDO_USER:-root}
+	dossier=$(getent passwd "$qui" | cut -d: -f6)/Groutte-copies
+	install -d -m 700 -o "$qui" "$dossier"
+	fichier=$dossier/groutte-$(date +%Y-%m-%d-%H%M%S).tar.gz
+	( umask 077; tar -czf "$fichier" -C "$sauvegardes" "$derniere" ) || fin "Le fichier n'a pas pu s'écrire."
+	chown "$qui" "$fichier"
+	echo "Copie $derniere, et $fichier (à garder pour toi : elle contient les fiches et l'argent)."
+}
+
+revenir() {
+	case "${1:-}" in ''|*[!0-9]*) copies | tail -20; fin "Quel numéro ? Par exemple : sudo groutte-salle revenir 12" ;; esac
+	choix=$(copies | grep -E "^0*$((10#$1))_" | head -1)
+	[ -n "$choix" ] || fin "Pas de copie numéro $1 : sudo groutte-salle copies"
+	marchait=$(systemctl is-active groutte-appli)
+	# Préparée à côté d'abord : si le disque est plein, rien n'a changé.
+	rm -rf /srv/groutte/app/data-neuf
+	cp -a "$sauvegardes/$choix" /srv/groutte/app/data-neuf || fin "La copie n'a pas pu être relue. Rien n'a changé."
+	systemctl stop groutte-appli
+	ecarte=/srv/groutte/ecarte-$(date +%Y-%m-%d-%H%M%S)
+	[ ! -d /srv/groutte/app/data ] || mv /srv/groutte/app/data "$ecarte"
+	mv /srv/groutte/app/data-neuf /srv/groutte/app/data
+	[ "$marchait" != active ] || { systemctl start groutte-appli; appli_prete || fin "Données remises, mais l'appli ne répond pas : groutte-salle journal"; }
+	echo "Les données de $choix sont remises. Celles d'avant sont dans $ecarte."
+}
+
+case "${1:-}" in etat|journal|"") ;; *) [ "$(id -u)" = 0 ] || fin "Avec sudo : sudo groutte-salle $*" ;; esac
 case "${1:-}" in
 	essai)
 		minutes=${2:-15}
@@ -144,5 +197,11 @@ case "${1:-}" in
 	box) box ;;
 	arreter) retour; echo "Le PC est redevenu normal." ;;
 	etat) etat ;;
-	*) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1 ;;
+	relancer) relancer ;;
+	connexion) connexion ;;
+	copie) copie ;;
+	copies) copies | tail -30 ;;
+	revenir) revenir "${2:-}" ;;
+	journal) journalctl -u groutte-appli -u groutte-nginx -u groutte-sauvegarde -u groutte-veille -n 60 --no-pager ;;
+	*) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac
