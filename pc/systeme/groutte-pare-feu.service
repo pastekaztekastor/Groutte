@@ -1,0 +1,9 @@
+[Unit]
+Description=Groutte : ce que les téléphones de la salle ont le droit d'atteindre
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nft -f /etc/groutte/pare-feu.nft
+ExecStop=/usr/bin/nft delete table inet groutte

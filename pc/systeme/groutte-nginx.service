@@ -1,0 +1,12 @@
+[Unit]
+Description=Groutte : le devant de l'appli (HTTPS)
+StartLimitIntervalSec=0
+
+[Service]
+# Un nginx à part, avec son propre fichier : /etc/nginx n'est pas touché.
+RuntimeDirectory=groutte-nginx
+ExecStart=/usr/bin/nginx -c /etc/groutte/nginx.conf -g "daemon off;"
+ExecReload=/usr/bin/nginx -c /etc/groutte/nginx.conf -s reload
+Restart=always
+RestartSec=2
+PrivateTmp=yes

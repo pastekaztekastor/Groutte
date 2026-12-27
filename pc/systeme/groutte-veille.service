@@ -1,0 +1,12 @@
+[Unit]
+Description=Groutte : le PC ne s'endort pas, même capot fermé
+StartLimitIntervalSec=0
+
+[Service]
+# Le bureau endort le PC après une heure sur secteur (15 min sur batterie). Deux verrous : logind refuse la demande, et
+# le système n'a plus de mise en veille à lancer (--runtime : oublié à l'arrêt du PC).
+ExecStartPre=/usr/bin/systemctl mask --runtime sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+ExecStart=/usr/bin/systemd-inhibit --what=sleep:idle:handle-lid-switch --mode=block --who=Groutte --why="Le PC sert la salle" /usr/bin/sleep infinity
+ExecStopPost=/usr/bin/systemctl unmask --runtime sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+Restart=always
+RestartSec=2

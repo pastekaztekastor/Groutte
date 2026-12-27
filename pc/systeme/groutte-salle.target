@@ -1,0 +1,6 @@
+[Unit]
+Description=Groutte : le PC sert l'appli dans la salle
+Wants=groutte-appli.service groutte-nginx.service groutte-pare-feu.service groutte-veille.service groutte-adresse.service groutte-sauvegarde.timer
+
+[Install]
+WantedBy=multi-user.target

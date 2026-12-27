@@ -1,0 +1,25 @@
+#!/usr/bin/nft -f
+# Ne concerne que les appareils de la salle (10.28.12.x par le Wi-Fi, 10.28.13.x par la box). Les autres réseaux du PC,
+# Docker compris, ne changent pas. Refusé tout de suite (reject) et non ignoré : un téléphone ignoré attend.
+table inet groutte
+flush table inet groutte
+table inet groutte {
+	chain entree {
+		type filter hook input priority filter - 10; policy accept;
+		iif "lo" accept
+		ip saddr != 10.28.12.0/23 accept
+		ct state established,related accept
+		meta l4proto icmp accept
+		tcp dport { 53, 80, 443 } accept
+		udp dport { 53, 67 } accept
+		meta l4proto tcp reject with tcp reset
+		reject
+	}
+	chain passage {
+		# Ni internet, ni les bases de données de Docker : la salle ne voit que l'appli.
+		type filter hook forward priority filter - 10; policy accept;
+		ip saddr != 10.28.12.0/23 accept
+		meta l4proto tcp reject with tcp reset
+		reject
+	}
+}
