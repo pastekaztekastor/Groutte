@@ -16,6 +16,30 @@ Tout se tape dans un terminal. Quand il demande un mot de passe, c'est celui de 
 | Tout éteindre, retrouver mon PC normal | `sudo groutte-salle arreter` |
 | Revoir la liste des commandes | `groutte-salle` |
 
+## Mettre la salle à jour
+
+Oui, les téléphones apportent les données récentes à la salle, tout seuls. Il faut une seule fois, au début, avoir chargé la vraie base à la main (partie 4).
+
+### Par les téléphones
+
+1. Avec du réseau, ouvre l'appli et laisse-la à l'écran une dizaine de secondes. Le téléphone emporte les données du site.
+2. Dans la salle, passe sur le Wi-Fi LaGroutteLocal, ouvre l'appli et laisse-la encore à l'écran une dizaine de secondes.
+3. Le message « La salle vient d'être mise à jour par ton téléphone » s'affiche. **La date des données, sur l'accueil, est plus récente.**
+
+N'importe quel téléphone connecté à son compte peut le faire. L'appli doit être **ouverte à l'écran** les deux fois : fermée, elle ne prend rien. Si la salle est déjà aussi récente, rien ne s'affiche, c'est normal. Les scores saisis dans la salle restent.
+
+Ça ne marche que dans un sens, du site vers la salle. Les scores retournent sur le site à la main, à la fin (partie 4, « Au retour »).
+
+### À la main, si la date ne bouge pas
+
+1. Avec du réseau, sur le site, avec un compte staff : Staff > Site et salle > **Exporter la base** ou **Refaire un export**, puis **Enregistrer l'export de…**. Un téléphone suffit.
+2. Passe sur le Wi-Fi LaGroutteLocal et rouvre l'appli.
+3. Staff > Site et salle > Charger une base > **Choisir le fichier**. **Ne coche pas « Tout remplacer ».**
+4. Lis la fenêtre avant de valider. Si elle dit « TOUT SERA REMPLACÉ », annule.
+5. Vérifie la date des données sur l'accueil.
+
+La raison d'un échec est écrite dans Staff > Site et salle, sous le partage.
+
 ## 1. Avant de partir, tant qu'il y a internet
 
 1. **L'installation est faite.** `groutte-salle` doit afficher la liste des commandes. Sinon :
@@ -216,12 +240,12 @@ Le Wi-Fi de la salle s'éteint, ton réseau d'avant revient, le PC peut de nouve
 
 ## Ce qui a été essayé
 
-Le 27 décembre au soir, sur un PC **simulé** avec les mêmes logiciels, et un téléphone simulé relié par câble.
+Le 27 décembre au soir, sur un PC **simulé** avec les mêmes logiciels, et un téléphone simulé relié par câble. Puis sur le vrai PC : l'installation, le Wi-Fi, et l'appli ouverte sur un iPhone.
 
 | Essayé, ça marche | Pas encore essayé |
 | --- | --- |
-| l'installation, et la réinstallation avec `--sans-wifi` sans internet | le vrai Wi-Fi du PC : `wifi`, `essai`, le changement de canal, `modprobe` |
-| `etat`, `connexion`, `relancer`, `copie`, `copies`, `revenir`, `vider`, `versions`, `arreter`, `journal` | un vrai téléphone, et le nombre de téléphones que la carte accepte |
+| l'installation, et la réinstallation avec `--sans-wifi` sans internet | le changement de canal du Wi-Fi, `modprobe` |
+| `etat`, `connexion`, `relancer`, `copie`, `copies`, `revenir`, `vider`, `versions`, `arreter`, `journal` | plus d'un téléphone à la fois : on ne sait pas combien la carte en accepte |
 | l'ouverture de l'appli en HTTPS, et la salle qui revient après un redémarrage | charger une vraie base sur ce PC (les tests automatiques de l'appli le font, eux) |
 | le retour automatique à la fin d'un essai, le blocage de la veille | le PC capot fermé pendant plusieurs heures |
 
