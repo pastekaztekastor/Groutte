@@ -86,7 +86,7 @@ export function ecran(rubrique, argument) {
   const mention = !e.sansPanneau && mentionPartage(famille());
   if (mention) {
     const vue = e.vue;
-    e.vue = () => [mention, vue()];
+    e.vue = () => [mention, vue()].flat(Infinity);   // main.js n'aplatit que trois niveaux : la mention en ajoute un
   }
   const n = nonLus();
   if (n && !e.outil && !e.sansPanneau && rubrique !== "pings") {
