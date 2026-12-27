@@ -10,7 +10,9 @@ const inscrit = t => t.inscrits.includes(app.moi);
 
 function interrupteur(t) {
   const coche = el("input", { type: "checkbox", role: "switch", checked: inscrit(t), "aria-label": `M'inscrire : ${t.nom}` });
-  coche.onchange = () => envoyer("tournois/inscription", { tournoi: t.id, inscrit: coche.checked });
+  coche.onchange = async () => {   // refusée (pendant le partage, ou sans réseau) : l'interrupteur revient à ce qui est enregistré
+    if (!await envoyer("tournois/inscription", { tournoi: t.id, inscrit: coche.checked })) coche.checked = inscrit(t);
+  };
   return coche;
 }
 
