@@ -119,6 +119,21 @@ class Droits(unittest.TestCase):
         self.assertFalse(self.agir("partage/demarrer", nom="Mathurin")["partage_repris"])
         self.assertNotEqual(r.lire()["id"], ident)
 
+    def test_la_base_de_la_salle_se_reprend_apres_un_partage_redemarre(self):
+        self.agir("partage/demarrer", nom="Mathurin")
+        with self.en_salle():
+            self.agir("tournois/inscription", tournoi="lebigtournoi-gg", inscrit=True)
+        salle = r.alleger(lire_base(), "local")
+        self.agir("partage/arreter", nom="Mathurin")
+        self.agir("tournois/inscription", tournoi="lebigtournoi-gg", inscrit=False)
+        self.agir("partage/demarrer", nom="Mathurin")
+        apres = r.fusionner(lire_base(), salle, "local")
+        self.assertEqual(apres["profils.json"]["Josh"]["tournois"], ["lebigtournoi-gg"])
+        self.assertEqual(apres["partage.json"]["id"], r.lire()["id"])
+        salle["partage.json"]["id"] = "inconnu"
+        with self.assertRaises(Refus):
+            r.fusionner(lire_base(), salle, "local")
+
     def test_un_aller_retour_complet(self):
         self.agir("paiement", especes=True)
         self.agir("partage/demarrer", nom="Mathurin")

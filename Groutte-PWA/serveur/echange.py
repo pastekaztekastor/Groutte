@@ -395,6 +395,25 @@ def _avertissements(m, avant, recu, complet):
     return []
 
 
+def _avertissements_a_la_main(m, avant, recu, complet):
+    """Ceux de _avertissements, et ce qu'un staff doit lire dans la fenêtre avant de charger. Un téléphone n'en a pas besoin :
+    relais.py refuse un autre site, et un paquet d'avant le partage sera remplacé par le suivant."""
+    avertissements, dernier = _avertissements(m, avant, recu, complet), dernier_chargement()
+    ici, dans_fichier = (base.get(repartition.PARTAGE.name) or {} for base in (avant, recu))
+    autre = bool(dernier) and dernier["installation"] != m["installation"]
+    if lieu.LOCAL and autre and ici.get("actif"):
+        avertissements.append(f"Ce fichier vient d'un autre site ({m['provenance']}) que la base d'ici ({dernier['provenance']}) : "
+                              "tout ce qui a été saisi à la salle sera effacé.")
+    if lieu.LOCAL and not dans_fichier.get("actif"):
+        avertissements.append("Le partage n'était pas démarré quand ce fichier a été exporté : on ne pourra rien saisir à la salle. "
+                              "Sur le site, démarre le partage, puis refais un export.")
+    if not lieu.LOCAL and autre:
+        avertissements.append("Cette base vient d'un autre serveur de la salle que la dernière chargée : ses tournois remplaceront ceux d'ici.")
+    if not lieu.LOCAL and dans_fichier.get("id") != ici.get("id"):
+        avertissements.append("Le partage a été arrêté puis redémarré depuis : ce qui a changé dans les tournois sur le site entre les deux sera remplacé.")
+    return avertissements
+
+
 def _elements(contenu):
     """{clé: contenu} des éléments d'un fichier (une dépense, un compte, un post), pour compter ce qui change."""
     def cle(prefixe, x):
@@ -442,7 +461,7 @@ def controler(d):
     return {"echange_controle": {
         "transfert": ident, "provenance": m["provenance"], "exporte_le": m["exporte_le"], "par": m["par"],
         "complet": complet, "changements": _changements(avant, apres), "photos": len([p for p in photos if "-a." not in p]),
-        "avertissements": _avertissements(m, avant, recu, complet)}}
+        "avertissements": _avertissements_a_la_main(m, avant, recu, complet)}}
 
 
 # --- Sauvegarder, écrire, revenir en arrière ------------------------------------------------------------

@@ -6,9 +6,9 @@ il n'y a jamais deux versions à départager.
 
 - reglages/partage.json dit où va chaque domaine ; ici, de quoi il est fait (fichiers, champs) et quelles actions l'écrivent.
 - data/partage.json : {"id", "actif": bool, "depuis", "par", "proprietaires": {domaine: "site" | "local"}, "arrete",
-  "empreinte"}. Écrit par le site seulement, il voyage avec la base. Absent ou inactif, le site garde tous ses droits.
+  "empreinte", "anciens": les id des partages d'avant}. Écrit par le site seulement, il voyage avec la base. Absent ou inactif, le site garde tous ses droits.
   La répartition y est recopiée au démarrage : changer le réglage en cours de route ne donne pas deux propriétaires.
-- « id » reconnaît le partage : le site refuse la base d'un partage qui n'est pas le sien.
+- « id » reconnaît le partage : le site refuse la base d'un partage qu'il n'a pas démarré, et prévient si ce n'est pas le dernier.
 
 La salle, avant son premier chargement, n'est pas bridée : elle n'a encore rien à protéger. Chargée mais sans partage
 actif, elle ne modifie rien.
@@ -199,7 +199,7 @@ def fusionner(ici, recu, origine):
     if origine == LOCAL:
         if not p_ici.get("actif"):
             raise Refus("le partage est arrêté : démarre-le (Site et salle), puis recharge ce fichier")
-        if not meme:
+        if not meme and p_recu.get("id") not in p_ici.get("anciens", []):
             raise Refus("ce fichier vient d'un ancien partage avec la salle : il écraserait des données plus récentes")
         inconnus = sorted(noms_cites(recu) - set(ici.get("comptes.json") or {}))
         if inconnus:
@@ -269,8 +269,10 @@ def demarrer(d):
     if LOCAL not in repartition.values():
         raise Refus("aucune donnée n'est confiée à la salle (reglages/partage.json)")
     reprise = proprietaires(ancien) == repartition and ancien.get("empreinte") == empreinte(repartition)
+    # Arrêté par erreur, puis un tournoi modifié sur le site : la base de la salle se reprend encore, après un avertissement.
+    anciens = ancien.get("anciens", []) if reprise else [*ancien.get("anciens", []), *([ancien["id"]] if ancien.get("id") else [])]
     ecrire_json(PARTAGE, {"id": ancien["id"] if reprise else nouvel_id(), "actif": True, "depuis": maintenant(), "par": d.nom,
-                          "proprietaires": repartition})
+                          "proprietaires": repartition, "anciens": anciens})
     staff.noter(d, "partage-demarre")
     return {"partage_repris": reprise}
 
