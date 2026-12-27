@@ -398,6 +398,23 @@ class Echange(unittest.TestCase):
             self.assertEqual(photo_des_donnees(), avant)
             self.assertFalse(echange.EN_COURS.exists())
 
+    def test_la_fenetre_previent_des_fichiers_mal_choisis(self):
+        echange.repartition.FICHIERS = (*FICHIERS, "partage.json")   # setUp la remet
+        with self.sur("site"):
+            oublie = self.exporter()
+            self.poser("partage.json", {"id": "p1", "actif": True})
+            bon = self.exporter()
+        shutil.copytree(RACINE / "data-site", RACINE / "data-essai")
+        with self.sur("essai"):
+            (DATA / "echange.json").unlink()   # un autre site, avec les mêmes données
+            autre = self.exporter()
+        with self.sur("salle"):
+            self.assertIn("pas démarré", self.controler(oublie)["avertissements"][0])
+            self.assertEqual(self.controler(bon)["avertissements"], [])
+            self.charger(bon)
+            self.poser("partage.json", {"id": "p1", "actif": True})
+            self.assertIn("autre site", self.controler(autre)["avertissements"][0])
+
     def test_celui_qui_charge_doit_rester_staff(self):
         with self.sur("site"):
             base = self.refaire(self.exporter(), lambda m, f: f.update({"donnees/comptes.json": json.dumps(comptes(Paul=True)).encode()}))
