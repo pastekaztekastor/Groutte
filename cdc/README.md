@@ -28,7 +28,8 @@ Le brouillon d'origine, avec toutes les questions et réponses, est dans [archiv
   - Un staff peut remettre un code à zéro.
   - Les comptes sont dans un fichier JSON de `data/`, qu'on peut aussi modifier à la main.
 - **Quand une règle n'est pas encore tranchée, c'est un réglage du staff** : répartition de la salle, mode de remboursement, LLM.
-- **Le réseau au gîte est inconnu.** Le mode hors ligne (un Raspberry Pi avec un hotspot wifi) est reporté. S'il devient nécessaire, une page Staff expliquera comment le mettre en place.
+- **Il n'y a pas de réseau utilisable sur place** : pas d'internet et une 4G trop faible. Une Raspberry Pi y sert l'appli à la même adresse que le site : voir [Hors ligne](staff/hors-ligne.md) et [Site et salle](staff/site-et-salle.md).
+  - **Ailleurs, l'appli s'ouvre sur les dernières données reçues**, avec leur date. Rien ne s'y modifie sans réseau, sauf une nouvelle [dépense](budget/depenses.md), qui attend sur le téléphone. Il faut avoir ouvert l'appli une fois avec du réseau après chaque mise en ligne.
 - **Hors de l'outil** : le nettoyage de fin de séjour.
 
 ## Périmètre
@@ -37,7 +38,7 @@ Le brouillon d'origine, avec toutes les questions et réponses, est dans [archiv
 
 **Dehors** :
 - le nettoyage de fin de séjour (hors de l'outil) ;
-- les pages de priorité 5, reportées : le mode hors ligne, le SAM et celles marquées ainsi dans le tableau ;
+- les pages de priorité 5, reportées : le SAM et celles marquées ainsi dans le tableau ;
 - ce qui reste en [Questions ouvertes](#questions-ouvertes) n'est pas codé tant que ce n'est pas tranché.
 
 ## Rôles (`roles.json`)
@@ -149,6 +150,7 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Communauté | [Messages](communaute/messages.md)                      | 4        |          |
 | Tournois   | [En direct](tournois/en-direct.md)                      | 4        | rédigé   |
 | Tournois   | [Guilty Gear](tournois/guilty-gear.md)                  | 4        | rédigé   |
+| Tournois   | [Dragon Ball](tournois/dragon-ball.md)                  | 4        | rédigé   |
 | Tournois   | [Multijeux](tournois/multijeux.md)                      | 4        | rédigé   |
 | Tournois   | [Jeux](tournois/jeux.md)                                | 4        |          |
 | Tournois   | [Planning](tournois/planning.md)                        | 4        |          |
@@ -160,7 +162,10 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Gîte       | [SAM](gite/sam.md)                                      | 5        |          |
 | Gîte       | [Clés](gite/cles.md)                                    | 5        |          |
 | Staff      | [Checklist d'avancement](staff/checklist.md)            | 5        |          |
-| Staff      | [Hors ligne](staff/hors-ligne.md)                       | 5        |          |
+| Staff      | [Site et salle](staff/site-et-salle.md)                 | 3        | rédigé   |
+| Staff      | [Exporter et charger la base](staff/echange-base.md)    | 3        | rédigé   |
+| Staff      | [Mise à jour par les téléphones](staff/relais.md)       | 3        | rédigé   |
+| Staff      | [Hors ligne](staff/hors-ligne.md)                       | 3        | rédigé   |
 | Budget     | [Flux](budget/flux.md)                                  | 5        |          |
 | Staff      | [Prévisionnel](staff/previsionnel.md)                   | 5        |          |
 

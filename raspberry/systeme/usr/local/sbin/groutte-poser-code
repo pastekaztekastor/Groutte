@@ -1,0 +1,24 @@
+#!/bin/sh
+# Remplace le code de l'appli par l'archive reçue sur l'entrée (raspberry/empaqueter.sh), sans toucher à data/ ni à
+# secrets/. L'ancien code reste dans /srv/groutte/code-precedent.
+set -eu
+app=/srv/groutte/app
+neuf=/srv/groutte/code-neuf
+avant=/srv/groutte/code-precedent
+rm -rf "$neuf"
+mkdir -p "$neuf" "$app"
+tar -x --no-same-owner -C "$neuf" -f -
+for element in socle/serveur/app.py serveur reglages static passenger_wsgi.py VERSION; do
+	[ -e "$neuf/$element" ] || { echo "archive incomplète : $element manque" >&2; exit 1; }
+done
+rm -rf "$avant"
+mkdir "$avant"
+for element in socle serveur reglages static passenger_wsgi.py VERSION; do
+	[ ! -e "$app/$element" ] || mv "$app/$element" "$avant/"
+	mv "$neuf/$element" "$app/"
+done
+rmdir "$neuf"
+chown appli:appli "$app"
+sync
+[ ! -d /run/systemd/system ] || systemctl restart groutte-appli
+echo "Code posé : $(cat "$app/VERSION")"

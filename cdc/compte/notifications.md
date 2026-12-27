@@ -98,7 +98,7 @@ Notifications
 - **Une relance vers quelqu'un qui a coupé « Mes comptes »** est refusée, avec la raison affichée, comme dans NextSession.
 - **Notifications indisponibles sur le serveur** (le module `cryptography` est absent) : la page le dit, et tout le reste de l'appli marche.
 - **Sur iPhone**, les notifications ne marchent que dans l'appli installée depuis Safari (iOS 16.4 et plus). Dans le navigateur, la page invite à installer l'appli.
-- **Hors ligne au gîte** (sur le Raspberry Pi), il n'y a pas de notifications. Voir [Hors ligne](../staff/hors-ligne.md).
+- **Hors ligne au gîte** (sur le Raspberry Pi), il n'y a pas de notifications : la page le dit, et renvoie à Quoi de neuf, où tout arrive quand même. Voir [Hors ligne](../staff/hors-ligne.md).
 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->

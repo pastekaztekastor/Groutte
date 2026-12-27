@@ -1,0 +1,110 @@
+#!/usr/bin/python3
+"""Les données de l'appli face aux coupures de courant.
+
+    groutte-donnees sauvegarder   une copie de data/ dans /srv/groutte/sauvegardes (toutes les 10 minutes)
+    groutte-donnees verifier      avant le démarrage de l'appli : si un fichier est illisible, remet la dernière bonne copie
+
+La copie est prise sous le verrou de l'appli, donc jamais au milieu d'une action. Les images ne changent jamais : la
+copie pointe vers le même fichier (lien), sans prendre de place. data/echange/ (chargement de la base) est laissé de côté.
+"""
+import fcntl
+import json
+import os
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+
+RACINE = Path(os.environ.get("GROUTTE_RACINE", "/srv/groutte"))
+DONNEES = RACINE / "app" / "data"
+COPIES = RACINE / "sauvegardes"
+GARDEES = 150   # un jour entier, à une copie toutes les 10 minutes
+A_PART = ("echange", ".verrou")
+
+
+def abimes(dossier):
+    """Les fichiers JSON illisibles : vides ou tronqués par une coupure."""
+    mauvais = []
+    for fichier in sorted(dossier.glob("*.json")):
+        try:
+            json.loads(fichier.read_text(encoding="utf-8"))
+        except ValueError:
+            mauvais.append(fichier.name)
+    return mauvais
+
+
+def copies():
+    """Les copies terminées, la plus récente en dernier. Rangées par numéro : l'horloge peut se tromper."""
+    return sorted((d for d in COPIES.glob("[0-9]*_*") if d.is_dir() and not d.name.endswith(".tmp")), key=lambda d: d.name)
+
+
+def empreinte(dossier):
+    return sorted((str(f.relative_to(dossier)), f.stat().st_size, f.stat().st_mtime_ns)
+                  for f in dossier.rglob("*") if f.is_file() and f.relative_to(dossier).parts[0] not in A_PART)
+
+
+def lier_ou_copier(source, cible):
+    """Un média est immuable : un lien suffit. Tout le reste est réécrit par l'appli : une vraie copie."""
+    if "medias" in Path(source).parts:
+        os.link(source, cible)
+    else:
+        shutil.copy2(source, cible)
+        with open(cible, "rb") as f:
+            os.fsync(f.fileno())
+
+
+def sauvegarder():
+    if not DONNEES.is_dir():
+        return
+    COPIES.mkdir(exist_ok=True)
+    for reste in COPIES.glob("*.tmp"):
+        shutil.rmtree(reste)
+    anciennes = copies()
+    with open(DONNEES / ".verrou", "w") as verrou:
+        fcntl.flock(verrou, fcntl.LOCK_EX)
+        if abimes(DONNEES):
+            raise SystemExit(f"pas de copie, fichiers illisibles : {', '.join(abimes(DONNEES))}")
+        if anciennes and empreinte(anciennes[-1]) == empreinte(DONNEES):
+            return
+        numero = int(anciennes[-1].name.split("_")[0]) + 1 if anciennes else 1
+        cible = COPIES / f"{numero:06d}_{datetime.now():%Y-%m-%d-%H%M}"
+        temporaire = cible.with_name(cible.name + ".tmp")
+        shutil.copytree(DONNEES, temporaire, ignore=lambda d, noms: A_PART if Path(d) == DONNEES else (),
+                        copy_function=lier_ou_copier)
+    os.sync()
+    temporaire.rename(cible)
+    for vieille in copies()[:-GARDEES]:
+        shutil.rmtree(vieille)
+
+
+def verifier():
+    if not DONNEES.is_dir():
+        return
+    mauvais = abimes(DONNEES)
+    if not mauvais:
+        return
+    print(f"Fichiers illisibles : {', '.join(mauvais)}")
+    for copie in reversed(copies()):
+        if abimes(copie):
+            continue
+        # Le dossier entier : un seul fichier d'avant, au milieu des autres, rendrait les comptes faux.
+        neuf = DONNEES.with_name("data-neuf")
+        shutil.rmtree(neuf, ignore_errors=True)
+        shutil.copytree(copie, neuf)
+        if (DONNEES / "echange").is_dir():
+            shutil.copytree(DONNEES / "echange", neuf / "echange")
+        cote = RACINE / f"abime-{datetime.now():%Y-%m-%d-%H%M%S}"
+        os.sync()
+        DONNEES.rename(cote)
+        neuf.rename(DONNEES)
+        os.sync()
+        print(f"Copie {copie.name} remise en place, l'ancien dossier est dans {cote}")
+        return
+    print("Aucune bonne copie : l'appli démarre avec les données telles quelles")
+
+
+if __name__ == "__main__":
+    actions = {"sauvegarder": sauvegarder, "verifier": verifier}
+    if len(sys.argv) != 2 or sys.argv[1] not in actions:
+        raise SystemExit(__doc__)
+    actions[sys.argv[1]]()

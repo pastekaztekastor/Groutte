@@ -15,12 +15,15 @@
   },
   {
    "id": "kingoffighters",
-   "nom": "King of Fighters",
-   "role": {"id": "tournoi-kof", "nom": "KOF"},
-   "description": "Combats en versus par équipes de trois. Chaque joueur une vie pour conquérir la coupe.",
-   "prerequis": ["Trouver deux coéquipier (ou on t'en trouve)", "Une manette si tu en as une"],
+   "nom": "Tournoi Dragon Ball",
+   "format": "rondes",
+   "manches_gagnantes": 3,
+   "taille_equipe": 3,
+   "role": {"id": "tournoi-kof", "nom": "Dragon Ball"},
+   "description": "Combats en versus par équipes de trois. L'équipe reste la même du début à la fin, et le score est celui de l'équipe.",
+   "prerequis": ["Trouver deux coéquipiers (ou on t'en trouve)", "Une manette si tu en as une"],
    "jeux": [
-    {"nom": "King Of Fighters XV", "steam": "https://store.steampowered.com/app/1498570/THE_KING_OF_FIGHTERS_XV/"}
+    {"nom": "Dragon Ball FighterZ", "steam": "https://store.steampowered.com/app/678950/DRAGON_BALL_FighterZ/"}
    ]
   },
   {

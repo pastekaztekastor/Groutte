@@ -1,0 +1,14 @@
+# Le câble réseau, si personne n'a donné d'adresse en deux minutes : la box de la salle, DHCP coupé. Elle ne fait plus que
+# le Wi-Fi, et la Raspberry donne les adresses et les noms.
+[connection]
+id=groutte-salle
+uuid=5b1f6b52-0c0c-4d0e-9d55-28120000000b
+type=ethernet
+autoconnect-priority=5
+
+[ipv4]
+method=shared
+address1=10.28.13.1/24
+
+[ipv6]
+method=disabled

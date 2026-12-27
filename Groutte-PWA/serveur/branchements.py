@@ -14,6 +14,7 @@ import llm
 import menu
 import mes_comptes
 import reglages_compta
+import repartition
 import sejour
 import suivi
 import taches
@@ -185,6 +186,12 @@ def proteger(d, qui, action):
 
 # --- Vérifications ------------------------------------------------------------------------------------
 
-apres_action(lits.verifier_manques)            # une nuit en manque de matelas ou de duvets : le staff le sait
+@apres_action
+def verifier_literie(config):
+    """Une nuit en manque de matelas ou de duvets : le staff le sait (écrit dans lits.json, donc là où il se modifie)."""
+    if repartition.modifiable("sejour"):
+        lits.verifier_manques(config)
+
+
 au_chargement(taches.verifier)                 # rappels datés (créances, remboursements)
 apres_inscription(gite_salle.prevenir_inscription)   # une inscription tardive est à accepter par l'hébergeur

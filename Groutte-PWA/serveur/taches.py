@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 
 import creances
 import mes_comptes
+import repartition
 from donnees import TACHES
 from stockage import ecrire_json, lire_json, maintenant, verrou
 
@@ -19,6 +20,8 @@ INTERVALLE = timedelta(minutes=5)
 
 
 def verifier(config):
+    if not repartition.modifiable("argent"):   # l'autre serveur s'en charge : pas de confirmation d'office des deux côtés
+        return
     derniere = lire_json(TACHES, {}).get("derniere", "")
     if derniere and datetime.now() - datetime.fromisoformat(derniere) < INTERVALLE:
         return

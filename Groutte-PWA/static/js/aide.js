@@ -4,6 +4,7 @@ import { estInstallee } from "./installation.js";
 import { resumeFiche } from "./fiche.js";
 import { resumeRembourser } from "./rembourser.js";
 import { nonLus } from "./pings.js";
+import { aLaSalle } from "./lieu.js";
 
 /* #reglages : Réglages et aide, tout ce qui se règle une fois, une ligne par page. */
 
@@ -26,6 +27,6 @@ export function vueAide() {
     el("h2", {}, "Besoin d'aide ?"),
     el("div", { class: "liste-groupee groupe-1" },
       ligne("#faq", "fa-aide", "Questions fréquentes", "Qui paie quoi, comment ça marche"),
-      ligne("#contact", "fa-contact", "Contacter le staff", app.etat.discord_gestion ? "Discord, téléphone" : "Par téléphone")),
+      ligne("#contact", "fa-contact", "Contacter le staff", app.etat.discord_gestion && !aLaSalle() ? "Discord, téléphone" : "Par téléphone")),
   ];
 }

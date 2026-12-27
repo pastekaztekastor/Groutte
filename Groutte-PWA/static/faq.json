@@ -137,6 +137,7 @@
           "question": "J'ai payé pour le groupe : je fais quoi ?",
           "court": "Dans Argent, touche « J'ai payé pour les autres », ajoute la photo du ticket et envoie. Un staff la valide, ou te la renvoie avec un motif ; une fois validée, elle compte dans les comptes de chacun.",
           "detail": [
+            "Pas de réseau ? Saisis-la quand même : elle attend sur ton téléphone, et part quand tu ouvres l'appli avec du réseau.",
             "Brouillon → En attente → Validée. Si tu quittes la page sans envoyer, le brouillon est gardé et tu peux le modifier. Une fois envoyée, elle ne se modifie plus.",
             "C'est un autre staff qui valide, ou le staff lui-même s'il est seul. S'il refuse, la dépense revient en brouillon avec un motif : corrige-la et renvoie-la.",
             "Les parts de chacun sont calculées et figées au moment de la validation."

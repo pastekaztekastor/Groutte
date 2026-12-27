@@ -1,0 +1,22 @@
+#!/usr/bin/python3
+"""Avance l'horloge d'après le téléphone d'un staff (serveur/horloge.py écrit l'heure reçue dans /run/groutte/heure).
+
+Sans pile, une Raspberry repart après une panne à l'heure où elle s'est arrêtée : elle ne peut qu'être en retard. On
+n'avance donc que vers l'avant, et de 60 jours au plus. Dès qu'internet a donné l'heure, le téléphone n'est plus écouté."""
+import os
+import time
+from pathlib import Path
+
+AVANCE_MIN, AVANCE_MAX = 30, 60 * 86400
+HORLOGE = Path("/var/lib/systemd/timesync/clock")   # la date de ce fichier : l'heure de départ après une panne
+
+if not Path("/run/systemd/timesync/synchronized").exists():
+    heure = int(Path("/run/groutte/heure").read_text()[:20])
+    ecart = heure - time.time()
+    if AVANCE_MIN < ecart < AVANCE_MAX:
+        time.clock_settime(time.CLOCK_REALTIME, heure)
+        if HORLOGE.exists():
+            os.utime(HORLOGE)
+        print(f"Horloge avancée de {ecart:.0f} secondes")
+    elif abs(ecart) >= AVANCE_MIN:
+        print(f"Heure du téléphone refusée : écart de {ecart:.0f} secondes")

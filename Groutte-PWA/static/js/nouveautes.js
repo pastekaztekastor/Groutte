@@ -21,7 +21,7 @@ export function lireCellesDe(page, adresse) {
   ids.forEach(id => envoyes.add(id));
   // Après le dessin en cours, et sans redessiner sous un champ où l'on tape.
   setTimeout(async () => {
-    if (!await envoyer("pings/lu", { ids }, { siLibre: true })) ids.forEach(id => envoyes.delete(id));
+    if (!await envoyer("pings/lu", { ids }, { siLibre: true, discret: true })) ids.forEach(id => envoyes.delete(id));
   });
 }
 

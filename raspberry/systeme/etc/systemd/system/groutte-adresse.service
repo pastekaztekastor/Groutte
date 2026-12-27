@@ -1,0 +1,14 @@
+[Unit]
+Description=Groutte : l'adresse 10.28.12.1, même sans Wi-Fi
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Le nom de l'appli mène à 10.28.12.1, l'adresse du Wi-Fi intégré. S'il tombe en panne, elle disparaît, et la box ne
+# servirait plus à rien. Posée aussi sur l'interface interne, elle répond toujours.
+ExecStart=/usr/sbin/ip address replace 10.28.12.1/32 dev lo
+
+[Install]
+WantedBy=multi-user.target

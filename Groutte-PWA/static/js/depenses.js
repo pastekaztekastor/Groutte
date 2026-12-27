@@ -2,8 +2,11 @@ import { app, el, icone, avatar, estStaff, qui, sansAccent, envoyer, notifier, a
   televerserImage, reduireImage, boutonIcone } from "./commun.js";
 import { euros, enSaisie, lireEuros } from "./paiement.js";
 import { ouvrirVisionneuse } from "./visionneuse.js";
+import { envoyerOuGarder, gardees, partEnCours, mettreEnPause, photoGardee, renvoyer, retirer } from "./hors-ligne.js";
+import { aLaSalle } from "./lieu.js";
 
 /* Argent > Ce que j'ai payé. #depenses : la liste de mes dépenses. #depenses/nouvelle : « J'ai payé pour les autres ».
+   #depenses/tel-<numéro> : une nouvelle dépense gardée sur ce téléphone, qui attend le réseau.
    #depenses/<id> : une dépense (modifiable tant qu'elle est en brouillon, chez son auteur). Le détail sert aussi à Staff > Validation.
    Brouillon -> En attente (envoyée) -> Validée par un staff ; un refus la remet en brouillon, avec un motif. */
 
@@ -44,11 +47,85 @@ export function vueDepenses() {
   const groupes = [["À finir", "brouillon"], ["Le staff vérifie", "attente"], ["Partagées", "validee"]]
     .map(([titre, etat]) => [titre, mesDepenses().filter(d => d.etat === etat)]).filter(([, l]) => l.length);
   return [
-    !groupes.length && el("p", { class: "doux" }, "Rien pour l'instant. Tu as payé quelque chose pour les autres ? Dis-le ici : ils te rembourseront."),
+    vueGardees(),
+    !groupes.length && !depensesGardees().length && el("p", { class: "doux" }, "Rien pour l'instant. Tu as payé quelque chose pour les autres ? Dis-le ici : ils te rembourseront."),
     groupes.map(([titre, l]) => [el("h2", {}, titre), el("div", { class: "liste-groupee liste-elements" }, l.map(d => ligneDepense(d, "#depenses/" + d.id)))]),
     el("p", { class: "note" }, el("a", { href: "#faq/paye-pour-groupe" }, "Comment ça marche ?")),
   ];
 }
+
+/* --- Sans réseau -------------------------------------------------------------------------------------------
+   Une nouvelle dépense attend sur le téléphone que le site réponde (hors-ligne.js du socle), photo comprise. L'argent
+   se modifie sur le site : à la salle aussi, elle attend de le retrouver. Un brouillon déjà sur le site, lui, demande
+   du réseau : deux versions seraient à départager. */
+
+const ROUTE = "depenses/enregistrer";
+const SITE = "principal";   // le nom que le socle donne au site en ligne (environnement.py)
+export const depensesGardees = () => gardees(ROUTE);
+const numeroGardee = argument => argument?.startsWith("tel-") ? argument.slice(4) : "";
+const trouverGardee = argument => depensesGardees().find(x => x.id === numeroGardee(argument));
+const resumeGardee = corps => `${corps.motif || "dépense sans motif"}, ${euros(corps.montant)}`;
+const etatGardee = x => x.erreur ? "À corriger" : partEnCours(x.id) ? "Envoi en cours" : aLaSalle() ? "Partira vers le site" : "Attend le réseau";
+
+function vueGardees() {
+  const l = depensesGardees();
+  return l.length > 0 && [
+    el("h2", {}, "Sur ce téléphone"),
+    el("div", { class: "liste-groupee liste-elements" }, l.map(x => el("a", { class: "ligne ligne-depense", href: "#depenses/tel-" + x.id },
+      el("span", { class: "ligne-texte" },
+        el("span", { class: "rangee-depense" }, el("span", { class: "doux petit" }, dateCourte(x.corps.date)), el("strong", {}, x.corps.motif || "Sans motif")),
+        el("span", { class: "rangee-depense" }, x.erreur ? el("span", { class: "badge refus" }, "à corriger") : el("span", { class: "etat-depense attente" }, etatGardee(x)))),
+      el("span", { class: "ligne-valeur montant" }, euros(x.corps.montant))))),
+    el("p", { class: "note" }, "Personne d'autre ne les voit encore. Elles partent toutes seules quand tu ouvres l'appli et que le site répond."),
+  ];
+}
+
+/* La reprendre dans le formulaire : elle ne part plus tant qu'on n'a pas fini, et garde son numéro (envois.py). */
+async function modifierGardee(x) {
+  if (partEnCours(x.id)) return notifier("Elle est en train de partir : attends un peu.");
+  mettreEnPause(x.id, true);
+  const photo = x.photo ? await photoGardee(x.id).catch(() => null) : null;
+  formulaires.nouvelle = { ...x.saisie, ticket: x.corps.ticket || "", envoi: x.id, origine: undefined, garde: false,
+    fichier: photo && new File([photo], "ticket", { type: photo.type }) };
+  location.replace("#depenses/nouvelle");
+}
+
+function vueGardee(x) {
+  const supprimer = async () => {
+    if (partEnCours(x.id)) return notifier("Elle est en train de partir : attends un peu.");
+    if (!confirm("Supprimer cette dépense du téléphone ? Si elle était déjà arrivée sur le site, elle y reste.")) return;
+    await retirer(x.id);
+    location.replace("#depenses");
+  };
+  const envoyerMaintenant = async () => {
+    const issue = await renvoyer(x.id);
+    if (issue === "envoye") { notifier("Envoyée.", true); location.replace("#depenses"); }
+    else if (issue === "garde") notifier(aLaSalle() ? "Ici, c'est le serveur de la salle : elle partira quand le site répondra." : "Le site ne répond pas : elle reste sur ton téléphone.");
+  };
+  return [
+    el("section", { class: "carte entete-depense" },
+      el("div", { class: "rangee" }, el("strong", {}, x.corps.motif || "Sans motif"), el("span", { class: "doux" }, `· ${dateCourte(x.corps.date)}`)),
+      el("p", { class: "montant-grand" }, euros(x.corps.montant)),
+      el("span", { class: "etat-depense attente" }, etatGardee(x) + (x.photo ? " · avec la photo" : ""))),
+    x.erreur && el("section", { class: "carte bandeau" }, el("p", {}, el("strong", {}, "Refusée par le site : "), x.erreur, ".")),
+    el("p", { class: "note" }, `${x.corps.envoyer ? "Une fois arrivée, un staff la vérifie." : "C'est un brouillon : une fois arrivé, il reste à l'envoyer."} Ne supprime pas l'appli d'ici là : la dépense n'est que sur ce téléphone.`),
+    el("div", { class: "actions" },
+      el("button", { class: "btn principal large", type: "button", onclick: envoyerMaintenant }, "Envoyer maintenant"),
+      el("button", { class: "btn large", type: "button", onclick: () => modifierGardee(x) }, "Modifier"),
+      el("button", { class: "btn danger large", type: "button", onclick: supprimer }, "Supprimer")),
+  ];
+}
+
+/* Une nouvelle dépense : envoyée, ou gardée. Renvoie l'issue (hors-ligne.js), et vide le formulaire si elle est partie ou gardée. */
+async function enregistrerNouvelle(f, corps) {
+  const photo = f.fichier && ["ticket", await reduireImage(f.fichier, 3000, 0.85)];
+  const { issue, corps: parti } = await envoyerOuGarder(ROUTE, { ...corps, ticket: f.fichier ? "" : f.ticket },
+    { resume: resumeGardee(corps), saisie: { ...f, fichier: null }, photo, lieu: SITE, id: f.envoi });
+  if (issue === "envoye" || issue === "garde") delete formulaires.nouvelle;
+  else if (parti.ticket) Object.assign(f, { ticket: parti.ticket, fichier: null });   // refusée, mais la photo est déjà sur le site
+  return issue;
+}
+const GARDEE = () => aLaSalle() ? "Gardée sur ton téléphone : elle partira quand le site répondra." : "Pas de réseau : gardée sur ton téléphone, elle partira toute seule.";
 
 /* --- Saisie ------------------------------------------------------------------------------------------------
    Le formulaire garde son brouillon ici (la page se redessine toutes les 30 s) ; les champs le mettent à jour
@@ -231,6 +308,7 @@ async function lireTicket(id, f) {
     notifier(f.erreurLecture);
   }
   if (!id) {
+    if (f.envoi) { await retirer(f.envoi); delete f.envoi; }   // elle est maintenant sur le site : plus rien à envoyer d'ici
     formulaires[depense] = f;
     if (formulaires.nouvelle === f) delete formulaires.nouvelle;
     if (location.hash === "#depenses/nouvelle") location.replace("#depenses/" + depense);
@@ -309,36 +387,61 @@ async function sauver(id, f, action) {
   if (action === "envoyer") {
     if (simple(f) && !f.categories[0]?.categorie) return notifier("Dis ce que c'était surtout, ou choisis Un mélange.");
     if (f.mode !== "communaute" && f.concernes.every(n => n === app.moi)) return notifier("Il n'y a que toi : ajoute ceux pour qui tu as payé.");
+    // Ce que le site refuserait se dit tout de suite : sans réseau, sa réponse viendrait bien plus tard.
+    if (!f.motif.trim()) return notifier("Dis ce que c'était.");
+    if (lireEuros(f.montant) === 0) return notifier("Le montant doit être plus grand que zéro.");
+    if (lireEuros(f.montant) && f.mode !== "egales" && !simple(f) && totalLignes(f) !== lireEuros(f.montant)) return notifier(texteTotal(f));
   }
   const envoi = action !== "brouillon";
   const montant = lireEuros(f.montant);
   if (montant === null && (envoi || f.montant)) return notifier("Indique un montant valable, par exemple 12,50.");
   if (action === "valider" && !confirm(`Valider « ${f.motif} » (${euros(montant)}) ? Elle ne se modifiera plus.`)) return;
+  if (!id) {
+    if (f.garde) return;   // un second toucher pendant l'envoi
+    f.garde = true;
+    try {
+      const issue = await enregistrerNouvelle(f, { ...contenuDe(f, montant), envoyer: action === "envoyer", valider: false });
+      if (issue !== "envoye" && issue !== "garde") return;
+      notifier(issue === "garde" ? GARDEE() : "Envoyé : un staff vérifie, puis chacun saura ce qu'il te doit.", true);
+      location.replace("#depenses");
+    } finally { f.garde = false; }
+    return;
+  }
   const ticket = await envoyerPhoto(f);
   if (ticket === null) return;
-  const corps = { ...contenuDe(f, montant), ticket, envoyer: action === "envoyer", valider: action === "valider" };
-  if (id) corps.id = id;
-  if (!await envoyer("depenses/enregistrer", corps)) return;
-  delete formulaires[id || "nouvelle"];
+  const corps = { ...contenuDe(f, montant), ticket, envoyer: action === "envoyer", valider: action === "valider", id };
+  if (!await envoyer(ROUTE, corps)) return;
+  delete formulaires[id];
   notifier({ brouillon: "Brouillon enregistré.", envoyer: "Envoyé : un staff vérifie, puis chacun saura ce qu'il te doit.", valider: "Dépense validée." }[action], true);
   if (location.hash.startsWith("#validation")) location.replace("#validation");
-  else location.replace(envoi || !id ? "#depenses" : "#depenses/" + id);
+  else location.replace(envoi ? "#depenses" : "#depenses/" + id);
 }
 
-/* Quitter la page garde ce qui est saisi : un brouillon, sur le serveur, à retrouver dans « Ce que j'ai payé ». Sans photo
+/* Quitter la page garde ce qui est saisi : un brouillon, sur le serveur (ou ici, sans réseau), à retrouver dans « Ce que j'ai payé ». Sans photo
    ni montant ni motif, il n'y a rien à garder ; après l'envoi, le formulaire n'existe plus et rien ne part. */
 const empreinte = f => JSON.stringify([f.date, f.motif, f.montant, f.mode, f.ticket, f.fichier?.name, f.concernes, f.exacts, f.categories, f.melange]);
 
 async function garder(cle) {
   const f = formulaires[cle];
+  if (f?.envoi && !f.garde && f.origine === empreinte(f)) {   // reprise du téléphone, et pas touchée : elle attend comme avant
+    mettreEnPause(f.envoi, false);
+    delete formulaires[cle];
+    return afficher();
+  }
   if (!f || f.lecture || f.garde || f.origine === empreinte(f) || !(f.motif.trim() || f.montant || f.fichier || f.ticket)) return;
   const montant = lireEuros(f.montant);
   if (montant === null && f.montant) return;   // montant illisible : le formulaire reste tel quel dans cette page
   f.garde = true;
   try {
+    if (cle === "nouvelle") {
+      const issue = await enregistrerNouvelle(f, { ...contenuDe(f, montant), envoyer: false });
+      if (issue === "envoye") notifier("Gardé dans « Ce que j'ai payé », à finir quand tu veux.", true);
+      if (issue === "garde") notifier(GARDEE(), true);
+      return afficher();
+    }
     const ticket = await envoyerPhoto(f);
     if (ticket === null) return;
-    if (await envoyer("depenses/enregistrer", { ...contenuDe(f, montant), ticket, ...(cle === "nouvelle" ? {} : { id: cle }) })) {
+    if (await envoyer(ROUTE, { ...contenuDe(f, montant), ticket, id: cle })) {
       delete formulaires[cle];
       notifier("Gardé dans « Ce que j'ai payé », à finir quand tu veux.", true);
     }
@@ -428,19 +531,27 @@ export function detailDepense(d, actions = null) {
 }
 
 export function vueDepense(id) {
+  if (numeroGardee(id)) {
+    const x = trouverGardee(id);
+    return x ? vueGardee(x) : el("p", { class: "doux" }, "Cette dépense n'est plus sur ce téléphone : elle est arrivée sur le site, ou tu l'as supprimée.");
+  }
   const d = trouverDepense(id);
   if (!d) return el("p", { class: "doux" }, "Cette dépense n'existe pas, ou tu ne peux pas la voir.");
   if (d.auteur === app.moi && d.etat === "brouillon") return vueSaisie(d);
   return detailDepense(d);
 }
 
-export const titreDepense = id => trouverDepense(id)?.motif || "Dépense";
+export const titreDepense = id => trouverDepense(id)?.motif || trouverGardee(id)?.corps.motif || "Dépense";
 
 export function resumeDepenses() {
   const miennes = mesDepenses();
   const attente = miennes.filter(d => d.etat === "attente").length;
   const refusees = miennes.filter(d => d.etat === "brouillon" && d.refus).length;
   const finir = miennes.filter(d => d.etat === "brouillon").length;
+  const ici = depensesGardees();
+  const bloquees = ici.filter(x => x.erreur).length;
+  if (bloquees) return `${bloquees} à corriger`;
+  if (ici.length) return `${ici.length} sur ce téléphone`;
   return refusees ? `${refusees} à corriger` : finir ? `${finir} à finir` : attente ? `${attente} chez le staff` : miennes.length ? "Tout est partagé" : "Rien pour l'instant";
 }
 

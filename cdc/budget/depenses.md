@@ -151,6 +151,13 @@ L'envoi est refusé si :
 - en mode communauté, la somme des catégories ne tombe pas sur le total ;
 - une personne concernée n'existe pas.
 
+- **Sans réseau**, une nouvelle dépense se saisit quand même, photo comprise. Elle attend **sur ce téléphone**, dans « Ce que j'ai payé », et part toute seule quand l'appli est ouverte et que le site répond.
+  - À la salle, c'est pareil : l'argent se modifie sur le site, la dépense attend donc de le retrouver.
+  - Tant qu'elle attend, on peut la modifier ou la supprimer, et personne d'autre ne la voit.
+  - Elle n'est créée qu'une fois, même si la réponse du site s'est perdue et que le téléphone la renvoie.
+  - Si le site la refuse (comptes clôturés, catégorie supprimée), elle reste sur le téléphone avec le motif, et l'accueil le dit.
+  - Un brouillon déjà sur le site ne se modifie pas sans réseau, et le ticket n'est pas lu tout seul.
+  - Se déconnecter ne l'efface pas ; supprimer l'appli du téléphone, si.
 - L'auteur ne peut plus modifier une dépense En attente ou Validée.
 - L'auteur ne peut pas retirer une dépense En attente : seul un refus du staff la remet en brouillon.
 - Un staff ne peut pas valider sa propre dépense, sauf s'il est le seul staff.
@@ -166,6 +173,7 @@ L'envoi est refusé si :
 
 Les changements de cette fiche après sa première version, datés (documentation vivante).
 
+- 2026-12-24 : une nouvelle dépense se saisit sans réseau (choix de Mathurin), voir les cas limites.
 - 2026-12-24 : « Pour qui ? » : **Tout le groupe** (mode communauté) ou **Certains** (« Même part pour tous » : parts égales ; « Chacun son montant » : montants exacts).
   - Pour tout le groupe, on dit ce que **c'était surtout** (une catégorie) et le montant y va en entier ; **Un mélange** ouvre la répartition par catégorie.
   - Quitter la page garde le brouillon : il n'y a plus de bouton Enregistrer à ne pas oublier.

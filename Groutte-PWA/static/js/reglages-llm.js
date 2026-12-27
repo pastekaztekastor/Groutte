@@ -1,4 +1,5 @@
 import { app, el, icone, envoyer, ouvrirModale, notifier, dateCourte } from "./commun.js";
+import { aLaSalle, sansInternet } from "./lieu.js";
 
 /* #reglages-llm : Staff > Réglages LLM. Une clé d'API par fournisseur (Claude, ChatGPT, Mistral), le fournisseur actif
    parmi ceux dont la clé est testée, et le compteur du mois. Le serveur ne renvoie jamais une clé : seulement ses 4
@@ -81,6 +82,7 @@ function blocFournisseur(id, f) {
 }
 
 export function vueReglagesLlm() {
+  if (aLaSalle()) return sansInternet("Pas d'internet à la salle : la lecture des tickets, et ses clés, se règlent sur le site en ligne.");
   const r = app.etat.reglages_llm;
   const ids = Object.keys(r.fournisseurs);
   const lus = ids.map(id => r.compteur[id] ? `${r.compteur[id]} (${r.fournisseurs[id].nom})` : "").filter(Boolean);
@@ -99,6 +101,7 @@ export function vueReglagesLlm() {
 }
 
 export function resumeReglagesLlm() {
+  if (aLaSalle()) return "Seulement en ligne";
   const r = app.etat.reglages_llm;
   return r.actif ? `Actif : ${r.fournisseurs[r.actif].nom}` : "Aucune clé testée";
 }
