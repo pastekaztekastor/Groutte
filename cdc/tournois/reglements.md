@@ -17,7 +17,7 @@
 - **« Comment ça se joue »** (`#tournoi-regles/<id>`), ouverte depuis la carte du tournoi et depuis ses infos : quelques titres, une ou deux phrases chacun.
 - **Guilty Gear** : tous contre tous, les rencontres, un match, les points, le classement.
 - **Multijeux** : quand jouer, les points, les jeux à score, en un contre un et par équipe, l'égalité, le classement.
-- **King of Fighters** : « Le déroulement de ce tournoi reste à venir », sans page.
+- **Dragon Ball** : les équipes, puis la même chose que Guilty Gear, entre équipes.
 
 ## Actions
 <!-- Chaque bouton ou saisie, et ce qui se passe ensuite. -->
@@ -29,7 +29,7 @@
 
 ## Règles et calculs
 <!-- Formules, répartitions, valeurs par défaut. -->
-- Le texte décrit ce que l'appli calcule : voir [Guilty Gear](guilty-gear.md) et [Multijeux](multijeux.md). Si un calcul change, changer aussi `static/js/regles-tournois.js`.
+- Le texte décrit ce que l'appli calcule : voir [Guilty Gear](guilty-gear.md), [Dragon Ball](dragon-ball.md) et [Multijeux](multijeux.md). Si un calcul change, changer aussi `static/js/regles-tournois.js`.
 
 ## Notifications
 <!-- Qui reçoit quoi, et quand. -->
@@ -42,10 +42,10 @@
 
 ## Questions ouvertes
 <!-- Ce qui n'est pas encore tranché. -->
-- Le déroulement de King of Fighters.
-- Les questions ouvertes de Guilty Gear et de Multijeux : la page dit ce que l'appli fait aujourd'hui.
+- Les questions ouvertes de Guilty Gear, de Dragon Ball et de Multijeux : la page dit ce que l'appli fait aujourd'hui.
 
 ## Historique
+- 2026-12-27 : Dragon Ball remplace King of Fighters, et a sa page.
 - 2026-12-24 : créée à la demande de Mathurin, d'après les messages de Pestolax.
 
 <!-- nav -->

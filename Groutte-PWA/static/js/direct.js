@@ -1,5 +1,5 @@
 import { app, el, avatar, compte, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
-import { donneesTournoi, ligneMatch, valeurJeu } from "./competitions.js";
+import { donneesTournoi, ligneMatch, listeEquipes, monCamp, persosNotes, pileAvatars, valeurJeu } from "./competitions.js";
 
 /* #tournois/<id> : un tournoi suivi en direct, en graphiques, pour tout le monde. Une page courte par question : les
    matchs, le classement, les graphiques, les infos. Rien ne se saisit ici : le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
@@ -37,7 +37,7 @@ function barres(lignes, detail, choisi = null, choisir = null) {
   const maxi = Math.max(1, ...lignes.map(l => l.points));
   return el("div", { class: "liste-groupee" }, lignes.map(l => el(choisir ? "button" : "div", {
     type: choisir && "button", class: "ligne barre-joueur" + (l.nom === choisi ? " choisi" : ""), "aria-pressed": choisir && String(l.nom === choisi), onclick: choisir && (() => choisir(l.nom)) },
-    el("span", { class: "rang" }, l.rang), avatar(l.nom, 32),
+    el("span", { class: "rang" }, l.rang), l.membres ? pileAvatars(l.membres) : avatar(l.nom, 32),
     el("span", { class: "ligne-texte" },
       el("span", { class: "barre-titre" }, el("span", {}, l.nom), el("strong", {}, pluriel(l.points, "point"))),
       el("span", { class: "barre-points", "aria-hidden": "true" }, barre(l.points, maxi)),
@@ -132,16 +132,17 @@ function course(classement, matchs, choisi) {
 
 /* Qui a battu qui : le score de la ligne contre la colonne. */
 function croise(t, joueurs, matchs) {
-  const score = (moi, autre) => {
-    const m = matchs.find(x => (x.a === moi && x.b === autre) || (x.a === autre && x.b === moi));
-    if (!m?.manches.length) return el("td", { "aria-label": "pas joué", "data-lecture": `${moi} contre ${autre} : pas encore joué` }, "\u00b7");
-    const cote = m.a === moi ? "a" : "b";
+  const moi = monCamp(donneesTournoi(t.id));
+  const score = (nom, autre) => {
+    const m = matchs.find(x => (x.a === nom && x.b === autre) || (x.a === autre && x.b === nom));
+    if (!m?.manches.length) return el("td", { "aria-label": "pas joué", "data-lecture": `${nom} contre ${autre} : pas encore joué` }, "\u00b7");
+    const cote = m.a === nom ? "a" : "b";
     const pour = m.manches.filter(c => c === cote).length, contre = m.manches.length - pour;
     const verbe = !m.vainqueur ? "contre" : m.vainqueur === cote ? "bat" : "perd contre";
-    return el("td", { class: m.vainqueur === cote ? "gagne" : m.vainqueur ? "perdu" : "", "data-lecture": `${moi} ${verbe} ${autre}, ${pour}-${contre}${m.vainqueur ? "" : ", en cours"}` }, `${pour}-${contre}`);
+    return el("td", { class: m.vainqueur === cote ? "gagne" : m.vainqueur ? "perdu" : "", "data-lecture": `${nom} ${verbe} ${autre}, ${pour}-${contre}${m.vainqueur ? "" : ", en cours"}` }, `${pour}-${contre}`);
   };
   return tableauCroise(t.id, el("tr", {}, el("td", {}), joueurs.map(n => el("th", { scope: "col" }, pion(n, joueurs)))),
-    joueurs.map(n => el("tr", { class: n === app.moi ? "moi" : "" }, el("th", { scope: "row" }, pion(n, joueurs)),
+    joueurs.map(n => el("tr", { class: n === moi ? "moi" : "" }, el("th", { scope: "row" }, pion(n, joueurs)),
       joueurs.map(autre => autre === n ? el("td", { class: "soi" }) : score(n, autre)))), joueurs.length);
 }
 
@@ -161,19 +162,20 @@ function aSuivre(matchs, enCours) {
 
 function pagesRondes(t) {
   const { tirage, matchs, classement, joueurs } = donneesTournoi(t.id);
+  const moi = monCamp(donneesTournoi(t.id));
   if (!tirage) return [];
   const joues = matchs.filter(m => m.vainqueur).length;
-  const choisi = [suivi, app.moi].find(n => joueurs.includes(n)) || classement[0].nom;
+  const choisi = [suivi, moi].find(n => joueurs.includes(n)) || classement[0].nom;
   const rondes = [...new Set(matchs.map(m => m.ronde))];
   const liste = l => el("div", { class: "liste-groupee" }, l.map(m => ligneMatch(m)));
   // Sans aucun perso noté, rien ne dit que les images existent : on l'explique.
-  const sansPerso = !matchs.some(m => m.perso_a || m.perso_b) && el("p", { class: "doux petit note" },
-    "L'image du perso de chacun s'affichera à côté de ses manches, dès que le staff l'aura choisi en saisissant le match.");
+  const sansPerso = !matchs.some(m => persosNotes(m, "a").length || persosNotes(m, "b").length) && el("p", { class: "doux petit note" },
+    (t.taille_equipe ? "Le perso" : "L'image du perso") + " de chacun s'affichera à côté de ses manches, dès que le staff l'aura choisi en saisissant le match.");
   return [
     ["matchs", "Matchs", () => {
       const enCours = matchs.filter(m => m.manches.length && !m.vainqueur);
       const prochains = aSuivre(matchs, enCours);
-      const miens = matchs.filter(m => !m.vainqueur && [m.a, m.b].includes(app.moi) && !enCours.includes(m) && !prochains.includes(m));
+      const miens = matchs.filter(m => !m.vainqueur && [m.a, m.b].includes(moi) && !enCours.includes(m) && !prochains.includes(m));
       const derniers = finis(matchs).reverse().slice(0, 3);
       return [
         avancement(joues, matchs.length, "matchs joués"), sansPerso,
@@ -188,7 +190,7 @@ function pagesRondes(t) {
       el("p", { class: "doux petit note" }, "Les manches de la ligne contre la colonne. En couleur : la ligne a gagné le match. Un point au milieu : pas encore joué."),
     ]],
     ["classement", "Classement", () => {
-      const joueur = el("select", { "aria-label": "Joueur suivi" }, classement.map(l => el("option", { value: l.nom, selected: l.nom === choisi }, l.nom)));
+      const joueur = el("select", { "aria-label": t.taille_equipe ? "Équipe suivie" : "Joueur suivi" }, classement.map(l => el("option", { value: l.nom, selected: l.nom === choisi }, l.nom)));
       joueur.onchange = () => { suivi = joueur.value; afficher(); };
       return [
         barres(classement, l => `${pluriel(l.victoires, "victoire")}, ${pluriel(l.defaites, "défaite")}${l.valeur !== 1 ? ` · vaut ${pluriel(l.valeur, "point")}` : ""}`),
@@ -235,11 +237,12 @@ function pagesScores(t) {
 const pages = t => t.format === "rondes" ? pagesRondes(t) : t.format === "scores" ? pagesScores(t) : [];
 
 /* `infos` : le bloc complet du tournoi (tournois.js). Seul tant que rien n'est joué, puis le dernier onglet. */
-export function vueTournoiDirect(t, infos) {
+export function vueTournoiDirect(t, blocInfos) {
+  const infos = x => [blocInfos(x), x.taille_equipe > 0 && listeEquipes(x)];
   const jouees = pages(t);
   const saisir = estStaff() && t.format && el("a", { class: "btn large separe", href: "#tournoi/" + t.id }, "Saisir les résultats");
   if (!jouees.length) {
-    return [infos(t), t.format === "rondes" && el("p", { class: "doux petit note separe" }, "Après le tirage au sort, tu verras ici tous les matchs : les deux joueurs, leurs manches, et l'image du perso de chacun quand le staff l'aura choisi."), saisir];
+    return [infos(t), t.format === "rondes" && el("p", { class: "doux petit note separe" }, `Après le tirage au sort, tu verras ici tous les matchs : les deux ${t.taille_equipe ? "équipes" : "joueurs"}, leurs manches, et ${t.taille_equipe ? "le perso" : "l'image du perso"} de chacun quand le staff l'aura choisi.`), saisir];
   }
   programmerRelecture();
   const choix = [...jouees, ["infos", "Infos", () => infos(t)]];

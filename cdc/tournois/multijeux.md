@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Guilty Gear](../tournois/guilty-gear.md) · [Menu](../README.md#les-pages)
+[Précédent : Dragon Ball](../tournois/dragon-ball.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Tournois > Multijeux

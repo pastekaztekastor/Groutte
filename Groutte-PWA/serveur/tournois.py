@@ -2,6 +2,10 @@
 inscrit (data/profils.json, « tournois » : [id]). Chaque tournoi donne un rôle à ses inscrits, comme Chef ou
 Hébergeur : un rôle automatique, affiché dans le carnet d'adresses, sans aucun droit sur l'appli.
 
+« taille_equipe » : un tournoi « rondes » se joue alors entre équipes fixes de ce nombre de joueurs (Dragon Ball), que le
+staff compose parmi les inscrits (competitions.py). L'id « kingoffighters » est celui de Dragon Ball, qui l'a remplacé :
+le changer ferait perdre les inscriptions.
+
 Un tournoi « scores » (Multijeux) prend ses jeux dans les réglages, puis dans data/tournois.json : ceux que le staff a
 ajoutés, modifiés ou retirés depuis l'appli (competitions.py). Ils voyagent donc avec la base, vers la salle et retour.
 """
@@ -27,7 +31,7 @@ def jeux_du_staff(jeux, changes):
 
 def lire():
     """[{"id", "nom", "role": {"id", "nom"}, "description", "prerequis": [..], "jeux": [{"id", "nom", "steam"}],
-    "format", "manches_gagnantes"}] ; au format « scores », un jeu a aussi son « mode », et « retires » liste ceux que le
+    "format", "manches_gagnantes", "taille_equipe" (0 : chacun pour soi)}] ; au format « scores », un jeu a aussi son « mode », et « retires » liste ceux que le
     staff a mis de côté ; les entrées invalides sont ignorées, comme pour roles.json. « format » : comment
     le tournoi se joue dans l'appli (competitions.py), vide s'il n'a que son inscription."""
     try:
@@ -48,6 +52,7 @@ def lire():
                      for j in t.get("jeux", []) if isinstance(j, dict) and isinstance(j.get("nom"), str)],
             "format": t.get("format") if t.get("format") in FORMATS else "",
             "manches_gagnantes": t["manches_gagnantes"] if type(t.get("manches_gagnantes")) is int and t["manches_gagnantes"] > 0 else 3,
+            "taille_equipe": t["taille_equipe"] if type(t.get("taille_equipe")) is int and t["taille_equipe"] > 1 and t.get("format") == "rondes" else 0,
         })
         if tournois[-1]["format"] == "scores":
             tous = jeux_du_staff(tournois[-1]["jeux"], lire_json(TOURNOIS, {}).get(t["id"], {}).get("jeux", {}))

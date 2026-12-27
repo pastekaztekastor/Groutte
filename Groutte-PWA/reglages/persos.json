@@ -1,6 +1,7 @@
 {
- "_aide": "Les persos de Guilty Gear -Strive- proposés dans la saisie d'un match. L'image d'un perso est static/icones/persos/<id>.png (ou .webp) ; sans image, la page montre le début de son nom.",
- "persos": [
+ "_aide": "Les persos proposés dans la saisie d'un match, par tournoi (son id dans tournois.json) : ceux de Guilty Gear -Strive-, puis ceux de Dragon Ball FighterZ. Un id ne sert qu'une fois, tous tournois confondus. L'image d'un perso est static/icones/persos/<id>.png (ou .webp) ; sans image, la page montre le début de son nom.",
+ "persos": {
+  "lebigtournoi-gg": [
   {"id": "sol-badguy", "nom": "Sol Badguy"},
   {"id": "ky-kiske", "nom": "Ky Kiske"},
   {"id": "may", "nom": "May"},
@@ -35,5 +36,52 @@
   {"id": "lucy", "nom": "Lucy"},
   {"id": "jam-kuradoberi", "nom": "Jam Kuradoberi"},
   {"id": "robo-ky", "nom": "Robo-Ky"}
- ]
+  ],
+  "kingoffighters": [
+  {"id": "db-android-16", "nom": "Android 16"},
+  {"id": "db-android-17", "nom": "Android 17"},
+  {"id": "db-android-18", "nom": "Android 18"},
+  {"id": "db-android-21", "nom": "Android 21"},
+  {"id": "db-android-21-blouse", "nom": "Android 21 (blouse)"},
+  {"id": "db-bardock", "nom": "Bardock"},
+  {"id": "db-beerus", "nom": "Beerus"},
+  {"id": "db-broly", "nom": "Broly"},
+  {"id": "db-broly-dbs", "nom": "Broly (DBS)"},
+  {"id": "db-cell", "nom": "Cell"},
+  {"id": "db-cooler", "nom": "Cooler"},
+  {"id": "db-freezer", "nom": "Freezer"},
+  {"id": "db-ginyu", "nom": "Ginyu"},
+  {"id": "db-gogeta-ssj4", "nom": "Gogeta (SSJ4)"},
+  {"id": "db-gogeta-ssgss", "nom": "Gogeta (SSGSS)"},
+  {"id": "db-gohan-adulte", "nom": "Gohan (adulte)"},
+  {"id": "db-gohan-ado", "nom": "Gohan (ado)"},
+  {"id": "db-goku", "nom": "Goku"},
+  {"id": "db-goku-super-saiyan", "nom": "Goku (Super Saiyan)"},
+  {"id": "db-goku-ssgss", "nom": "Goku (SSGSS)"},
+  {"id": "db-goku-gt", "nom": "Goku (GT)"},
+  {"id": "db-goku-ultra-instinct", "nom": "Goku (Ultra Instinct)"},
+  {"id": "db-goku-black", "nom": "Goku Black"},
+  {"id": "db-gotenks", "nom": "Gotenks"},
+  {"id": "db-hit", "nom": "Hit"},
+  {"id": "db-janemba", "nom": "Janemba"},
+  {"id": "db-jiren", "nom": "Jiren"},
+  {"id": "db-kefla", "nom": "Kefla"},
+  {"id": "db-kid-buu", "nom": "Kid Buu"},
+  {"id": "db-krilin", "nom": "Krilin"},
+  {"id": "db-majin-buu", "nom": "Majin Buu"},
+  {"id": "db-nappa", "nom": "Nappa"},
+  {"id": "db-piccolo", "nom": "Piccolo"},
+  {"id": "db-super-baby-2", "nom": "Super Baby 2"},
+  {"id": "db-ten-shin-han", "nom": "Ten Shin Han"},
+  {"id": "db-tortue-geniale", "nom": "Tortue Géniale"},
+  {"id": "db-trunks", "nom": "Trunks"},
+  {"id": "db-vegeta", "nom": "Vegeta"},
+  {"id": "db-vegeta-super-saiyan", "nom": "Vegeta (Super Saiyan)"},
+  {"id": "db-vegeta-ssgss", "nom": "Vegeta (SSGSS)"},
+  {"id": "db-vegetto-ssgss", "nom": "Vegetto (SSGSS)"},
+  {"id": "db-videl", "nom": "Videl"},
+  {"id": "db-yamcha", "nom": "Yamcha"},
+  {"id": "db-zamasu-fusion", "nom": "Zamasu (fusion)"}
+  ]
+ }
 }

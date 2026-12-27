@@ -82,5 +82,5 @@ Ronde 1 :
 - 2026-12-24 : demandé par Mathurin : un perso préféré par joueur, présélectionné à la saisie. Il se règle et s'affiche dans la page du staff ; la page de tous ne montre que les persos notés dans un match.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Multijeux](../tournois/multijeux.md)
+[Menu](../README.md#les-pages) · [Suivant : Dragon Ball](../tournois/dragon-ball.md)
 <!-- /nav -->

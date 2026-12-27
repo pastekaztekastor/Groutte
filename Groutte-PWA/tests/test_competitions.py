@@ -15,7 +15,7 @@ import competitions  # noqa: E402
 import repartition  # noqa: E402
 from requetes import Refus  # noqa: E402
 
-GG, MULTI = "lebigtournoi-gg", "grouttemaxxing"
+GG, MULTI, DB = "lebigtournoi-gg", "grouttemaxxing", "kingoffighters"
 
 
 def requete(chemin, corps, jeton=""):
@@ -224,6 +224,55 @@ class Actions(unittest.TestCase):
         self.assertEqual(cites, {"Josh", "Elvis", "Zoe"})   # la salle ne doit pas ramener un nom inconnu du site
         competitions.renommer("Josh", "Joshua B")
         self.assertNotIn('"Josh"', fichier.read_text(encoding="utf-8"))
+
+    def equipes_dragon_ball(self):
+        """Deux équipes : Josh et Elvis (sans nom), et « Solo », Zoe."""
+        for nom in ("Josh", "Elvis", "Zoe"):
+            self.agir("inscription", nom, tournoi=DB, inscrit=True)
+        self.agir("equipe", tournoi=DB, titre="", membres=["Josh", "Elvis"])
+        return [e["id"] for e in self.agir("equipe", tournoi=DB, titre="Solo", membres=["Zoe"])["competitions"][DB]["equipes"]]
+
+    def test_dragon_ball_se_joue_par_equipe(self):
+        self.agir("tirage", attendu=400, tournoi=DB)   # pas d'équipes
+        a, b = self.equipes_dragon_ball()
+        self.agir("equipe", attendu=400, tournoi=DB, titre="Quatre", membres=["Josh", "Elvis", "Zoe", "Mathurin"])
+        self.agir("equipe", attendu=400, tournoi=DB, titre="Intrus", membres=["Mathurin"])   # pas inscrit
+        self.agir("equipe", attendu=400, tournoi=GG, titre="Duo", membres=["Josh"])          # Guilty Gear se joue seul
+        c = self.agir("tirage", tournoi=DB)["competitions"][DB]
+        m = c["matchs"][0]
+        self.assertEqual((len(c["matchs"]), {m["a"], m["b"]}), (1, {"Elvis et Josh", "Solo"}))
+        duo, solo = ("a", "b") if m["a"] == "Elvis et Josh" else ("b", "a")
+        saisie = {"tournoi": DB, "match": m["id"], "manches": [duo] * 3, f"persos_{solo}": {}}
+        self.agir("match", attendu=400, **saisie, **{f"persos_{duo}": {"Zoe": "db-goku"}})        # pas dans l'équipe
+        self.agir("match", attendu=400, **saisie, **{f"persos_{duo}": {"Josh": "sol-badguy"}})    # un perso de Guilty Gear
+        self.agir("valeur", tournoi=DB, qui=b, valeur=2)
+        c = self.agir("match", **saisie, **{f"persos_{duo}": {"Josh": "db-goku", "Elvis": ""}})["competitions"][DB]
+        self.assertEqual([(l["nom"], l["points"], l["membres"]) for l in c["classement"]], [("Elvis et Josh", 2, ["Elvis", "Josh"]), ("Solo", 0, ["Zoe"])])
+        self.assertEqual(c["matchs"][0][f"persos_{duo}"], {"Josh": "db-goku"})
+        c = self.agir("perso-prefere", tournoi=DB, qui="Zoe", perso="db-hit")["competitions"][DB]
+        self.assertEqual(c["preferes"], {"Zoe": "db-hit"})
+
+        # L'équipe est fixe dès qu'elle a joué ; son nom, lui, change encore.
+        self.agir("equipe", attendu=400, tournoi=DB, equipe=a, titre="", membres=["Josh"])
+        self.agir("equipe-retirer", attendu=400, tournoi=DB, equipe=a)
+        c = self.agir("equipe", tournoi=DB, equipe=a, titre="Duo", membres=["Josh", "Elvis"])["competitions"][DB]
+        self.assertEqual(c["classement"][0]["nom"], "Duo")
+
+        # La salle ne cite que des personnes, et un renommage suit partout.
+        fichier = RACINE / "data" / "tournois.json"
+        self.assertEqual(repartition.noms_cites({"tournois.json": json.loads(fichier.read_text(encoding="utf-8"))}), {"Josh", "Elvis", "Zoe"})
+        competitions.renommer("Josh", "Joshua B")
+        self.assertNotIn('"Josh"', fichier.read_text(encoding="utf-8"))
+
+    def test_retirer_une_equipe_garde_les_autres_rencontres(self):
+        a, b = self.equipes_dragon_ball()
+        self.agir("inscription", tournoi=DB, inscrit=True)
+        c = self.agir("equipe", tournoi=DB, titre="Chef", membres=["Mathurin"])["competitions"][DB]
+        self.assertEqual(len(self.agir("tirage", tournoi=DB)["competitions"][DB]["matchs"]), 3)
+        c = self.agir("equipe-retirer", tournoi=DB, equipe=b)["competitions"][DB]
+        self.assertEqual((len(c["matchs"]), c["sans_equipe"], bool(c["tirage"])), (1, ["Zoe"], True))
+        c = self.agir("equipe-retirer", tournoi=DB, equipe=a)["competitions"][DB]
+        self.assertEqual((c["matchs"], c["joueurs"], c["tirage"]), ([], [], ""))   # seule, elle n'affronte personne
 
     def test_renommer_un_joueur(self):
         self.agir("tirage", tournoi=GG)

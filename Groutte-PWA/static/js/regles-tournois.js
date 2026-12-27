@@ -19,6 +19,20 @@ function reglesRondes(t, d) {
   ];
 }
 
+/* Pareil, entre équipes fixes : [[titre, texte]]. */
+function reglesEquipes(t, d) {
+  const n = d.tirage ? d.joueurs.length : d.equipes.length;
+  const cheres = d.classement.filter(l => l.valeur !== 1).map(l => `${l.nom} (${pluriel(l.valeur, "point")})`);
+  return [
+    ["Les équipes", `Des équipes de ${t.taille_equipe}, composées par le staff parmi les inscrits : dis-lui avec qui tu veux jouer. L'équipe est fixe : elle ne change plus dès son premier match.`],
+    ["Tous contre tous", `Chaque équipe affronte une fois chacune des autres.${n > 1 ? ` À ${n} équipes, ça fait ${pluriel(d.tirage ? d.matchs.length : n * (n - 1) / 2, "match")}.` : ""} Personne n'est éliminé en route.`],
+    ["Les rencontres", "Elles sont tirées au sort, puis rangées en rondes. Dans une ronde, ton équipe joue un match au plus. Si le nombre d'équipes est impair, une équipe se repose à chaque ronde."],
+    ["Un match", `La première équipe à ${t.manches_gagnantes} manche${t.manches_gagnantes > 1 ? "s gagnées" : " gagnée"} remporte le match. Sous son nom, W est une manche gagnée et L une manche perdue, dans l'ordre.`],
+    ["Les points", `Ils vont à l'équipe. Battre une équipe rapporte ce qu'elle vaut : 1\u00a0point${cheres.length ? `, sauf ${enumerer(cheres)}` : ", sauf si le staff en décide autrement pour elle"}. Une défaite ne retire rien.`],
+    ["Le classement", "Par points, puis par victoires. À égalité sur les deux, deux équipes ont le même rang."],
+  ];
+}
+
 /* Plusieurs jeux, chacun à sa façon : [[titre, texte]]. */
 function reglesScores(t, d) {
   const noms = garder => t.jeux.filter(garder).map(j => j.nom);
@@ -39,7 +53,7 @@ export function vueRegles(t) {
   const d = t.format && donneesTournoi(t.id);
   if (!d) return el("p", { class: "doux" }, "Le déroulement de ce tournoi reste à venir.");
   return [
-    el("div", { class: "carte tournoi" }, (t.format === "rondes" ? reglesRondes : reglesScores)(t, d).map(([titre, texte]) => [el("h4", {}, titre), el("p", {}, texte)])),
+    el("div", { class: "carte tournoi" }, (t.format === "scores" ? reglesScores : t.taille_equipe ? reglesEquipes : reglesRondes)(t, d).map(([titre, texte]) => [el("h4", {}, titre), el("p", {}, texte)])),
     el("p", { class: "doux petit note" }, "Le staff saisit les résultats, tu les suis en direct dans l'appli."),
   ];
 }

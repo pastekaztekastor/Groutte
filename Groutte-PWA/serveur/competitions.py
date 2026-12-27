@@ -2,7 +2,8 @@
 
 Le « format » d'un tournoi (reglages/tournois.json) dit comment il se joue ; sans format, il n'a que son inscription.
 - « rondes » (Guilty Gear) : tous contre tous. Le tirage au sort fait les rencontres ; un match se gagne en
-  « manches_gagnantes » manches. Battre quelqu'un rapporte sa valeur (1 par défaut).
+  « manches_gagnantes » manches. Battre quelqu'un rapporte sa valeur (1 par défaut). Avec « taille_equipe » (Dragon Ball),
+  la même chose entre équipes fixes : le tirage, les matchs et les valeurs portent des id d'équipes, que `vue` traduit.
 - « scores » (Multijeux) : plusieurs jeux, que le staff ajoute et retire. Chacun a son « mode » :
   « score », un résultat par joueur (temps, points) ; « duel », des matchs avec un gagnant et un perdant, classés par une
   note Elo propre au jeu ; « equipe », la même chose entre équipes. Un jeu rapporte d'autant plus qu'il a de joueurs
@@ -12,11 +13,12 @@ data/tournois.json : {id du tournoi: {
     "joueurs": [noms, dans l'ordre du tirage], "tirage": date, "valeurs": {nom: n},
     "preferes": {nom: id du perso proposé d'office à la saisie de ses matchs},
     "matchs": [{"id", "ronde", "a", "b", "manches": ["a" | "b", dans l'ordre], "perso_a", "perso_b",
+                "persos_a", "persos_b": par équipe seulement, {nom du joueur: id de son perso},
                 "fini": date de la manche décisive, vide avant,
                 "sans_ordre": true si seul le score final a été noté : l'ordre des manches n'est alors pas connu}],
     "sens": {id du jeu: "bas" | "haut"}, "resultats": {id du jeu: {nom: {"texte", "millis"}}}, "ajustements": {nom: n},
     "jeux": {id du jeu: {"nom", "steam", "mode", "retire"}, ce que le staff a changé ou ajouté (tournois.jeux_du_staff)},
-    "equipes": {id du jeu: [{"id", "nom": vide si elle n'en a pas, "membres": [noms]}]},
+    "equipes": {id du jeu, ou du tournoi s'il se joue par équipe: [{"id", "nom": vide si elle n'en a pas, "membres": [noms]}]},
     "duels": {id du jeu: [{"id", "gagnant", "perdant": des noms, ou des id d'équipes, "quand"}, dans l'ordre joué]}}}
 Les points ne sont jamais enregistrés : ils se recalculent (classement_rondes, classement_scores).
 """
@@ -61,14 +63,20 @@ def lire(ident):
 
 
 def persos():
-    """Les personnages (reglages/persos.json), avec leur image si static/icones/persos/<id>.png (ou .webp) existe."""
+    """Les personnages de chaque tournoi (reglages/persos.json), avec leur image si static/icones/persos/<id>.png (ou .webp)
+    existe."""
     try:
-        liste = json.loads(FICHIER_PERSOS.read_text(encoding="utf-8")).get("persos", [])
-    except (FileNotFoundError, ValueError, AttributeError):
+        par_tournoi = json.loads(FICHIER_PERSOS.read_text(encoding="utf-8"))["persos"].items()
+    except (FileNotFoundError, ValueError, AttributeError, KeyError, TypeError):
         return []
     images = {f.stem: f.name for f in ICONES_PERSOS.glob("*") if f.suffix in (".png", ".webp")}
-    return [{"id": p["id"], "nom": p["nom"], "image": f"static/icones/persos/{images[p['id']]}" if p["id"] in images else ""}
-            for p in liste if isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("nom"), str)]
+    return [{"id": p["id"], "nom": p["nom"], "tournoi": tournoi, "image": f"static/icones/persos/{images[p['id']]}" if p["id"] in images else ""}
+            for tournoi, liste in par_tournoi for p in liste if isinstance(p, dict) and isinstance(p.get("id"), str) and isinstance(p.get("nom"), str)]
+
+
+def persos_connus(conf):
+    """Les id permis dans ce tournoi, et « » : pas choisi."""
+    return {"", *(p["id"] for p in persos() if p["tournoi"] == conf["id"])}
 
 
 # --- Tous contre tous ---------------------------------------------------------------------------------
@@ -227,11 +235,29 @@ def vue(config, profils):
                 "classement": classement_rondes(t, conf["manches_gagnantes"]), "preferes": t["preferes"],
                 "absents": [n for n in inscrits if n not in t["joueurs"]] if t["tirage"] else [],
             }
+            if conf["taille_equipe"]:
+                resultat[conf["id"]].update(vue_equipes(conf, t, matchs, resultat[conf["id"]]["classement"], inscrits))
         else:
             joueurs = joueurs_scores(t, inscrits, conf["jeux"])
             resultat[conf["id"]] = {"joueurs": joueurs, "jeux": {j["id"]: detail_jeu(t, j) for j in conf["jeux"]},
                                     "classement": classement_scores(t, joueurs, conf["jeux"])}
     return resultat
+
+
+def vue_equipes(conf, t, matchs, classement, inscrits):
+    """Ce qui change quand un tournoi « rondes » se joue par équipe : la page lit des noms d'équipes à la place des id.
+    « absents » : les équipes sans match ; « sans_equipe » : les inscrits que personne n'a pris."""
+    equipes = [dict(e, titre=nom_equipe(e)) for e in t["equipes"].get(conf["id"], [])]
+    par_id = {e["id"]: e for e in equipes}
+    lignes = [dict(l, id=l["nom"], nom=par_id[l["nom"]]["titre"], membres=par_id[l["nom"]]["membres"]) for l in classement]
+    pris = {n for e in equipes for n in e["membres"]}
+    return {
+        "equipes": equipes, "joueurs": [par_id[i]["titre"] for i in t["joueurs"]],
+        "matchs": [dict(m, a=par_id[m["a"]]["titre"], b=par_id[m["b"]]["titre"]) for m in matchs],
+        "classement": sorted(lignes, key=lambda l: (l["rang"], l["nom"].casefold())),
+        "absents": [e["titre"] for e in equipes if e["id"] not in t["joueurs"]] if t["tirage"] else [],
+        "sans_equipe": [n for n in inscrits if n not in pris],
+    }
 
 
 # --- Actions du staff ---------------------------------------------------------------------------------
@@ -279,13 +305,17 @@ def titre_demande(d, maxi, vide_permis=False):
 
 @route("/api/tournois/tirage")
 def tirer(d):
-    """Mélange les inscrits et refait toutes les rencontres. S'il y a déjà des résultats, `effacer` : true confirme
+    """Mélange les inscrits, ou les équipes, et refait toutes les rencontres. S'il y a déjà des résultats, `effacer` : true confirme
     qu'ils sont perdus. Les valeurs des joueurs restent."""
     conf, donnees, t = ouvrir(d, "rondes")
     actifs = cd.noms_actifs(d.config)
     noms = [n for n in tournois.inscrits(lire_json(PROFILS, {}), [conf])[conf["id"]] if n in actifs]
+    a_prevenir = set(noms)
+    if conf["taille_equipe"]:
+        equipes = t["equipes"].get(conf["id"], [])
+        noms, a_prevenir = [e["id"] for e in equipes], {n for e in equipes for n in e["membres"]}
     if len(noms) < 2:
-        raise Refus("il faut au moins deux inscrits")
+        raise Refus("il faut au moins deux équipes" if conf["taille_equipe"] else "il faut au moins deux inscrits")
     if any(m["manches"] for m in t["matchs"]) and d.corps.get("effacer") is not True:
         raise Refus("des matchs sont déjà joués : confirme pour effacer les résultats")
     random.shuffle(noms)
@@ -294,12 +324,12 @@ def tirer(d):
         for i, ronde in enumerate(rondes(noms), 1) for a, b in ronde])
     ecrire_json(TOURNOIS, donnees)
     notifier(d.config, "tournois", conf["nom"], f"Le tirage au sort est fait : {len(t['matchs'])} matchs. Regarde qui tu affrontes !",
-             "#direct", destinataires=set(noms), sauf=d.nom)
+             "#direct", destinataires=a_prevenir, sauf=d.nom)
 
 
 @route("/api/tournois/valeur")
 def regler_valeur(d):
-    """Ce que rapporte `qui` à celui qui le bat."""
+    """Ce que rapporte `qui` (par équipe, un id d'équipe) à celui qui le bat."""
     _, donnees, t = ouvrir(d, "rondes")
     qui = joueur(d, t["joueurs"])
     valeur = d.corps.get("valeur")
@@ -312,10 +342,10 @@ def regler_valeur(d):
 @route("/api/tournois/perso-prefere")
 def regler_perso(d):
     """Le perso proposé d'office pour `qui` ; vide, il n'en a plus. Les matchs déjà saisis ne changent pas."""
-    _, donnees, t = ouvrir(d, "rondes")
-    qui = joueur(d, t["joueurs"])
+    conf, donnees, t = ouvrir(d, "rondes")
+    qui = joueur(d, [n for e in t["equipes"].get(conf["id"], []) for n in e["membres"]] if conf["taille_equipe"] else t["joueurs"])
     perso = d.corps.get("perso")
-    if not isinstance(perso, str) or perso not in {"", *(p["id"] for p in persos())}:
+    if not isinstance(perso, str) or perso not in persos_connus(conf):
         raise Refus("perso inconnu")
     if perso:
         t["preferes"][qui] = perso
@@ -327,7 +357,7 @@ def regler_perso(d):
 @route("/api/tournois/match")
 def saisir_match(d):
     """Les manches dans l'ordre (« a » ou « b » : qui la gagne) et les persos. Un match en cours s'enregistre aussi.
-    `sans_ordre` : le score final a été noté d'un coup, la page n'affichera pas d'ordre."""
+    Par équipe, les persos sont dans `persos_a` et `persos_b` : {joueur: perso}. `sans_ordre` : le score final a été noté d'un coup, la page n'affichera pas d'ordre."""
     conf, donnees, t = ouvrir(d, "rondes")
     m = next((x for x in t["matchs"] if x["id"] == d.corps.get("match")), None)
     if not m:
@@ -337,9 +367,18 @@ def saisir_match(d):
         raise Refus("manches invalides")
     if vainqueur({"manches": manches[:-1]}, conf["manches_gagnantes"]):
         raise Refus(f"le match s'arrête à {conf['manches_gagnantes']} manches gagnées")
-    connus = {"", *(p["id"] for p in persos())}
-    choisis = {cle: d.corps.get(cle, "") for cle in ("perso_a", "perso_b")}
-    if any(not isinstance(p, str) or p not in connus for p in choisis.values()):
+    connus = persos_connus(conf)
+    if conf["taille_equipe"]:
+        membres = {e["id"]: e["membres"] for e in t["equipes"][conf["id"]]}
+        choisis = {"persos_" + cote: d.corps.get("persos_" + cote, {}) for cote in ("a", "b")}
+        if any(not isinstance(c, dict) or not set(c) <= set(membres[m[cle[-1]]]) for cle, c in choisis.items()):
+            raise Refus("ces joueurs ne sont pas dans l'équipe : la page a changé, relis-la")
+        a_verifier = [p for c in choisis.values() for p in c.values()]
+        choisis = {cle: {n: p for n, p in c.items() if p} for cle, c in choisis.items()}
+    else:
+        choisis = {cle: d.corps.get(cle, "") for cle in ("perso_a", "perso_b")}
+        a_verifier = choisis.values()
+    if any(not isinstance(p, str) or p not in connus for p in a_verifier):
         raise Refus("perso inconnu")
     # Une correction garde l'heure de fin : la course aux points (page En direct) ne change pas d'ordre.
     fini = (m["fini"] or maintenant()) if vainqueur({"manches": manches}, conf["manches_gagnantes"]) else ""
@@ -438,27 +477,51 @@ def retirer_jeu(d):
     ecrire_json(TOURNOIS, donnees)
 
 
+def ouvrir_equipes(d):
+    """(réglages, toutes les données, celles du tournoi, la clé de ses équipes, le nombre de membres au plus). Les équipes
+    sont celles d'un jeu du Multijeux, ou celles de tout le tournoi (« taille_equipe »)."""
+    d.exiger_staff()
+    conf = next((t for t in tournois.lire() if t["id"] == d.corps.get("tournoi")), None)
+    if conf and conf["taille_equipe"]:
+        return (conf, *lire(conf["id"]), conf["id"], conf["taille_equipe"])
+    conf, donnees, t = ouvrir(d, "scores")
+    return conf, donnees, t, jeu_demande(d, conf, "equipe"), MEMBRES_MAX
+
+
+def matchs_de(t, equipe):
+    return [m for m in t["matchs"] if equipe in (m["a"], m["b"])]
+
+
 @route("/api/tournois/equipe")
 def enregistrer_equipe(d):
-    """Ajoute une équipe à un jeu, ou modifie `equipe`. Son nom est facultatif : sans lui, on lit ses membres."""
-    conf, donnees, t = ouvrir(d, "scores")
-    jeu = jeu_demande(d, conf, "equipe")
+    """Ajoute une équipe, ou modifie `equipe`. Son nom est facultatif : sans lui, on lit ses membres. Dans un tournoi par
+    équipe, elle est fixe : dès son premier match, seul son nom change."""
+    conf, donnees, t, jeu, maxi = ouvrir_equipes(d)
     equipes = t["equipes"].setdefault(jeu, [])
     ident = d.corps.get("equipe")
     equipe = next((e for e in equipes if e["id"] == ident), None)
     if ident and not equipe:
         raise Refus("cette équipe n'existe plus")
     titre, membres = titre_demande(d, 30, vide_permis=True), d.corps.get("membres")
-    permis = {*joueurs_du_tournoi(conf, t), *(equipe["membres"] if equipe else ())}   # un désinscrit reste dans son équipe
-    if not isinstance(membres, list) or not membres or len(membres) > MEMBRES_MAX or any(not isinstance(n, str) or n not in permis for n in membres):
+    inscrits = tournois.inscrits(lire_json(PROFILS, {}), [conf])[conf["id"]] if conf["taille_equipe"] else joueurs_du_tournoi(conf, t)
+    permis = {*inscrits, *(equipe["membres"] if equipe else ())}   # un désinscrit reste dans son équipe
+    if isinstance(membres, list) and len(membres) > maxi:
+        raise Refus(f"{maxi} joueurs au plus par équipe")
+    if not isinstance(membres, list) or not membres or any(not isinstance(n, str) or n not in permis for n in membres):
         raise Refus("choisis les membres parmi les inscrits au tournoi")
     membres = sorted(set(membres), key=str.casefold)
     pris = sorted({n for e in equipes if e is not equipe for n in e["membres"]} & set(membres))
     if pris:
-        raise Refus(f"déjà dans une autre équipe de ce jeu : {', '.join(pris)}")
-    if titre and any(e is not equipe and e["nom"].casefold() == titre.casefold() for e in equipes):
+        raise Refus(f"déjà dans une autre équipe : {', '.join(pris)}")
+    ecrit = nom_equipe({"nom": titre, "membres": membres}).casefold()   # la page reconnaît une équipe à ce qu'elle affiche
+    if any(e is not equipe and nom_equipe(e).casefold() == ecrit for e in equipes):
         raise Refus("une autre équipe porte déjà ce nom")
     if equipe:
+        if conf["taille_equipe"] and set(membres) != set(equipe["membres"]):
+            if any(m["manches"] for m in matchs_de(t, ident)):
+                raise Refus("cette équipe a déjà joué : ses joueurs ne changent plus")
+            for m in matchs_de(t, ident):   # des persos ont pu être choisis avant le match
+                m["persos_a" if m["a"] == ident else "persos_b"] = {}
         equipe.update(nom=titre, membres=membres)
     else:
         equipes.append({"id": nouvel_id(), "nom": titre, "membres": membres})
@@ -467,8 +530,18 @@ def enregistrer_equipe(d):
 
 @route("/api/tournois/equipe-retirer")
 def retirer_equipe(d):
-    conf, donnees, t = ouvrir(d, "scores")
-    jeu, ident = jeu_demande(d, conf, "equipe"), d.corps.get("equipe")
+    """Dans un tournoi par équipe, ses matchs pas joués partent avec elle, et les autres rencontres restent."""
+    conf, donnees, t, jeu, _ = ouvrir_equipes(d)
+    ident = d.corps.get("equipe")
+    if conf["taille_equipe"]:
+        siens = matchs_de(t, ident)
+        if any(m["manches"] for m in siens):
+            raise Refus("cette équipe a joué : efface d'abord ses résultats")
+        t["matchs"] = [m for m in t["matchs"] if m not in siens]
+        t["joueurs"] = [i for i in t["joueurs"] if i != ident]
+        t["valeurs"].pop(ident, None)
+        if len(t["joueurs"]) < 2:
+            t.update(joueurs=[], matchs=[], tirage="")
     if any(ident in (m["gagnant"], m["perdant"]) for m in t["duels"].get(jeu, [])):
         raise Refus("cette équipe a joué : supprime d'abord ses matchs")
     t["equipes"][jeu] = [e for e in t["equipes"].get(jeu, []) if e["id"] != ident]
@@ -523,7 +596,8 @@ def renommer(ancien, nouveau):
             for camp in ("gagnant", "perdant"):   # par équipe, ce sont des id d'équipes
                 if m[camp] == ancien:
                     m[camp] = nouveau
-        for par_nom in (t.get("valeurs", {}), t.get("preferes", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
+        persos_joues = [m[cle] for m in t.get("matchs", []) for cle in ("persos_a", "persos_b") if cle in m]
+        for par_nom in (*persos_joues, t.get("valeurs", {}), t.get("preferes", {}), t.get("ajustements", {}), *t.get("resultats", {}).values()):
             if ancien in par_nom:
                 par_nom[nouveau] = par_nom.pop(ancien)
     if donnees:
