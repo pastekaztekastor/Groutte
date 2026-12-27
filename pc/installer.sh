@@ -28,6 +28,7 @@ install -d -m 700 /etc/groutte/tls
 for s in groutte-donnees groutte-poser-code; do install -Dm755 "$rasp/usr/local/sbin/$s" "/usr/local/sbin/$s"; done
 install -Dm755 "$ici/salle.sh" /usr/local/bin/groutte-salle
 install -Dm644 "$ici/demander-nom.py" /usr/local/lib/groutte/demander-nom.py
+install -Dm644 "$ici/MODE-EMPLOI.md" /usr/local/share/groutte/MODE-EMPLOI.md
 install -m644 "$ici/systeme/pare-feu.nft" /etc/groutte/pare-feu.nft
 install -m644 "$rasp/etc/NetworkManager/dnsmasq-shared.d/groutte.conf" /etc/groutte/dnsmasq.conf
 sed -e 's/^user www-data;/user http;/' -e 's#^pid .*#pid /run/groutte-nginx/nginx.pid;#' \

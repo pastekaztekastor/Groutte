@@ -11,7 +11,10 @@
 #     sudo groutte-salle copie             copie des données, plus un fichier dans ~/Groutte-copies
 #     sudo groutte-salle copies            les copies existantes
 #     sudo groutte-salle revenir NUMERO    remet une de ces copies
+#     sudo groutte-salle vider             repart d'un serveur vierge (les données actuelles sont mises de côté)
+#     groutte-salle versions               le site et la salle ont-ils la même version ? (sans sudo, avec internet)
 #     groutte-salle journal                les derniers messages de l'appli (sans sudo)
+#     groutte-salle aide                   le mode d'emploi complet (q pour quitter)
 set -u
 nom=la-groutte.champemont.fr
 adresse=10.28.12.1
@@ -180,7 +183,31 @@ revenir() {
 	echo "Les données de $choix sont remises. Celles d'avant sont dans $ecarte."
 }
 
-case "${1:-}" in etat|journal|"") ;; *) [ "$(id -u)" = 0 ] || fin "Avec sudo : sudo groutte-salle $*" ;; esac
+vider() {
+	[ -d /srv/groutte/app/data ] || fin "Le serveur est déjà vierge."
+	echo "Toutes les données de la salle, scores compris, vont être mises de côté."
+	read -r -p "Tape OUI pour continuer : " reponse
+	[ "$reponse" = OUI ] || fin "Rien n'a changé."
+	marchait=$(systemctl is-active groutte-appli)
+	systemctl stop groutte-appli
+	ecarte=/srv/groutte/ecarte-$(date +%Y-%m-%d-%H%M%S)
+	mv /srv/groutte/app/data "$ecarte" || fin "Les données n'ont pas pu être mises de côté."
+	[ "$marchait" != active ] || { systemctl start groutte-appli; appli_prete || fin "L'appli ne répond pas : groutte-salle journal"; }
+	echo "Le serveur est vierge : compte Mathurin, code 0000. Les données d'avant sont dans $ecarte."
+}
+
+# L'adresse du site chez o2switch, en dur : quand la salle est allumée, son nom mène à ce PC.
+site=109.234.164.215
+version_de() { curl -s --max-time 10 --resolve "$nom:443:$1" "https://$nom/api/etat" | grep -o '"version": "[^"]*"' | cut -d'"' -f4; }
+versions() {
+	a=$(version_de $site); b=$(version_de 127.0.0.1)
+	echo "Site en ligne : ${a:-pas de réponse (internet ?)}"
+	echo "Salle         : ${b:-pas de réponse (la salle est-elle allumée ?)}"
+	[ -n "$a" ] && [ -n "$b" ] || exit 1
+	if [ "$a" = "$b" ]; then echo "Même version : c'est bon."; else echo "SOUCI : versions différentes."; exit 1; fi
+}
+
+case "${1:-}" in etat|versions|journal|aide|"") ;; *) [ "$(id -u)" = 0 ] || fin "Avec sudo : sudo groutte-salle $*" ;; esac
 case "${1:-}" in
 	essai)
 		minutes=${2:-15}
@@ -202,6 +229,9 @@ case "${1:-}" in
 	copie) copie ;;
 	copies) copies | tail -30 ;;
 	revenir) revenir "${2:-}" ;;
+	aide) ${PAGER:-less} /usr/local/share/groutte/MODE-EMPLOI.md ;;
+	vider) vider ;;
+	versions) versions ;;
 	journal) journalctl -u groutte-appli -u groutte-nginx -u groutte-sauvegarde -u groutte-veille -n 60 --no-pager ;;
-	*) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 1 ;;
+	*) sed -n '2,18s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac
