@@ -40,6 +40,7 @@ DOMAINES = {
     "tournois": "les tournois",
     "forum": "le forum",
     "annonces": "les annonces",
+    "souvenirs": "les photos, les vidéos et le DJ set",   # rien ne voyage : ces fichiers restent sur le site
 }
 
 # Les fichiers de data/ qui voyagent, et leur domaine. Ce qui n'est pas ici reste où il est : les jetons et les clés
@@ -72,6 +73,7 @@ ACTIONS = {
     "/api/tournois/": ("tournois",),
     "/api/forum/": ("forum",),
     "/api/annonces/": ("annonces",), "/api/contact/": ("annonces",),
+    "/api/depot/": ("souvenirs",),
 }
 # Ce qui n'écrit que ce que chaque serveur garde pour lui : permis partout.
 TOUJOURS = ("/api/lu", "/api/pings/", "/api/notifs/abonner", "/api/notifs/desabonner", "/api/notifs/test", "/api/partage/",

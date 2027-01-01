@@ -82,10 +82,8 @@ function vueRevoir(id) {
 let derniere = null;   // la vidéo du dernier match réglé : les suivants sont souvent dans la même
 
 /* Une autre vidéo repart du début : le moment noté valait pour l'ancienne. */
-const choisirPour = m => choisirFichier({ genres: ["video"], choisir: async f => {
-  setTimeout(() => ouvrirMoment(m, { fichier: f.id, nom: f.nom, adresse: f.adresse, debut: 0 }));   // la feuille du choix se ferme d'abord
-  return true;
-} });
+const choisirPour = m => choisirFichier({ genres: ["video"], titre: "Choisir la vidéo",
+  choisir: f => ouvrirMoment(m, { fichier: f.id, nom: f.nom, adresse: f.adresse, debut: 0 }) });
 
 function ouvrirMoment(m, r) {
   const [video, erreur] = lecteur(r.adresse, r.debut);
@@ -97,7 +95,7 @@ function ouvrirMoment(m, r) {
     el("label", { class: "champ" }, "Début du match (vide : le début de la vidéo)", moment),
     el("button", { class: "discret", type: "button", onclick: () => choisirPour(m) }, "Prendre une autre vidéo"),
     videoDe(m) && el("button", { class: "discret danger", type: "button", onclick: async () => {
-      if (confirm("Enlever la vidéo de ce match ? Le fichier reste dans la dropbox.") && await envoyer("rediffusions/match", { match: m.id, fichier: "" })) fermerModale();
+      if (confirm("Enlever la vidéo de ce match ? Le fichier reste dans ceux du staff.") && await envoyer("rediffusions/match", { match: m.id, fichier: "" })) fermerModale();
     } }, "Enlever la vidéo de ce match"),
   ], "Enregistrer", async () => {
     const debut = lireMoment(moment.value);
@@ -111,7 +109,8 @@ function ouvrirMoment(m, r) {
 function vueVideos(id) {
   if (!tournoi(id)) return introuvable();
   return [
-    el("p", { class: "doux petit note" }, "Envoie d'abord les vidéos dans la dropbox du staff. Puis touche un match pour choisir sa vidéo et le moment où il commence : une même vidéo peut servir à plusieurs matchs. Une vidéo choisie ici devient visible par tout le monde."),
+    el("p", { class: "doux petit note" }, "Envoie d'abord les vidéos dans les fichiers du staff. Puis touche un match pour choisir sa vidéo et le moment où il commence : une même vidéo peut servir à plusieurs matchs. Une vidéo choisie ici devient visible par tout le monde."),
+    el("a", { class: "btn large", href: "#coffre" }, "Fichiers du staff"),
     parRonde(donneesTournoi(id).matchs, m => {
       const r = videoDe(m);
       return el("button", { type: "button", class: "ligne", onclick: () => r || derniere ? ouvrirMoment(m, r || derniere) : choisirPour(m) },

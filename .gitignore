@@ -2,6 +2,7 @@
 prive/
 secrets/
 data/
+depot/
 Backup/
 
 # Python
