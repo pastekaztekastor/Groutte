@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Leaderboard](../tournois/leaderboard.md) · [Menu](../README.md#les-pages)
+[Précédent : Bingo et dead pool](../gages/bingo.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Drop box > Photos et vidéos

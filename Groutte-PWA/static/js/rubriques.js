@@ -11,6 +11,7 @@ import { aPayerA, aConfirmerArgent, ecranArgent, resumeArgent, vuePayer } from "
 import { ecranSejour, resumeSejour } from "./mon-sejour.js";
 import { ecranRepas, resumeRepas } from "./repas.js";
 import { ecranTournois, ecranRegles, resumeTournois } from "./tournois.js";
+import { ecranGages, ecranGagesStaff, resumeGages, resumeGagesStaff } from "./gages.js";
 import { depensesVisibles, vueDepenses, vueSaisie, vueDepense, titreDepense, nouvelleDepense } from "./depenses.js";
 import { vueMenuDetail, vueSaisieMenu, titreMenu } from "./menu.js";
 import { nonLus } from "./pings.js";
@@ -65,12 +66,12 @@ function adresseActuelle(lien) {
    n'en ont pas : le forum reste tel quel, l'accueil montre toutes les autres. */
 const FAMILLES = {
   argent: "argent payer depenses", sejour: "sejour", repas: "repas menu menu-modifier", tournois: "tournois tournoi-regles tournoi-jeu tournoi tournoi-ronde",
-  ploucs: "carnet contact", reglages: "reglages faq notifications appli",
+  gages: "gages", ploucs: "carnet contact", reglages: "reglages faq notifications appli",
 };
 /* Les pages du staff : la rubrique dont elles s'occupent, en plus sombre. Annonces n'en a pas : la couleur du staff. */
 const FAMILLES_STAFF = {
   "argent-staff": "reglages-compta reglages-llm validation suivi", "sejour-staff": "gite-salle",
-  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces passerelle",
+  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", "gages-staff": "gages-staff", staff: "annonces passerelle",
 };
 function famille() {
   const ici = location.hash.slice(1).split("/")[0];   // l'adresse, pas la rubrique dessinée : sur ordinateur, la liste se dessine aussi
@@ -179,12 +180,15 @@ function choisirEcran(rubrique, argument) {
   if (rubrique === "tournoi") return ecranTournois(argument);
   if (rubrique === "tournoi-ronde") return ecranTournois(argument.replace(/-\d+$/, ""));
   if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), liste: estStaff() ? retourJeu(argument)[0] : null, vue: () => vueJeu(argument) };
+  // Gages 2027
+  if (rubrique === "gages") return ecranGages(argument);
   if (rubrique === "faq") return { titre: "Questions fréquentes", retour: ["#reglages", "Aide"], vue: () => vueFaq(argument) };
 
   // Staff
   if (estStaff()) {
     if (rubrique === "staff") return ecranComptes();
     if (rubrique === "annonces") return ecranAnnonces();
+    if (rubrique === "gages-staff") return ecranGagesStaff(argument);
     if (rubrique === "passerelle") return { titre: "Site et salle", vue: vuePasserelle };
     if (rubrique === "suivi") return { titre: "Suivi des dépenses", vue: vueSuivi };
     if (rubrique === "reglages-llm") return { titre: "Réglages LLM", vue: vueReglagesLlm };
@@ -215,6 +219,7 @@ export function groupesPanneau() {
       { lien: "#sejour", icone: "fa-presence", titre: "Mon séjour", resume: resumeSejour() },
       { lien: "#repas", icone: "fa-repas", titre: "Repas", resume: resumeRepas(), nouveau: nombreNouveautes("menu") },
       { lien: "#tournois", icone: "fa-tournois", titre: "Tournois", resume: resumeTournois() },
+      { lien: "#gages", icone: "fa-checklist", titre: "Gages 2027", resume: resumeGages() },
       { lien: "#forum", icone: "fa-forum", titre: "Forum", resume: forum ? `${forum} fil${forum > 1 ? "s" : ""} avec du nouveau` : "Règles, orga et blabla", nouveau: forum },
       { lien: "#carnet", icone: "fa-carnet", titre: "Les ploucs", resume: resumeCarnet() },
       { lien: "#reglages", icone: "fa-reglages", titre: "Réglages et aide", resume: "Notifications, thème, questions" },
@@ -227,6 +232,7 @@ export function groupesPanneau() {
       estStaff() && { lien: "#validation", icone: "fa-valider", titre: "Validation des dépenses", resume: resumeValidation(), nouveau: aValider },
       estStaff() && { lien: "#suivi", icone: "fa-suivi", titre: "Suivi des dépenses", resume: resumeSuivi() },
       estStaff() && { lien: "#annonces", icone: "fa-annonces", titre: "Annonces", resume: resumeAnnonces() },
+      estStaff() && { lien: "#gages-staff", icone: "fa-checklist", titre: "Gages 2027", resume: resumeGagesStaff() },
       estStaff() && { lien: "#passerelle", icone: "fa-hors-ligne", titre: "Site et salle", resume: resumePasserelle() },
       ...(estStaff() ? tournoisJoues().map(t => ({ lien: "#tournoi/" + t.id, icone: t.format === "scores" ? "fa-jeux" : "fa-tournois", titre: t.nom, resume: resumeTournoi(t) })) : []),
     ] },
