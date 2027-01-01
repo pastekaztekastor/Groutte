@@ -156,7 +156,8 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Tournois   | [Planning](tournois/planning.md)                        | 4        |          |
 | Tournois   | [Règlements](tournois/reglements.md)                    | 4        | rédigé   |
 | Tournois   | [Leaderboard](tournois/leaderboard.md)                  | 4        |          |
-| Drop box   | [Photos et vidéos](dropbox/photos-videos.md)            | 4        |          |
+| Drop box   | [Photos et vidéos](dropbox/photos-videos.md)            | 4        | rédigé   |
+| Drop box   | [Fichiers du staff](dropbox/fichiers-staff.md)          | 4        | rédigé   |
 | Drop box   | [Musique](dropbox/musique.md)                           | 4        |          |
 | Drop box   | [POV du tournoi](dropbox/pov-tournoi.md)                | 4        |          |
 | Gîte       | [SAM](gite/sam.md)                                      | 5        |          |

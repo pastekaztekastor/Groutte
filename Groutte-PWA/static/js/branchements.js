@@ -16,6 +16,12 @@ extensions.moderation = "Les outils de modération du forum, sur cet appareil";
 extensions.toujoursRecues = "Les mentions @, les annonces du staff, les paiements du gîte et de la salle, ce qui fait bouger ton argent sans toi, et les actions du staff sur ton compte (dont une dette effacée ou créée par le staff).";
 extensions.degrades = [["#5c1f2e", "#3e3160"], ["#3e3160", "#33493a"], ["#33493a", "#8c4a28"], ["#8c4a28", "#5c1f2e"]];
 
+Object.assign(extensions.icones, {
+  "fa-lecture": ["0 0 24 24", ["M7 4.2v15.6a1 1 0 0 0 1.5.9l12.6-7.8a1 1 0 0 0 0-1.8L8.5 3.3a1 1 0 0 0-1.5.9z"]],
+  "fa-dossier": ["0 0 24 24", ["M4 4h5.2a2 2 0 0 1 1.4.6L12.4 6.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"]],
+  "fa-fichier": ["0 0 24 24", ["M6 2h7v6a1 1 0 0 0 1 1h6v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z", "M15 2.5L19.5 7H15z"]],
+});
+
 /* --- Staff > Comptes ------------------------------------------------------------------------------------------ */
 
 Object.assign(extensions.staff.phrases, {
@@ -49,6 +55,7 @@ Object.assign(extensions.staff.phrases, {
   "partage-arrete": () => "a arrêté le partage avec la salle",
   "llm-retirer": l => `a retiré la clé ${l.detail}`,
   "menu-modifie": l => `a modifié le menu de ${l.qui} (${l.detail})`,
+  "depot-efface": l => `a effacé un fichier de ${l.qui} (${l.detail})`,
   "echange-export": () => "a exporté la base",
   "echange-charge": l => `a chargé une base (${l.detail})`,
   "echange-relais": l => `a ${l.detail} la mise à jour par les téléphones`,
