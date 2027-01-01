@@ -53,6 +53,10 @@ Object.assign(extensions.staff.phrases, {
   "echange-charge": l => `a chargé une base (${l.detail})`,
   "echange-relais": l => `a ${l.detail} la mise à jour par les téléphones`,
   "echange-retour": l => `a remis les données d'une sauvegarde (${l.detail})`,
+  "gage-echec": l => `a enregistré que ${l.qui} a craqué (${l.detail})`,
+  "gage-annule": l => `a annulé l'échec de ${l.qui} (${l.detail})`,
+  "gage-supprime": l => `a supprimé un gage ${l.qui ? `de ${l.qui}` : "du groupe"} (${l.detail})`,
+  "gage-reglages": l => `a réglé le bingo des gages (${l.detail})`,
   "menu-supprime": l => `a supprimé le menu de ${l.qui} (${l.detail})`,
 });
 
@@ -85,7 +89,7 @@ Object.assign(extensions.annonces, {
       ["fiche", "Fiche incomplète"], ["alcool", "Alcool non coché (pour le SAM)"]]],
   ],
   pages: [["#pings", "Quoi de neuf"], ["#argent", "Argent"], ["#sejour", "Mon séjour"], ["#sejour/dates", "Mon séjour : mes dates"], ["#sejour/lit", "Mon séjour : mon lit"],
-    ["#sejour/affaires", "Mon séjour : ce que j'apporte"], ["#repas", "Repas"], ["#tournois", "Tournois"], ["#forum", "Forum"], ["#carnet", "Les ploucs"],
+    ["#sejour/affaires", "Mon séjour : ce que j'apporte"], ["#repas", "Repas"], ["#tournois", "Tournois"], ["#gages", "Gages 2027"], ["#gages/grille", "Gages 2027 : ma grille"], ["#gages/deadpool", "Gages 2027 : dead pool"], ["#forum", "Forum"], ["#carnet", "Les ploucs"],
     ["#contact", "Contacter le staff"], ["#fiche", "Ma fiche"], ["#rembourser", "Moyen de paiement"], ["#notifications", "Notifications"], ["#faq", "Questions fréquentes"]],
   pageDuFiltre: { gite: "#argent", salle: "#argent", doit: "#argent", sans_moyen: "#rembourser", presence: "#sejour/dates",
     tardifs: "#sejour/dates", lit: "#sejour/lit", literie: "#sejour/affaires", fiche: "#fiche", alcool: "#fiche" },

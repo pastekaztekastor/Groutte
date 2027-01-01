@@ -501,28 +501,56 @@ a.widget:active { background: var(--surface-2); }
 .ligne:has(> :is(.btn, .badge)) > .ligne-texte, .rangee-dette > .ligne-texte { flex: 1 1 auto; min-width: 0; }
 .ligne > .badge { flex: none; }
 
+/* --- Gages 2027 : la grille de bingo (gages.js) ------------------------------------------------------------------- */
+/* Des cases carrées, la photo de celui qui s'est engagé et le début du gage ; le texte entier s'ouvre en touchant. Une
+   case ratée est pleine et barrée d'une croix (jamais la couleur seule) ; celles d'un bingo sont cerclées d'or. */
+.grille-bingo { display: grid; grid-template-columns: repeat(var(--cote), minmax(0, 1fr)); gap: var(--e1); margin: var(--e2) 0 var(--e4); max-width: var(--largeur-contenu); }
+.case-bingo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; aspect-ratio: 1; min-width: 0; padding: var(--e1); overflow: hidden;
+  border: none; border-radius: var(--r-petit); background: var(--surface); color: var(--texte); font: inherit; font-size: var(--t-mini); line-height: 1.2; text-align: center; }
+button.case-bingo:active { background: var(--surface-2); }
+.case-bingo.vide { background: none; box-shadow: inset 0 0 0 1px var(--separateur); color: var(--texte-doux); }
+.case-bingo.vide .icone { width: 18px; height: 18px; }
+.case-bingo .avatar { flex: none; }
+.case-bingo .extrait { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 100%; overflow-wrap: anywhere; }
+.grille-bingo.cote-5 .extrait { -webkit-line-clamp: 2; }
+.case-bingo.ratee { background: var(--c9); color: var(--sur-c); }
+.case-bingo.ratee::after { content: "\00d7"; position: absolute; top: 0; right: var(--e1); font-size: var(--t-corps); font-weight: 600; line-height: 1.2; }
+.case-bingo.ligne-bingo { box-shadow: inset 0 0 0 3px var(--or); }
+@media (min-width: 700px) { .case-bingo { font-size: var(--t-petit); } }
+/* L'aperçu de l'accueil et du tableau de bord : des carrés sans texte. */
+.mini-bingo { display: grid; grid-template-columns: repeat(var(--cote), 14px); gap: 3px; margin: var(--e1) 0; }
+.mini-bingo span { height: 14px; border-radius: 3px; background: var(--surface-2); }
+.mini-bingo span.placee { background: var(--c5); }
+.mini-bingo span.ratee { background: var(--c9); }
+.ligne-gage > .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.prix-gages { margin-top: var(--e3); }
+
 /* --- Une couleur par rubrique, assombrie pour le staff -------------------------------------------------------------
    Sur l'icône du menu, l'icône des blocs qui y mènent, et un trait en haut de la page. Les boutons gardent le thème que
    chacun a choisi. L'icône et le nom restent toujours à côté : la couleur n'est jamais le seul repère.
    Des couleurs franches et saturées, à la demande de Mathurin, sur des icônes sans fond : argent violet, séjour vert,
-   repas orange, tournois bleu, forum jaune, ploucs rose. Une page du staff prend la couleur de la rubrique dont elle
+   repas orange, tournois bleu, forum jaune, ploucs rose, gages turquoise. Une page du staff prend la couleur de la rubrique dont elle
    s'occupe, en plus sombre ; sans rubrique (Annonces), elle est rouge. Réglées à part en clair et en sombre pour que
    l'icône se voie sur son fond : le jaune surtout est foncé en clair. Jamais pour du texte. */
 :root {
   --r-accueil: #21201c; --r-argent: #7a00ff; --r-sejour: #009a3d; --r-repas: #ee6300; --r-tournois: #0066ff;
   --r-forum: #cc9600; --r-ploucs: #f000a8; --r-reglages: #82827c; --r-staff: #e8000d;
   --r-argent-staff: #45008f; --r-sejour-staff: #005a24; --r-tournois-staff: #003588; --r-ploucs-staff: #8a0060;
+  --r-gages: #00a0b0; --r-gages-staff: #00606a;
 }
 :root.sombre {
   --r-accueil: #ffffff; --r-argent: #a052ff; --r-sejour: #00e05a; --r-repas: #ff8c00; --r-tournois: #1a94ff;
   --r-forum: #ffe500; --r-ploucs: #ff35c8; --r-reglages: #8f8d86; --r-staff: #ff2b2b;
   --r-argent-staff: #7434c9; --r-sejour-staff: #0b8f40; --r-tournois-staff: #1763bd; --r-ploucs-staff: #b3178a;
+  --r-gages: #00dff0; --r-gages-staff: #0b8a96;
 }
 [data-famille=argent], .entree[href="#argent"], .widget:is([href^="#argent"], [href^="#depenses"], [href^="#payer"]) { --tuile: var(--r-argent); }
 [data-famille=sejour], .entree[href="#sejour"], .widget[href^="#sejour"] { --tuile: var(--r-sejour); }
 [data-famille=repas], .entree[href="#repas"], .widget:is([href^="#repas"], [href^="#menu"]) { --tuile: var(--r-repas); }
 [data-famille=tournois], .entree[href="#tournois"], .widget[href^="#tournois"] { --tuile: var(--r-tournois); }
 [data-famille=ploucs], .entree[href="#carnet"] { --tuile: var(--r-ploucs); }
+[data-famille=gages], .entree[href="#gages"], .widget[href^="#gages"] { --tuile: var(--r-gages); }
+[data-famille=gages-staff], .entree[href="#gages-staff"] { --tuile: var(--r-gages-staff); }
 [data-famille=reglages], .entree[href="#reglages"] { --tuile: var(--r-reglages); }
 [data-famille=staff], .groupe-admin, .widget-staff { --tuile: var(--r-staff); }
 [data-famille=argent-staff], .entree:is([href="#reglages-compta"], [href="#reglages-llm"], [href="#validation"], [href="#suivi"]) { --tuile: var(--r-argent-staff); }

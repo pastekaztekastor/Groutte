@@ -42,5 +42,5 @@
 - À décrire.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Photos et vidéos](../dropbox/photos-videos.md)
+[Menu](../README.md#les-pages) · [Suivant : Bingo et dead pool](../gages/bingo.md)
 <!-- /nav -->

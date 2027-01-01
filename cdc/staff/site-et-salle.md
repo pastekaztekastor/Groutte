@@ -48,6 +48,7 @@ Choix de Mathurin, le 24/12/2026 : seuls les tournois se modifient dans la salle
 | Argent                           | sur le site   | payer et lire un ticket demandent internet                                        |
 | Comptes, codes, fiches           | sur le site   | un seul endroit pour les codes                                                    |
 | Forum, annonces                  | sur le site   | une annonce sans réseau ne prévient personne                                      |
+| Gages 2027                       | sur le site   | ils se jouent après le séjour                                                     |
 
 - Le serveur refuse, pas seulement l'écran. Sans partage démarré, le site garde tous ses droits.
 - **Du site vers la salle**, tout est pris, sauf ce que la salle possède. **De la salle vers le site**, seulement ce que la salle possède.

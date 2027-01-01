@@ -8,7 +8,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 
 ## But
 - L'Accueil dit ce qui est nouveau, ce qu'il me reste à faire, et où j'en suis dans chaque rubrique.
-- Le menu a **8 entrées** pour un plouc, à la place de 19.
+- Le menu a **9 entrées** pour un plouc, à la place de 19.
 
 ## Qui voit, qui agit
 - Tout le monde. Le staff a en plus une carte Staff en bas de l'Accueil et son propre groupe en bas du menu, sur téléphone comme sur ordinateur.
@@ -18,7 +18,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 
 **À la salle** (serveur local, sans internet) : une ligne discrète tout en haut, « Serveur de la salle · données du 27/12 à 21 h 40 », reprise sous Accueil dans le menu. La date est celle de l'export depuis le site en ligne, pas celle du chargement. Sur le site en ligne, rien.
 
-**Le menu** : Accueil, Argent, Mon séjour, Repas, Tournois, Forum, Les ploucs, Réglages et aide. Chaque entrée a une ligne qui dit où j'en suis.
+**Le menu** : Accueil, Argent, Mon séjour, Repas, Tournois, Gages 2027, Forum, Les ploucs, Réglages et aide. Chaque entrée a une ligne qui dit où j'en suis.
 
 **La cloche**, en haut à droite de chaque page, tant qu'il y a une nouvelle à lire : elle ouvre Quoi de neuf.
 
@@ -45,6 +45,7 @@ Validée par Mathurin sur proposition (avant et après) le 24/12/2026. La fiche 
 - Aucune.
 
 ## Historique
+- 2027-01-01 : demandé par Mathurin : une entrée Gages 2027 dans le menu, son bloc sur l'Accueil, et deux tâches dans À faire (remplir sa grille, parier) jusqu'à la date limite.
 - 2026-12-24 : demandé par Mathurin : sur le serveur local de la salle, l'appli dit où elle tourne et la date de la dernière mise à jour des données.
 - 2026-12-24 : demandé par Mathurin : chaque entrée du menu a sa couleur, reprise sur l'icône des blocs qui y mènent et en trait en haut de ses pages. Tout ce qui est au staff a la même. L'accueil et le forum n'ont pas de trait, et les boutons gardent le thème choisi. Couleurs et règles : `static/projet.css`, « Une couleur par rubrique ».
 - 2026-12-24 : demandé par Mathurin : le staff n'est plus en haut. Son groupe passe en dernier dans le menu, sur ordinateur aussi, et sa carte en dernier sur l'Accueil.
