@@ -42,5 +42,5 @@
 - À décrire.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : POV du tournoi](../dropbox/pov-tournoi.md)
+[Menu](../README.md#les-pages) · [Suivant : DJ set](../dropbox/dj-set.md)
 <!-- /nav -->

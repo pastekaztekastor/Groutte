@@ -22,6 +22,7 @@ import { vueValidation, vueValidationDepense, titreValidation, resumeValidation,
 import { ecranAnnonces, resumeAnnonces } from "./annonces.js";
 import { vueSuivi, resumeSuivi } from "./suivi.js";
 import { vueReglagesLlm, resumeReglagesLlm } from "./reglages-llm.js";
+import { ecranDjset, montrerDjset, resumeDjset } from "./djset.js";
 import { mentionPartage, resumePasserelle, vuePasserelle } from "./passerelle.js";
 import { ecranCoffre, ecranPhotos, rafraichirDepot, resumeCoffre, resumePhotos } from "./depot.js";
 import { vueAccueil } from "./accueil.js";
@@ -66,7 +67,7 @@ function adresseActuelle(lien) {
    n'en ont pas : le forum reste tel quel, l'accueil montre toutes les autres. */
 const FAMILLES = {
   argent: "argent payer depenses", sejour: "sejour", repas: "repas menu menu-modifier", tournois: "tournois tournoi-regles tournoi-jeu tournoi tournoi-ronde",
-  souvenirs: "photos", ploucs: "carnet contact", reglages: "reglages faq notifications appli",
+  souvenirs: "photos djset", ploucs: "carnet contact", reglages: "reglages faq notifications appli",
 };
 /* Les pages du staff : la rubrique dont elles s'occupent, en plus sombre. Annonces n'en a pas : la couleur du staff. */
 const FAMILLES_STAFF = {
@@ -184,6 +185,7 @@ function choisirEcran(rubrique, argument) {
 
   // Souvenirs
   if (rubrique === "photos") return ecranPhotos(argument);
+  if (rubrique === "djset") return ecranDjset(argument);
 
   // Staff
   if (estStaff()) {
@@ -221,6 +223,7 @@ export function groupesPanneau() {
       { lien: "#repas", icone: "fa-repas", titre: "Repas", resume: resumeRepas(), nouveau: nombreNouveautes("menu") },
       { lien: "#tournois", icone: "fa-tournois", titre: "Tournois", resume: resumeTournois() },
       { lien: "#photos", icone: "fa-photos", titre: "Photos et vidéos", resume: resumePhotos() },
+      montrerDjset() && { lien: "#djset", icone: "fa-musique", titre: "DJ set", resume: resumeDjset() },
       { lien: "#forum", icone: "fa-forum", titre: "Forum", resume: forum ? `${forum} fil${forum > 1 ? "s" : ""} avec du nouveau` : "Règles, orga et blabla", nouveau: forum },
       { lien: "#carnet", icone: "fa-carnet", titre: "Les ploucs", resume: resumeCarnet() },
       { lien: "#reglages", icone: "fa-reglages", titre: "Réglages et aide", resume: "Notifications, thème, questions" },

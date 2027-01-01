@@ -501,6 +501,15 @@ a.widget:active { background: var(--surface-2); }
 .ligne:has(> :is(.btn, .badge)) > .ligne-texte, .rangee-dette > .ligne-texte { flex: 1 1 auto; min-width: 0; }
 .ligne > .badge { flex: none; }
 
+/* DJ set : le rang du morceau devant son titre, aligné à droite pour que les titres commencent tous au même endroit. */
+.rang-piste { flex: none; min-width: var(--e6); text-align: right; color: var(--texte-pale); font-variant-numeric: tabular-nums; }
+.ligne-piste > .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ligne-piste[aria-current] { background: var(--c3); }
+.lecteur-ambiance { display: block; width: 100%; }
+/* La tracklist défile, le lecteur reste en bas de l'écran. */
+.lecteur-colle { position: sticky; bottom: 0; z-index: 5; margin-top: var(--e3); padding: var(--e2) 0 calc(var(--e2) + env(safe-area-inset-bottom)); background: var(--fond); }
+.ligne-piste > .ligne-valeur { flex: none; font-variant-numeric: tabular-nums; }
+
 /* --- Photos, vidéos et fichiers du staff (depot.js) -------------------------------------------------------------- */
 /* La grille : des carrés bord à bord, comme la photothèque du téléphone. Toucher ouvre la visionneuse. */
 .puces-filtre + .grille-photos { margin-top: var(--e3); }
@@ -543,7 +552,7 @@ a.widget:active { background: var(--surface-2); }
 [data-famille=sejour], .entree[href="#sejour"], .widget[href^="#sejour"] { --tuile: var(--r-sejour); }
 [data-famille=repas], .entree[href="#repas"], .widget:is([href^="#repas"], [href^="#menu"]) { --tuile: var(--r-repas); }
 [data-famille=tournois], .entree[href="#tournois"], .widget[href^="#tournois"] { --tuile: var(--r-tournois); }
-[data-famille=souvenirs], .entree[href="#photos"], .widget[href^="#photos"] { --tuile: var(--r-souvenirs); }
+[data-famille=souvenirs], .entree:is([href="#photos"], [href="#djset"]), .widget:is([href^="#photos"], [href^="#djset"]) { --tuile: var(--r-souvenirs); }
 [data-famille=souvenirs-staff], .entree[href="#coffre"] { --tuile: var(--r-souvenirs-staff); }
 [data-famille=ploucs], .entree[href="#carnet"] { --tuile: var(--r-ploucs); }
 [data-famille=reglages], .entree[href="#reglages"] { --tuile: var(--r-reglages); }

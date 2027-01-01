@@ -73,7 +73,7 @@ ACTIONS = {
     "/api/tournois/": ("tournois",),
     "/api/forum/": ("forum",),
     "/api/annonces/": ("annonces",), "/api/contact/": ("annonces",),
-    "/api/depot/": ("souvenirs",),
+    "/api/depot/": ("souvenirs",), "/api/djset/": ("souvenirs",),
 }
 # Ce qui n'écrit que ce que chaque serveur garde pour lui : permis partout.
 TOUJOURS = ("/api/lu", "/api/pings/", "/api/notifs/abonner", "/api/notifs/desabonner", "/api/notifs/test", "/api/partage/",

@@ -10,6 +10,7 @@ import competitions  # noqa: F401  (routes /api/tournois/tirage, valeur, match, 
 import creances  # noqa: F401  (routes /api/creances/...)
 import depenses  # noqa: F401  (routes /api/depenses/...)
 import depot  # noqa: F401  (routes /api/depot/... : les dropbox photos, vidéos et fichiers du staff)
+import djset  # noqa: F401  (routes /api/djset/...)
 import echange  # noqa: F401  (routes /api/echange/... : exporter et charger la base)
 import fiche  # noqa: F401  (route /api/paiement, champs de /api/profil)
 import forum  # noqa: F401  (routes /api/forum/...)

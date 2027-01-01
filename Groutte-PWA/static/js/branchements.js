@@ -92,7 +92,7 @@ Object.assign(extensions.annonces, {
       ["fiche", "Fiche incomplète"], ["alcool", "Alcool non coché (pour le SAM)"]]],
   ],
   pages: [["#pings", "Quoi de neuf"], ["#argent", "Argent"], ["#sejour", "Mon séjour"], ["#sejour/dates", "Mon séjour : mes dates"], ["#sejour/lit", "Mon séjour : mon lit"],
-    ["#sejour/affaires", "Mon séjour : ce que j'apporte"], ["#repas", "Repas"], ["#tournois", "Tournois"], ["#forum", "Forum"], ["#carnet", "Les ploucs"],
+    ["#sejour/affaires", "Mon séjour : ce que j'apporte"], ["#repas", "Repas"], ["#tournois", "Tournois"], ["#djset", "DJ set"], ["#forum", "Forum"], ["#carnet", "Les ploucs"],
     ["#contact", "Contacter le staff"], ["#fiche", "Ma fiche"], ["#rembourser", "Moyen de paiement"], ["#notifications", "Notifications"], ["#faq", "Questions fréquentes"]],
   pageDuFiltre: { gite: "#argent", salle: "#argent", doit: "#argent", sans_moyen: "#rembourser", presence: "#sejour/dates",
     tardifs: "#sejour/dates", lit: "#sejour/lit", literie: "#sejour/affaires", fiche: "#fiche", alcool: "#fiche" },
