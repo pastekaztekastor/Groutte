@@ -1,5 +1,5 @@
 <!-- nav -->
-[Précédent : Photos et vidéos](../dropbox/photos-videos.md) · [Menu](../README.md#les-pages)
+[Précédent : Fichiers du staff](../dropbox/fichiers-staff.md) · [Menu](../README.md#les-pages)
 <!-- /nav -->
 
 # Drop box > Musique

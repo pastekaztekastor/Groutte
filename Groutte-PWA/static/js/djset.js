@@ -1,6 +1,7 @@
-import { app, el, icone, saisie, oublier, envoyer, notifier, estStaff, dateLongue, pluriel, tronquer } from "./commun.js";
+import { app, el, icone, saisie, oublier, envoyer, notifier, estStaff, dateLongue, pluriel, telechargerLourd, tronquer } from "./commun.js";
 import { widget, chiffre, sous, widgets } from "./tableau.js";
-import { choisirFichier } from "./depot.js";
+import { choisirFichier, poids } from "./depot.js";
+import { ouvrirVisionneuse } from "./visionneuse.js";
 
 /* #djset : la soirée, l'enregistrement d'ambiance et les blocs ; #djset/tracklist : les morceaux ; #djset/videos ;
    #djset/modifier : tout saisir (staff). Les vidéos et les sons se prennent dans la drop box du staff (depot.js). */
@@ -66,8 +67,7 @@ function vueDjset() {
   ];
 }
 
-const lienTelecharger = f => el("a", { class: "discret", href: f.adresse + "&telecharger=1", download: f.nom }, `Télécharger (${poids(f.octets)})`);
-const poids = o => o >= 1e9 ? `${(o / 1e9).toFixed(1).replace(".", ",")} Go` : `${Math.max(1, Math.round(o / 1e6))} Mo`;
+const lienTelecharger = f => el("button", { class: "discret", type: "button", onclick: () => telechargerLourd(f.adresse + "&telecharger=1") }, `Télécharger (${poids(f.octets)})`);
 
 /* --- La tracklist ------------------------------------------------------------------------------------------------------ */
 
@@ -94,16 +94,13 @@ function vueTracklist() {
 
 /* --- Les vidéos -------------------------------------------------------------------------------------------------------- */
 
-/* Gardés comme le lecteur du son : un redessin ne doit pas relancer une vidéo. */
-const ecransVideo = new Map();
-function ecranVideo(f) {
-  if (!ecransVideo.has(f.id)) ecransVideo.set(f.id, el("video", { controls: true, playsinline: true, preload: "none", poster: f.apercu || null, src: f.adresse, class: "video-djset", "aria-label": sansExtension(f) }));
-  return ecransVideo.get(f.id);
-}
-
+/* En plein écran dans la visionneuse, hors de la page : un redessin n'y touche pas. Elle enregistre aussi le fichier. */
 function vueVideos() {
   const videos = app.etat.djset.videos;
-  return videos.length ? videos.map(f => el("section", { class: "carte" }, el("h3", {}, sansExtension(f)), ecranVideo(f), lienTelecharger(f)))
+  const aVoir = videos.map(f => ({ ...f, video: true }));
+  return videos.length ? el("div", { class: "liste-groupee" }, videos.map((f, i) => el("button", { class: "ligne ligne-fichier", type: "button", onclick: () => ouvrirVisionneuse(aVoir, i) },
+    el("span", { class: "icone-fichier" }, f.apercu ? el("img", { src: f.apercu, alt: "", loading: "lazy" }) : icone("fa-photos")),
+    el("span", { class: "ligne-texte" }, sansExtension(f), el("span", { class: "doux petit" }, poids(f.octets))), icone("chevron-droite"))))
     : el("p", { class: "doux note" }, "Pas encore de vidéo.");
 }
 
@@ -120,7 +117,7 @@ function fichiers(titre, liste, genre, ajouter, retirer, libelle) {
 }
 
 const vueModifier = () => [
-  el("p", { class: "doux note" }, "Les vidéos et le son se prennent dans la drop box du staff : envoie-les d'abord là-bas. Ceux que tu choisis ici sont visibles par tous les ploucs."),
+  el("p", { class: "doux note" }, "Envoie d'abord le son et les vidéos dans ", el("a", { href: "#coffre" }, "Fichiers du staff"), ". Ceux que tu choisis ici deviennent visibles par tous les ploucs."),
   fichiers("Enregistrement d'ambiance", [app.etat.djset.ambiance].filter(Boolean), "audio",
     f => envoyer("djset/ambiance", { fichier: f.id }), () => envoyer("djset/ambiance", { fichier: "" }), app.etat.djset.ambiance ? "Changer le son" : "Choisir le son"),
   fichiers("Vidéos", app.etat.djset.videos, "video",

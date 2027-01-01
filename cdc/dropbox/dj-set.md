@@ -21,7 +21,7 @@
 ## Écran
 1. **DJ set** (`#djset`) : le titre, qui mixait, la date, un mot sur la soirée ; le lecteur de l'enregistrement ; un bloc Tracklist et un bloc Vidéos.
 2. **Tracklist** (`#djset/tracklist`) : les morceaux dans l'ordre, avec leur heure dans l'enregistrement. Le lecteur reste en bas de l'écran, et le morceau en cours est surligné.
-3. **Vidéos** (`#djset/videos`) : chacune avec son lecteur et son téléchargement.
+3. **Vidéos** (`#djset/videos`) : la liste ; en toucher une l'ouvre en plein écran, où elle se télécharge aussi.
 4. **Modifier le DJ set** (`#djset/modifier`, staff) : le son, les vidéos, puis le texte et la tracklist.
 
 L'entrée du menu est cachée aux ploucs tant que tout est vide.
@@ -49,7 +49,7 @@ L'entrée du menu est cachée aux ploucs tant que tout est vide.
 - Une ligne sans titre ou avec une heure impossible : rien n'est enregistré, le message cite la ligne.
 - Un fichier montré ici ne s'efface pas de la drop box : il faut d'abord le retirer du DJ set.
 - Un son choisi comme vidéo, ou l'inverse : refusé.
-- Pendant un partage avec la salle, le DJ set se modifie sur le site.
+- Pendant un partage avec la salle, le DJ set se modifie sur le site. Il ne voyage pas vers la salle, comme les fichiers qu'il montre.
 
 ## Critères d'acceptation
 - [ ] Un plouc écoute l'enregistrement et saute à un morceau depuis la tracklist.

@@ -10,7 +10,7 @@ const DOMAINES_DE = {
   argent: ["argent"], sejour: ["sejour"], repas: ["sejour"], tournois: ["tournois"], souvenirs: ["souvenirs"],
   "argent-staff": ["argent"], "sejour-staff": ["argent", "sejour"], "tournois-staff": ["tournois"], "ploucs-staff": ["comptes"],
 };
-const NOMS = { argent: "L'argent", sejour: "Les dates, les lits, les repas et les menus", tournois: "Les tournois", comptes: "Les comptes et les codes", souvenirs: "Les souvenirs du séjour" };
+const NOMS = { argent: "L'argent", sejour: "Les dates, les lits, les repas et les menus", tournois: "Les tournois", comptes: "Les comptes et les codes", souvenirs: "Les photos, les vidéos et le DJ set" };
 
 /* La mention d'une page, d'après la famille de sa rubrique (rubriques.js) ; rien si tout s'y modifie ici. */
 export function mentionPartage(famille) {
