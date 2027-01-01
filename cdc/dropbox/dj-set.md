@@ -19,10 +19,10 @@
 - **Le staff** seul remplit et modifie.
 
 ## Écran
-1. **DJ set** (`#djset`) : le titre, qui mixait, la date, un mot sur la soirée ; le lecteur de l'enregistrement ; un bloc Tracklist et un bloc Vidéos.
-2. **Tracklist** (`#djset/tracklist`) : les morceaux dans l'ordre, avec leur heure dans l'enregistrement. Le lecteur reste en bas de l'écran, et le morceau en cours est surligné.
-3. **Vidéos** (`#djset/videos`) : la liste ; en toucher une l'ouvre en plein écran, où elle se télécharge aussi.
-4. **Modifier le DJ set** (`#djset/modifier`, staff) : le son, les vidéos, puis le texte et la tracklist.
+1. **DJ set** (`#djset`) : le titre, qui mixait, la date, un mot sur la soirée ; puis **une section par partie** (environ quatre), avec son nom, son lecteur et un bouton vers ses morceaux et ses vidéos.
+2. **Une partie** (`#djset/<id>`) : ses vidéos (en toucher une l'ouvre en plein écran, où elle se télécharge aussi), puis ses morceaux avec leur heure. Le lecteur reste en bas de l'écran, et le morceau en cours est surligné.
+3. **Modifier le DJ set** (`#djset/modifier`, staff) : les parties, et le texte de la soirée.
+4. **Modifier une partie** (`#djset/modifier-<id>`, staff) : son enregistrement, ses vidéos, son nom et sa tracklist.
 
 L'entrée du menu est cachée aux ploucs tant que tout est vide.
 
@@ -30,16 +30,18 @@ L'entrée du menu est cachée aux ploucs tant que tout est vide.
 - **Toucher l'heure d'un morceau** : le lecteur y va et se lance. Sans enregistrement, l'heure s'affiche seulement.
 - **Toucher le titre d'un morceau** : ouvre son lien, s'il en a un.
 - **Choisir le son, ajouter ou retirer une vidéo** (staff) : enregistré tout de suite. Retirer laisse le fichier dans la drop box.
-- **Enregistrer** (staff) : le texte et la tracklist, d'un bloc.
+- **Ajouter une partie** (staff) : elle se met à la fin, sous le nom « Partie 4 », à changer ensuite.
+- **Supprimer une partie** (staff, avec confirmation) : son nom et sa tracklist ; ses fichiers restent dans la drop box.
+- **Lancer un enregistrement** met les autres en pause.
 
 ## Données
-- `data/djset.json` (`serveur/djset.py`) : les textes, les morceaux, et les identifiants des fichiers de la drop box.
+- `data/djset.json` (`serveur/djset.py`) : les textes, les parties avec leurs morceaux, et les identifiants des fichiers de la drop box.
 
 ## Règles et calculs
 - **La tracklist se colle en texte**, un morceau par ligne : `1:02:30 Artiste - Titre https://...`.
   - Seul le titre est obligatoire. Sans tiret entouré d'espaces, toute la ligne est le titre.
   - Un numéro devant (« 12. ») est retiré : le rang se compte tout seul.
-  - L'heure s'écrit `4:05`, `75:10` ou `1:02:30`, comptée depuis le début de l'enregistrement d'ambiance.
+  - L'heure s'écrit `4:05`, `75:10` ou `1:02:30`, comptée depuis le début de l'enregistrement **de la partie**.
 - **Choisir un fichier du staff pour cette page le rend visible par tous les ploucs**, lui seul, pas le reste de son dossier.
 
 ## Notifications
@@ -62,6 +64,7 @@ L'entrée du menu est cachée aux ploucs tant que tout est vide.
 
 ## Historique
 - 01/01/2027 : première version.
+- 01/01/2027 : le set est coupé en environ quatre parties, chacune avec son enregistrement, ses vidéos et sa tracklist (demande de Mathurin).
 
 <!-- nav -->
 [Menu](../README.md#les-pages) · [Suivant : POV du tournoi](../dropbox/pov-tournoi.md)
