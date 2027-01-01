@@ -40,6 +40,7 @@ DOMAINES = {
     "tournois": "les tournois",
     "forum": "le forum",
     "annonces": "les annonces",
+    "souvenirs": "les souvenirs du séjour",
 }
 
 # Les fichiers de data/ qui voyagent, et leur domaine. Ce qui n'est pas ici reste où il est : les jetons et les clés
@@ -50,6 +51,7 @@ FICHIERS_DE = {
     "reglages-compta.json": "argent", "remboursements.json": "argent", "dettes-manuelles.json": "argent",
     "presences.json": "sejour", "lits.json": "sejour", "repas.json": "sejour", "menus.json": "sejour",
     "tournois.json": "tournois", "forum.json": "forum", "annonces.json": "annonces",
+    "djset.json": "souvenirs",
 }
 FICHIERS = (*FICHIERS_DE, PARTAGE.name)
 # Les champs qui ne sont pas du domaine de leur fichier. Dans profils.json, ce sont ceux de chaque personne.
@@ -72,6 +74,7 @@ ACTIONS = {
     "/api/tournois/": ("tournois",),
     "/api/forum/": ("forum",),
     "/api/annonces/": ("annonces",), "/api/contact/": ("annonces",),
+    "/api/djset/": ("souvenirs",),
 }
 # Ce qui n'écrit que ce que chaque serveur garde pour lui : permis partout.
 TOUJOURS = ("/api/lu", "/api/pings/", "/api/notifs/abonner", "/api/notifs/desabonner", "/api/notifs/test", "/api/partage/",

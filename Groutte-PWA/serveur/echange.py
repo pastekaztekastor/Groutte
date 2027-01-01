@@ -85,6 +85,7 @@ LIBELLES = {
     "creances.json": "Paiements du gîte et de la salle", "depenses.json": "Dépenses", "categories.json": "Catégories",
     "reglages-compta.json": "Réglages compta", "remboursements.json": "Remboursements",
     "dettes-manuelles.json": "Dettes manuelles", "tournois.json": "Tournois", "annonces.json": "Annonces",
+    "djset.json": "DJ set",
     "partage.json": "Partage entre le site et la salle",
 }
 
