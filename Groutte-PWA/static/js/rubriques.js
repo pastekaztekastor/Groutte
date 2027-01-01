@@ -10,6 +10,7 @@ import { vueContact } from "./contact.js";
 import { aPayerA, aConfirmerArgent, ecranArgent, resumeArgent, vuePayer } from "./argent.js";
 import { ecranSejour, resumeSejour } from "./mon-sejour.js";
 import { ecranRepas, resumeRepas } from "./repas.js";
+import { ecranRediffusions } from "./rediffusions.js";
 import { ecranTournois, ecranRegles, resumeTournois } from "./tournois.js";
 import { depensesVisibles, vueDepenses, vueSaisie, vueDepense, titreDepense, nouvelleDepense } from "./depenses.js";
 import { vueMenuDetail, vueSaisieMenu, titreMenu } from "./menu.js";
@@ -64,13 +65,13 @@ function adresseActuelle(lien) {
 /* La couleur de la page (projet.css, « Une couleur par rubrique ») : celle de son entrée du menu. Le forum et l'accueil
    n'en ont pas : le forum reste tel quel, l'accueil montre toutes les autres. */
 const FAMILLES = {
-  argent: "argent payer depenses", sejour: "sejour", repas: "repas menu menu-modifier", tournois: "tournois tournoi-regles tournoi-jeu tournoi tournoi-ronde",
+  argent: "argent payer depenses", sejour: "sejour", repas: "repas menu menu-modifier", tournois: "tournois tournoi-regles tournoi-jeu tournoi tournoi-ronde tournoi-revoir tournoi-videos",
   ploucs: "carnet contact", reglages: "reglages faq notifications appli",
 };
 /* Les pages du staff : la rubrique dont elles s'occupent, en plus sombre. Annonces n'en a pas : la couleur du staff. */
 const FAMILLES_STAFF = {
   "argent-staff": "reglages-compta reglages-llm validation suivi", "sejour-staff": "gite-salle",
-  "tournois-staff": "tournoi tournoi-ronde", "ploucs-staff": "staff", staff: "annonces passerelle",
+  "tournois-staff": "tournoi tournoi-ronde tournoi-videos", "ploucs-staff": "staff", staff: "annonces passerelle",
 };
 function famille() {
   const ici = location.hash.slice(1).split("/")[0];   // l'adresse, pas la rubrique dessinée : sur ordinateur, la liste se dessine aussi
@@ -176,6 +177,7 @@ function choisirEcran(rubrique, argument) {
   // La saisie d'un tournoi est au staff ; les autres arrivent sur la page qui le suit.
   if (rubrique === "tournoi" && argument && estStaff()) return { titre: titreTournoi(argument), vue: () => vueTournoi(argument), detailVide: detailTournoi(argument) };
   if (rubrique === "tournoi-ronde" && argument && estStaff()) return { titre: titreRonde(argument), retour: retourRonde(argument), liste: retourRonde(argument)[0], vue: () => vueRonde(argument) };
+  if (rubrique === "tournoi-revoir" || rubrique === "tournoi-videos") return ecranRediffusions(rubrique, argument);
   if (rubrique === "tournoi") return ecranTournois(argument);
   if (rubrique === "tournoi-ronde") return ecranTournois(argument.replace(/-\d+$/, ""));
   if (rubrique === "tournoi-jeu" && argument) return { titre: titreJeu(argument), retour: retourJeu(argument), liste: estStaff() ? retourJeu(argument)[0] : null, vue: () => vueJeu(argument) };

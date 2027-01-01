@@ -1,4 +1,5 @@
 import { app, el, icone, avatar, envoyer, estStaff, fermerModale, notifier, ouvrirModale, pluriel } from "./commun.js";
+import { revoir, videoDe } from "./rediffusions.js";
 
 /* #tournoi/<id> : Staff > la saisie d'un tournoi joué dans l'appli (format dans reglages/tournois.json, calculs dans
    serveur/competitions.py). Tout le monde suit le tournoi dans #tournois/<id> (direct.js).
@@ -63,11 +64,14 @@ function coteMatch(m, cote) {
       m.sans_ordre ? el("span", { class: "manches" }, el("span", { class: m.vainqueur === cote ? "gagnee" : "" }, m.manches.filter(x => x === cote).length)) : suite(m.manches, cote)));
 }
 
-/* `ouvrir` : ce que fait un toucher (la saisie du staff) ; sans lui, la ligne se lit seulement. */
+/* `ouvrir` : ce que fait un toucher (la saisie du staff) ; sans lui, un match filmé ouvre sa vidéo (rediffusions.js), et
+   les autres se lisent seulement. */
 export function ligneMatch(m, ouvrir = null) {
-  const contenu = [coteMatch(m, "a"), el("span", { class: "doux petit versus" }, "vs", m.manches.length > 0 && !m.vainqueur && el("span", { class: "en-cours" }, "en cours")), coteMatch(m, "b")];
-  return ouvrir
-    ? el("button", { type: "button", class: "ligne match", onclick: ouvrir }, contenu)
+  const filme = !ouvrir && videoDe(m);
+  const contenu = [coteMatch(m, "a"), el("span", { class: "doux petit versus" }, "vs", m.manches.length > 0 && !m.vainqueur && el("span", { class: "en-cours" }, "en cours"),
+    filme && el("span", { class: "revoir" }, "Revoir")), coteMatch(m, "b")];
+  return ouvrir || filme
+    ? el("button", { type: "button", class: "ligne match", onclick: ouvrir || (() => revoir(m)) }, contenu)
     : el("div", { class: "ligne match" }, contenu);
 }
 
@@ -227,6 +231,7 @@ function vueRondes(t) {
     })),
     equipes && listeEquipes(t, true),
     el("div", { class: "actions separe" },
+      el("a", { class: "btn large", href: "#tournoi-videos/" + t.id }, "Vidéos des matchs"),
       el("button", { class: "btn large", type: "button", onclick: () => ouvrirPersos(t) }, "Perso préféré des joueurs"),
       el("button", { class: "btn large", type: "button", onclick: () => ouvrirValeurs(t, classement) }, equipes ? "Régler la valeur des équipes" : "Régler la valeur des joueurs"),
       el("button", { class: "btn large" + (commences ? " danger" : ""), type: "button", onclick: () => tirer(t, commences) }, "Refaire le tirage au sort")),

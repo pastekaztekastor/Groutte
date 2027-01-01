@@ -76,6 +76,7 @@ ACTIONS = {
 # Ce qui n'écrit que ce que chaque serveur garde pour lui : permis partout.
 TOUJOURS = ("/api/lu", "/api/pings/", "/api/notifs/abonner", "/api/notifs/desabonner", "/api/notifs/test", "/api/partage/",
              "/api/echange/",   # l'export et le chargement de la base
+             "/api/rediffusions/",   # les vidéos des matchs : hors de tournois.json, que la base de la salle remplace
              "/api/horloge")    # l'heure donnée à la Raspberry de la salle
 
 

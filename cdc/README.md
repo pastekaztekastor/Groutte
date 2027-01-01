@@ -152,6 +152,7 @@ Chaque page a sa fiche dans `cdc/<groupe>/`, décrite avec précision : but, qui
 | Tournois   | [Guilty Gear](tournois/guilty-gear.md)                  | 4        | rédigé   |
 | Tournois   | [Dragon Ball](tournois/dragon-ball.md)                  | 4        | rédigé   |
 | Tournois   | [Multijeux](tournois/multijeux.md)                      | 4        | rédigé   |
+| Tournois   | [Revoir les matchs](tournois/revoir-matchs.md)          | 4        | rédigé   |
 | Tournois   | [Jeux](tournois/jeux.md)                                | 4        |          |
 | Tournois   | [Planning](tournois/planning.md)                        | 4        |          |
 | Tournois   | [Règlements](tournois/reglements.md)                    | 4        | rédigé   |

@@ -423,6 +423,9 @@ a.widget:active { background: var(--surface-2); }
 .score-final .btn { min-width: 56px; min-height: var(--cible); font-variant-numeric: tabular-nums; }
 .versus { display: grid; justify-items: center; }
 .versus .en-cours { font-size: var(--t-mini); white-space: nowrap; }
+.versus .revoir { color: var(--c11); font-weight: 600; white-space: nowrap; }
+.lecteur-match { display: block; width: 100%; max-height: 50vh; margin-bottom: var(--e3); border-radius: var(--r-petit); background: var(--surface-2); }
+.nom-video { overflow-wrap: anywhere; }
 .deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .deux-boutons .btn { min-width: 0; overflow-wrap: anywhere; }
 .jeu-resume, .resultat-jeu .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
