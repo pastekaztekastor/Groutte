@@ -1,5 +1,5 @@
 import { app, el, icone, avatar, envoyer, estStaff, fermerModale, notifier, ouvrirModale, pluriel } from "./commun.js";
-import { revoir, videoDe } from "./rediffusions.js";
+import { adresseRevoir, videoDe } from "./rediffusions.js";
 
 /* #tournoi/<id> : Staff > la saisie d'un tournoi joué dans l'appli (format dans reglages/tournois.json, calculs dans
    serveur/competitions.py). Tout le monde suit le tournoi dans #tournois/<id> (direct.js).
@@ -70,8 +70,9 @@ export function ligneMatch(m, ouvrir = null) {
   const filme = !ouvrir && videoDe(m);
   const contenu = [coteMatch(m, "a"), el("span", { class: "doux petit versus" }, "vs", m.manches.length > 0 && !m.vainqueur && el("span", { class: "en-cours" }, "en cours"),
     filme && el("span", { class: "revoir" }, "Revoir")), coteMatch(m, "b")];
-  return ouvrir || filme
-    ? el("button", { type: "button", class: "ligne match", onclick: ouvrir || (() => revoir(m)) }, contenu)
+  if (filme) return el("a", { class: "ligne match", href: adresseRevoir(m) }, contenu);
+  return ouvrir
+    ? el("button", { type: "button", class: "ligne match", onclick: ouvrir }, contenu)
     : el("div", { class: "ligne match" }, contenu);
 }
 

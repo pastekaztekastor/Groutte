@@ -1,23 +1,24 @@
-import { $, app, el, envoyer, estStaff, afficher, fermerModale, notifier, ouvrirFeuille, ouvrirModale } from "./commun.js";
-import { donneesTournoi, ligneMatch } from "./competitions.js";
+import { $, app, el, envoyer, estStaff, fermerModale, notifier, ouvrirModale } from "./commun.js";
+import { donneesTournoi } from "./competitions.js";
 import { choisirFichier } from "./depot.js";
+import { vueRevoir } from "./revoir.js";
 
 /* Les matchs castés, à revoir (serveur/rediffusions.py). Les vidéos sont dans la dropbox du staff (depot.js).
-   - #tournoi-revoir/<id> : pour tous, les matchs filmés d'un tournoi ; en toucher un ouvre la vidéo au bon moment.
+   - #tournoi-revoir/<id> : pour tous, la vidéo, la frise des combats, les réactions et les commentaires (revoir.js).
    - #tournoi-videos/<id> : Staff > la vidéo de chaque match, et le moment où il y commence.
-   Le lecteur est toujours dans la fenêtre, jamais dans la page : elle se redessine toutes les 30 secondes, et le lecteur
-   s'arrêterait. */
+   Un lecteur n'est jamais dans la page : elle se redessine toutes les 30 secondes, et il s'arrêterait. Ici il est dans la
+   fenêtre ; dans revoir.js, au-dessus de la page. */
 
-const tournoi = id => app.etat.tournois.find(t => t.id === id && t.format === "rondes");
-const introuvable = () => el("p", { class: "doux" }, "Ce tournoi n'a pas de matchs à revoir.");
+export const tournoi = id => app.etat.tournois.find(t => t.id === id && t.format === "rondes");
+export const introuvable = () => el("p", { class: "doux" }, "Ce tournoi n'a pas de matchs à revoir.");
 const parRonde = (matchs, ligne) => [...new Set(matchs.map(m => m.ronde))].map(r => [el("h2", {}, `Ronde ${r}`), el("div", { class: "liste-groupee" }, matchs.filter(m => m.ronde === r).map(ligne))]);
 
 export const videoDe = m => app.etat.rediffusions[m.id];
-const filmes = id => donneesTournoi(id).matchs.filter(videoDe);
+export const filmes = id => donneesTournoi(id).matchs.filter(videoDe);
 
 /* --- Le moment de départ : « 1:02:03 » --- */
 
-function ecrireMoment(secondes) {
+export function ecrireMoment(secondes) {
   const deux = n => String(n).padStart(2, "0");
   const h = Math.floor(secondes / 3600), m = Math.floor(secondes / 60) % 60, s = secondes % 60;
   return h ? `${h}:${deux(m)}:${deux(s)}` : `${m}:${deux(s)}`;
@@ -30,10 +31,12 @@ function lireMoment(texte) {
   return !m || (m[1] && Number(m[2]) > 59) ? null : Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }
 
-/* --- Le lecteur --- */
+/* --- Le lecteur de la fenêtre --- */
+
+export const erreurVideo = () => el("p", { class: "doux petit", hidden: true, role: "alert" }, "Cette vidéo ne se lit pas ici : vérifie le réseau. Sinon, son format n'est pas lu par cet appareil (un .mkv, souvent).");
 
 function lecteur(adresse, debut) {
-  const erreur = el("p", { class: "doux petit", hidden: true, role: "alert" }, "Cette vidéo ne se lit pas ici : vérifie le réseau. Sinon, son format n'est pas lu par cet appareil (un .mkv, souvent).");
+  const erreur = erreurVideo();
   const video = el("video", { class: "lecteur-match", controls: true, playsinline: true, preload: "metadata", src: adresse + (debut ? `#t=${debut}` : ""), onerror: () => { erreur.hidden = false; } });
   // Fermer la fenêtre la cache sans la vider : sans ça, le son continuerait.
   const veille = new MutationObserver(() => {
@@ -47,34 +50,15 @@ function lecteur(adresse, debut) {
   return [video, erreur];
 }
 
-export function revoir(m) {
-  const r = videoDe(m);
-  ouvrirFeuille(`${m.a} vs ${m.b}`, lecteur(r.adresse, r.debut));
-}
-
 /* --- Pour tous --- */
+
+/* L'adresse d'un match dans la page du tournoi filmé. */
+export const adresseRevoir = m => `#tournoi-revoir/${app.etat.tournois.find(t => t.format === "rondes" && donneesTournoi(t.id).matchs.some(x => x.id === m.id))?.id}/${m.id}`;
 
 /* Le bouton vers les matchs filmés, dans la page du tournoi ; rien s'il n'y en a pas. */
 export function lienRevoir(t) {
   const n = filmes(t.id).length;
   return n > 0 && el("a", { class: "btn large separe", href: "#tournoi-revoir/" + t.id }, `Revoir les matchs (${n})`);
-}
-
-let joueur = "";   // gardé quand la page se redessine
-
-function vueRevoir(id) {
-  const tous = tournoi(id) ? filmes(id) : null;
-  if (!tous) return introuvable();
-  if (!tous.length) return el("p", { class: "doux" }, "Aucun match filmé pour l'instant.");
-  const noms = [...new Set(tous.flatMap(m => [m.a, m.b]))].sort((x, y) => x.localeCompare(y));
-  const choisi = noms.includes(joueur) ? joueur : "";
-  const choix = el("select", {}, el("option", { value: "" }, "Tous"), noms.map(n => el("option", { value: n, selected: n === choisi }, n)));
-  choix.onchange = () => { joueur = choix.value; afficher(); };
-  return [
-    el("p", { class: "doux petit note" }, "Touche un match : la vidéo s'ouvre au moment où il commence."),
-    el("div", { class: "liste-groupee" }, el("label", { class: "ligne" }, el("span", { class: "ligne-texte" }, "Les matchs de"), choix)),
-    parRonde(tous.filter(m => !choisi || [m.a, m.b].includes(choisi)), m => ligneMatch(m)),
-  ];
 }
 
 /* --- Staff --- */
@@ -125,5 +109,5 @@ export function ecranRediffusions(rubrique, id) {
   const nom = tournoi(id)?.nom || "Tournoi";
   return rubrique === "tournoi-videos" && estStaff()
     ? { titre: "Vidéos des matchs", retour: ["#tournoi/" + id, nom], liste: "#tournoi/" + id, vue: () => vueVideos(id) }
-    : { titre: "Revoir les matchs", retour: ["#tournois/" + id, nom], vue: () => vueRevoir(id) };
+    : { titre: "Revoir les matchs", retour: ["#tournois/" + id, nom], avecEnvoi: true, vue: () => vueRevoir(id) };
 }

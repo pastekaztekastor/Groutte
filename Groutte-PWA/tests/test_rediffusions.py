@@ -55,6 +55,30 @@ class Rediffusions(unittest.TestCase):
                       {"fichier": "soiree", "debut": "1:00"}, {"fichier": "soiree", "debut": True}):
             self.rattacher(m, 400, **corps)
 
+    def test_reagir_et_commenter(self):
+        m = self.matchs[0]
+        avis = lambda action, nom="Josh", attendu=200, **c: self.agir("rediffusions/" + action, nom, attendu, match=m, **c).get("rediffusions", {}).get(m)  # noqa: E731
+        avis("commenter", attendu=404, texte="Trop tôt", moment=5)   # pas encore de vidéo
+        self.rattacher(m, fichier="soiree", debut=100)
+        self.assertEqual(avis("reagir", reaction="XD")["reactions"], {"XD": ["Josh"]})
+        self.assertEqual(avis("reagir", "Elvis", reaction="XD")["reactions"], {"XD": ["Josh", "Elvis"]})
+        self.assertEqual(avis("reagir", reaction="XD")["reactions"], {"XD": ["Elvis"]})
+        avis("reagir", attendu=400, reaction="<b>")
+        for corps in ({"texte": "", "moment": 5}, {"texte": "a" * 501, "moment": 5}, {"texte": "a", "moment": "5"}, {"texte": "a"}, {"texte": "a", "moment": -1}):
+            avis("commenter", attendu=400, **corps)
+        c = avis("commenter", texte="Bien vu @Zoe", moment=130)["commentaires"][0]
+        self.assertEqual((c["auteur"], c["texte"], c["moment"]), ("Josh", "Bien vu @Zoe", 130))
+        pings = self.agir("tournois/inscription", "Zoe", tournoi=GG, inscrit=True)["pings"]
+        self.assertTrue(any(p["lien"] == f"#tournoi-revoir/{GG}/{m}/130" for p in pings))
+        # Une autre vidéo : le commentaire reste 30 secondes après le début du match.
+        self.assertEqual(self.rattacher(m, fichier="finale", debut=0)[m]["commentaires"][0]["moment"], 30)
+        self.agir("staff/renommer", qui="Josh", nouveau="Gaspard")
+        vu = self.rattacher(m, fichier="finale", debut=0)[m]
+        self.assertEqual(vu["commentaires"][0]["auteur"], "Gaspard")
+        avis("supprimer", "Elvis", 403, commentaire=c["id"])
+        self.assertEqual(avis("supprimer", "Mathurin", commentaire=c["id"])["commentaires"], [])
+        avis("supprimer", "Mathurin", 404, commentaire=c["id"])
+
     def test_la_dropbox_garde_une_video_qui_sert(self):
         self.rattacher(self.matchs[0], fichier="soiree")
         self.assertEqual((rediffusions.utilisation("soiree"), rediffusions.utilisation("finale")), ("un match de Tournoi Guilty Gear", ""))
