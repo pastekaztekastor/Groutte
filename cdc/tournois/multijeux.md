@@ -81,5 +81,5 @@ D'après les demandes de Pestolax (Discord, 10/12/2026). Ce qui est marqué **(c
 - 2026-12-27 : demandé par Mathurin : ajouter des jeux depuis l'appli, trois façons de jouer (score, un contre un, par équipe), et des points qui dépendent du nombre de joueurs du jeu. Avant, un jeu rapportait 3, 2 et 1 points. Les résultats déjà saisis sont gardés, leurs points sont recalculés.
 
 <!-- nav -->
-[Menu](../README.md#les-pages) · [Suivant : Jeux](../tournois/jeux.md)
+[Menu](../README.md#les-pages) · [Suivant : Revoir les matchs](../tournois/revoir-matchs.md)
 <!-- /nav -->

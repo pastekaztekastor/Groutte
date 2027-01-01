@@ -423,6 +423,34 @@ a.widget:active { background: var(--surface-2); }
 .score-final .btn { min-width: 56px; min-height: var(--cible); font-variant-numeric: tabular-nums; }
 .versus { display: grid; justify-items: center; }
 .versus .en-cours { font-size: var(--t-mini); white-space: nowrap; }
+.versus .revoir { color: var(--c11); font-weight: 600; white-space: nowrap; }
+.lecteur-match { display: block; width: 100%; max-height: 50vh; margin-bottom: var(--e3); border-radius: var(--r-petit); background: var(--surface-2); }
+/* Revoir les matchs (revoir.js) : la vidéo collée en haut, au-dessus de la page, qui défile dessous. */
+body:has(> .lecteur-tournoi) { --haut-lecteur: min(56.25vw, 40dvh); }
+.lecteur-tournoi { position: sticky; top: calc(var(--haut-bandeau, 0px) + var(--cible) + 1px + env(safe-area-inset-top)); z-index: 14; background: var(--fond); }
+.lecteur-tournoi video { display: block; width: 100%; height: var(--haut-lecteur); background: var(--surface-2); }
+.lecteur-tournoi p { margin: 0; padding: var(--e2) var(--e4); }
+body:has(> .lecteur-tournoi) main:has(> .composer.collant) {   /* la zone d'envoi en bas de l'écran, malgré la vidéo */
+  min-height: calc(100dvh - var(--haut-bandeau, 0px) - var(--cible) - 1px - env(safe-area-inset-top) - var(--haut-lecteur));
+}
+@media (min-width: 700px) {
+  body:has(> .lecteur-tournoi) { --haut-lecteur: 50dvh; }
+  .lecteur-tournoi { max-width: var(--largeur-contenu-large); margin: 0 auto; padding: 0 var(--e4); }
+}
+/* La frise : un combat après l'autre sur un fil, qui défile de côté. */
+.frise { display: flex; margin: 0 calc(-1 * var(--e4)) var(--e2); padding: 0 var(--e4); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.frise-combat { position: relative; flex: none; width: 124px; display: grid; align-content: start; gap: 2px; padding: var(--e5) var(--e2) var(--e2) 0; border: none; background: none; text-align: left; font-size: var(--t-petit); }
+.frise-combat::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--bordure); }
+.frise-combat::after { content: ""; position: absolute; top: 4px; left: 0; width: 12px; height: 12px; border: 2px solid var(--bordure); border-radius: 50%; background: var(--fond); }
+.frise-combat.vu::before { background: var(--c9); }
+.frise-combat.vu::after, .frise-combat.choisi::after { border-color: var(--c9); background: var(--c9); }
+.frise-combat.choisi .frise-nom { color: var(--c11); font-weight: 600; }
+.frise-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avis { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--e2); align-items: start; padding: var(--e2) 0; }
+.avis .texte-libre { margin: 0; }
+.avis-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e2); }
+.avis-moment { min-width: var(--cible); min-height: var(--cible); margin: calc(-1 * var(--e3)) 0; padding: 0 var(--e1); border: none; background: none; color: var(--c11); font-size: var(--t-petit); font-weight: 600; font-variant-numeric: tabular-nums; }
+.nom-video { overflow-wrap: anywhere; }
 .deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); }
 .deux-boutons .btn { min-width: 0; overflow-wrap: anywhere; }
 .jeu-resume, .resultat-jeu .ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }

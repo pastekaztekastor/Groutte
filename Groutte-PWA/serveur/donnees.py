@@ -24,6 +24,7 @@ TACHES = DOSSIER_DONNEES / "taches.json"      # rappels datés : dernière véri
 MENUS = DOSSIER_DONNEES / "menus.json"        # Repas > Menu : les plats proposés et leurs inscrits (menu.py)
 DETTES_MANUELLES = DOSSIER_DONNEES / "dettes-manuelles.json"   # Staff > Suivi des dépenses (suivi.py)
 TOURNOIS = DOSSIER_DONNEES / "tournois.json"  # Tournois : rencontres, résultats, points ajoutés (competitions.py)
+REDIFFUSIONS = DOSSIER_DONNEES / "rediffusions.json"   # Tournois : les vidéos des matchs castés (rediffusions.py)
 REGLAGES_LLM = DOSSIER_DONNEES / "reglages-llm.json"   # Staff > Réglages LLM : fournisseur actif, compteur (llm.py)
 
 

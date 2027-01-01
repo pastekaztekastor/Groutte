@@ -1,5 +1,6 @@
 import { app, el, avatar, compte, charger, estStaff, afficher, pluriel, icone } from "./commun.js";
 import { donneesTournoi, ligneMatch, listeEquipes, monCamp, persosNotes, pileAvatars, valeurJeu } from "./competitions.js";
+import { lienRevoir } from "./rediffusions.js";
 
 /* #tournois/<id> : un tournoi suivi en direct, en graphiques, pour tout le monde. Une page courte par question : les
    matchs, le classement, les graphiques, les infos. Rien ne se saisit ici : le staff saisit dans #tournoi/<id> (competitions.js), et cette page se relit toute seule.
@@ -183,6 +184,7 @@ function pagesRondes(t) {
         prochains.length > 0 && [el("h2", {}, "À suivre"), liste(prochains)],
         miens.length > 0 && [el("h2", {}, "Mes prochains matchs"), liste(miens.slice(0, 3))],
         derniers.length > 0 && [el("h2", {}, "Derniers résultats"), liste(derniers)],
+        lienRevoir(t),
       ];
     }],
     ["tableau", "Tableau", () => [
