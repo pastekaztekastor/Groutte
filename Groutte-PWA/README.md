@@ -38,6 +38,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `reglages/` | Ce que le webmaster modifie, versionné : `config.json`, `roles.json`, `tournois.json`, `persos.json`, `flairs.json`, `reactions.json`, `requirements.txt`. | envoyé |
 | `static/` | La page de Groutte, servie par-dessus celle du socle : `projet.css`, `faq.json`, `js/`, `icones/`. | envoyé |
 | `data/` | Les données, créées par l'appli. | au premier déploiement seulement |
+| `depot/` | Les photos, les vidéos et les fichiers du staff, créés par l'appli. À côté de `data/` : **une sauvegarde de `data/` ne les contient pas**. | jamais, et ne jamais l'effacer |
 | `secrets/` | Les clés d'API des LLM, créées par l'appli. | jamais |
 | `tests/` | Les tests (unittest, bibliothèque standard). | jamais |
 | `outils/` | Le faux ticket du test LLM (`ticket-essai.svg`). Les captures et les icônes des environnements sont dans `socle/outils/`. | jamais |
@@ -53,6 +54,7 @@ Comptes de départ dans `reglages/config.json` (premier démarrage seulement). C
 | `serveur/fiche.py` | Ma fiche (champs de `/api/profil`, régimes, catégories, couchage) et Moyen de paiement (`/api/paiement`, IBAN vérifié...). |
 | `serveur/relais.py` | Les téléphones portent la base du site à la salle, dans un paquet chiffré qu'ils ne lisent pas ; bouton pour couper (`data/relais.json`). Page : `static/js/relais.js`. Fiche : `cdc/staff/relais.md`. |
 | `serveur/echange.py` | Staff > Site et salle : exporter la base dans un fichier et charger celle de l'autre serveur ; contrôles, sauvegardes, retour en arrière (`data/echange.json`, `data/import.json`, `data/echange/`). Fiche : `cdc/staff/echange-base.md`. |
+| `serveur/depot.py`, `static/js/depot.js` | Photos et vidéos (tout le monde) et Fichiers du staff (dossiers) : envoi par morceaux avec reprise, lecture par passages, archives de « Tout télécharger » (`data/depot.json`, les fichiers dans `depot/`). `depot.fichier(id)`, `@depot.utilisation` et `choisirFichier()` servent aux autres pages. Fiches : `cdc/dropbox/`. |
 | `serveur/forum.py` | Communauté > Forum, repris de NextSession : posts, commentaires en arbre, votes, réactions, suivi des fils, modération (`data/forum.json`). |
 | `serveur/sejour.py` | Les dates du séjour (`config.json > sejour`) et le modèle de présence : créneaux, nuits, repas, heures des repas. |
 | `serveur/presence.py` | Gîte > Présence : arrivée et départ de chacun (`data/presences.json`). Prévient les hébergeurs, les créanciers d'un retardataire, le staff si la capacité est dépassée. |
